@@ -38,8 +38,401 @@ format:
 #| label: setup
 #| include: false
 library(purrr)
+library(future)
+plan(sequential)
 ```
 
-# Under construction
+# Before the slides: do loops scale?
 
-Slides for **Session 3 · Parallel data science** are being authored.
+## Class brainstorm {.paper}
+
+::: {.paper-card}
+**A running theme of this course:** your parallel code is only as good as the *shape* of your task. Today we ask a different question — not *how* to parallelize, but **where** the parallelism already lives in your data-science pipeline.
+
+- You fit one model per group, per fold, per bootstrap sample, per hyperparameter value…
+- You've probably written a `for` loop for it, or a `map()`, and never counted the iterations.
+- What if the everyday tools you already use — `{purrr}`, `{tidymodels}` — could parallelize themselves?
+
+Collect guesses on the board: which steps of a typical analysis *should* run in parallel?
+:::
+
+<div class="paper-adv">
+<button type="button" class="paper-adv-btn">Going further</button>
+<div class="paper-adv-backdrop" hidden></div>
+<div class="paper-adv-modal" hidden>
+<div class="paper-adv-head"><strong>Going further</strong><button type="button" class="paper-adv-close" aria-label="Close">&times;</button></div>
+<div class="adv-body">
+<p><strong>Pair-share (≈10 min).</strong> Sketch your last real analysis on a napkin: mark every place you iterated (groups, columns, folds, grid values). Count the total number of *independent* iterations. That count is your upper bound on parallelism.</p>
+</div>
+</div>
+</div>
+
+## This session at a glance {.inv}
+
+::: {}
+- **[purrr]{.green}** — the tidyverse's iteration toolkit: `map()` and friends make every "repeat this for each X" a one-liner.
+- **[in_parallel()]{.amber}** — a new purrr *adverb* that runs your maps on the `{mirai}` engine from Session 2. Same code, parallel under the hood.
+- **[tidymodels]{.green}** — `fit()` / resample / `tune_grid()`: model fitting as a data-science loop.
+- **[parallel_over]{.amber}** — tune's knob for *where* to parallelize: over resamples, or over everything.
+- **[The numbers]{.indigo}** — when each strategy wins, straight from the timing experiments.
+:::
+
+::: {.callout-desc .fragment}
+The promise of the session: **parallelism is a feature of the tools, not a rewrite of your analysis.** By the end you'll know which knob to turn, and when.
+:::
+
+# purrr: iteration without for loops
+
+## Stop writing for loops {.inv}
+
+Data science is full of "same task, many inputs". The `for` loop is honest but noisy:
+
+::: {.codewindow .r name="loops-vs-map.R"}
+```r
+# The for-loop way
+means <- vector("list", length(mtcars))
+for (i in seq_along(mtcars)) {
+  means[[i]] <- mean(mtcars[[i]])
+}
+names(means) <- names(mtcars)
+
+# The purrr way — same result, the intent visible
+mtcars |> map_dbl(mean)
+```
+:::
+
+::: {.callout-desc .fragment}
+`map()` keeps the loop structure (iterate, apply, collect) but removes the bookkeeping: no pre-allocated list, no index arithmetic, no manual naming.
+:::
+
+## The map() family {.inv}
+
+One idea — "apply this function to each element" — many output types:
+
+| Function | Applies to | Returns |
+|---|---|---|
+| `map(.x, .f)` | each element | a list |
+| `map_dbl(.x, .f)` | each element | a double vector |
+| `map2(.x, .y, .f)` | two lists in parallel | a list |
+| `pmap(.l, .f)` | many lists | a list |
+| `imap(.x, .f)` | each element + its name/index | a list |
+| `walk(.x, .f)` | each element (side effects) | invisible `.x` |
+
+::: {.codewindow .r name="map-tour.R"}
+```r
+mtcars |> map_dbl(mean)                # mean of each column
+map2_dbl(1:3, 4:6, \(x, y) x + y)      # 5 7 9
+pmap_dbl(list(a = 1:3, b = 4:6), \(a, b) a * b)
+imap_chr(c(a = "x", b = "y"), \(val, nm) paste(nm, val))
+```
+:::
+
+::: {.callout-desc .fragment}
+Every one of these has a parallel counterpart in one step — that's the pivot of this session.
+:::
+
+# In parallel: the in_parallel() adverb
+
+## The adverb {.inv}
+
+`in_parallel()` is a **purrr adverb**: it takes a function and returns a version that runs in parallel. The engine is `{mirai}` — the async framework from Session 2.
+
+::: {.codewindow .r name="in-parallel.R"}
+```r
+library(purrr)
+library(mirai)
+
+daemons(6)                              # launch 6 mirai daemons
+
+# Sequential — map_dbl over columns
+mtcars |> map_dbl(\(x) mean(x))
+
+# Parallel — wrap the SAME function with in_parallel()
+mtcars |> map_dbl(in_parallel(\(x) mean(x)))
+
+daemons(0)                              # clean up
+```
+:::
+
+::: {.callout-desc .fragment}
+Two one-word changes: `daemons(6)` up front and `in_parallel()` around the function. The map itself is untouched. (You'll be prompted to install `{mirai}` and `{carrier}` on first use.)
+:::
+
+## Same results, different engine {.inv}
+
+Both calls return the identical vector — the parallelism is an implementation detail:
+
+::: {.codewindow .r name="in-parallel-results.R"}
+```r
+#>    mpg    cyl   disp     hp   drat     wt   qsec
+#>  20.09   6.19 230.72 146.69   3.60   3.22  17.85
+#>    vs     am   gear   carb
+#>   0.44   0.41   3.69   2.81
+```
+:::
+
+::: {.callout-desc .fragment}
+The point isn't that `mean()` needs parallelizing — it's that **the same syntax scales** from one-liners to CPU-heavy work without changing the code's shape. Mirai's microsecond latency (Session 2) is what makes this viable even for cheap functions.
+:::
+
+## One adverb, every map {.inv}
+
+`in_parallel()` composes with the whole map family — `map2`, `pmap`, typed outputs, side effects:
+
+::: {.codewindow .r name="in-parallel-family.R"}
+```r
+daemons(6, output = TRUE)
+
+1:4 |> map_int(in_parallel(\(x) x^2))
+1:4 |> map_chr(in_parallel(\(x) paste("Number", x)))
+map2_dbl(1:3, 4:6, in_parallel(\(x, y) x + y))
+list(a = 1:3, b = 4:6, c = 7:9) |>
+  pmap_dbl(in_parallel(\(a, b, c) mean(c(a, b, c))))
+1:3 |> walk(in_parallel(\(x) cat("Processing", x, "\n")))
+
+daemons(0)
+```
+:::
+
+::: {.callout-desc .fragment}
+If you use `in_parallel()` without `daemons()`, purrr simply runs sequentially — no separate code path, no "parallel mode" branch to maintain.
+:::
+
+## Self-contained functions {.inv}
+
+Parallel means your function is serialized and shipped to another process — so every dependency must come with it:
+
+::: {.codewindow .r name="in-parallel-deps.R"}
+```r
+# ❌ my_data is not visible on the workers
+my_data <- c(1, 2, 3)
+map(1:3, in_parallel(\(x) mean(my_data)))
+
+# ✅ pass dependencies explicitly to the adverb
+map(1:3, in_parallel(\(x) mean(my_data), my_data = my_data))
+
+# ✅ namespace package calls, or library() inside
+map(1:3, in_parallel(\(x) vctrs::vec_init(integer(), x)))
+```
+:::
+
+::: {.callout-desc .fragment}
+This is the opposite of future's *automatic* global export (Session 1). Verbose? A little. But it also removes the risk of **accidentally shipping a 10 GB object** to every worker — the exact memory wall from Session 2.
+:::
+
+## The rule of thumb {.inv}
+
+When does `in_parallel()` pay off? From the purrr 1.1.0 announcement:
+
+::: {.spread .spread-md .spread-evenly}
+1. **[Each iteration ≥ 100 µs–1 ms]{.green}** — below that, serialization dominates and sequential is faster.
+2. **[CPU-intensive]{.amber}** — the workers actually compute, not just move data.
+3. **[I/O-bound]{.indigo}** — many requests, waits, or downloads run concurrently.
+4. **[Not too much data]{.indigo}** — the objects shipped per call should stay small.
+:::
+
+::: {.callout-desc .fragment}
+Test, don't assume: if your per-iteration cost is *below* ~100 µs, keep it sequential. The overhead you save is real — Session 1's "trap of tiny tasks" applies to purrr too.
+:::
+
+## furrr vs in_parallel {.inv}
+
+Both do "parallel map" — they plug into different engines with different trade-offs:
+
+| | `furrr::future_map()` | `purrr::in_parallel()` |
+|---|---|---|
+| Engine | future (Session 1) | mirai (Session 2) |
+| Globals | auto-exported by future | explicit deps (self-contained) |
+| Overhead | higher per call | much lower |
+| Scaling | good to ~tens of cores | more linear to hundreds |
+| Ecosystem | full futureverse | purrr + mirai |
+
+::: {.callout-desc .fragment}
+purrr deliberately chose mirai over future — its authors note the designs "differ at a fundamental level" and credit Henrik's futureverse for pushing the whole ecosystem forward. Use `future_map()` when you want future's automatic globals and backends; use `in_parallel()` when you want minimal overhead.
+:::
+
+## To the cluster {.inv}
+
+Because mirai daemons can *dial in* over TCP, the same `in_parallel()` syntax reaches an HPC cluster:
+
+::: {.codewindow .r name="in-parallel-hpc.R"}
+```r
+library(mirai)
+
+# Launch 100 daemons through the Slurm scheduler (SSH + sbatch)
+daemons(
+  n = 100,
+  url = host_url(),
+  remote = cluster_config(command = "sbatch")
+)
+
+# Your purrr code is unchanged
+results <- big_dataset |>
+  split(big_dataset$group) |>
+  map(in_parallel(\(df) complex_analysis(df),
+                  complex_analysis = complex_analysis))
+
+daemons(0)
+```
+:::
+
+::: {.callout-desc .fragment}
+Same adverb, same map, distributed daemons — the "write once, run anywhere" promise from Session 1, now inside purrr.
+:::
+
+# tidymodels: modeling as a loop
+
+## The modeling pipeline {.inv}
+
+tidymodels makes "fit + evaluate + tune" a reproducible, iterable pipeline:
+
+::: {.codewindow .r name="tidymodels-101.R"}
+```r
+library(tidymodels)   # parsnip, recipes, rsample, tune, yardstick, ...
+
+# 1. Recipe: preprocessing = a data transformation pipeline
+rec <- recipe(mpg ~ ., data = mtcars) |>
+  step_normalize(all_numeric_predictors())
+
+# 2. Spec: the model + engine, parameters marked as tunable
+spec <- linear_reg(penalty = tune()) |> set_engine("glmnet")
+
+# 3. Workflow: recipe + spec, one object
+wf <- workflow() |> add_recipe(rec) |> add_model(spec)
+
+# 4. Resamples: the evaluation grid
+folds <- vfold_cv(mtcars, v = 5)
+
+# 5. Tune: fit every candidate on every fold
+wf |> tune_grid(folds, grid = 5)
+```
+:::
+
+::: {.callout-desc .fragment}
+Every numbered step is a loop in disguise: the recipe steps run per column, `tune_grid()` runs **#candidates × #folds** fits — the count you collected in the brainstorm.
+:::
+
+## Where tune hides its loops {.inv}
+
+`tune_grid()` is a nested loop, and the nesting defines your parallelism options:
+
+::: {.codewindow .r name="tune-loops.R"}
+```r
+for (resample in resamples) {            # outer loop
+  preprocessed <- prep(recipe, resample) # preprocessing happens here
+  for (config in configurations) {       # inner loop
+    fit(config, preprocessed)            # models are conditional on it
+    predict(assessment, fit)
+  }
+}
+```
+:::
+
+`parallel_over = "resamples"` parallelizes the outer loop; `parallel_over = "everything"` merges both loops into one flat list of tasks.
+
+::: {.callout-desc .fragment}
+The trade-off is preprocessing: "resamples" does it once per resample; "everything" repeats it per task — great when preprocessing is cheap, wasteful when it's expensive.
+:::
+
+## The two strategies, side by side {.inv}
+
+With 5 folds × 7 configurations:
+
+<div class="tile-stage">
+<div class="tile-panel">
+<div class="tile-cue">parallel_over = "resamples"</div>
+<div class="tile-grid" style="grid-template-columns: repeat(5,1fr);">
+<div class="tile-row">
+<div class="tile" style="background:#2E7D6B">fold 1<br><small>7 models</small></div>
+<div class="tile" style="background:#4A5899">fold 2<br><small>7 models</small></div>
+<div class="tile" style="background:#E8A33D">fold 3<br><small>7 models</small></div>
+<div class="tile" style="background:#8B94A0">fold 4<br><small>7 models</small></div>
+<div class="tile" style="background:#6C7A89">fold 5<br><small>7 models</small></div>
+</div>
+</div>
+</div>
+<div class="tile-arrow fragment" data-fragment-index="1"><span class="cap">max 5 workers</span>→</div>
+<div class="tile-panel fragment" data-fragment-index="1">
+<div class="tile-cue">parallel_over = "everything"</div>
+<div class="tile-grid" style="grid-template-columns: repeat(5,1fr);">
+<div class="tile-row">
+<div class="tile" style="background:#2E7D6B">f1·c1</div><div class="tile" style="background:#4A5899">f1·c2</div><div class="tile" style="background:#E8A33D">f1·c3</div>
+<div class="tile" style="background:#8B94A0">f2·c1</div><div class="tile" style="background:#6C7A89">f2·c2</div>
+<div class="tile" style="background:#2E7D6B">f3·c1</div><div class="tile" style="background:#4A5899">f3·c2</div><div class="tile" style="background:#E8A33D">f3·c3</div>
+<div class="tile" style="background:#8B94A0">f4·c1</div><div class="tile" style="background:#6C7A89">f4·c2</div>
+</div>
+<div class="tile-row">
+<div class="tile" style="background:#2E7D6B">f5·c1</div><div class="tile" style="background:#4A5899">f5·c2</div><div class="tile" style="background:#E8A33D">f5·c3</div><div class="tile" style="background:#8B94A0">f1·c4</div><div class="tile" style="background:#6C7A89">f2·c4</div>
+<div class="tile" style="background:#2E7D6B">f3·c4</div><div class="tile" style="background:#4A5899">f4·c4</div><div class="tile" style="background:#E8A33D">f5·c4</div><div class="tile" style="background:#8B94A0">f1·c5</div><div class="tile" style="background:#6C7A89">f2·c5</div>
+</div>
+</div>
+</div>
+</div>
+
+::: {.callout-desc .fragment}
+"Everything" creates 35 addressable tasks — up to 35 workers can run at once, but the recipe gets re-prepped per task.
+:::
+
+## How the numbers shake out {.inv}
+
+From tune's own benchmark — xgboost, 4,000 samples, 5-fold × 10 candidates, 10 physical cores (20 virtual):
+
+::: {.spread .spread-md .spread-evenly}
+1. **[Cheap preprocessing]{.green}** — `"everything"` scales a little better on many cores…
+2. **[…but most of the gain arrives in the first 5 workers]{.amber}** — the "resamples" ceiling rarely hurts.
+3. **[Expensive recipe step]{.red}** — `"everything"` *never* beats `"resamples"`, even with all cores: every task re-pays the preprocessing.
+4. **[Validation set]{.indigo}** — a single resample = no outer-loop parallelism; only `"everything"` helps.
+:::
+
+::: {.callout-desc .fragment}
+The default (`parallel_over = NULL`) picks `"resamples"` when there are several resamples, `"everything"` otherwise — a sensible automatic trade.
+:::
+
+## How tune parallelizes (the future link) {.inv}
+
+Modern tune uses **future** under the hood — it picks up whatever `plan()` you set:
+
+::: {.codewindow .r name="tune-plan.R"}
+```r
+library(future)
+plan(multisession, workers = 8)                 # or any future backend
+set.seed(123)
+
+tune_grid(wf, folds, grid = 10,
+          control = control_grid(parallel_over = "everything"))
+```
+:::
+
+::: {.callout-desc .fragment}
+The future connection ties the whole course together: tune → future → multisession / mirai_multisession / mizu_multisession / cluster… Same `tune_grid()` call, any engine. From Session 1: the futureverse API is the *layer* beneath your data-science tools.
+:::
+
+# Choosing, and the takeaway
+
+## The three-knob summary {.inv}
+
+::: {.spread .spread-md .spread-evenly}
+1. **`map()` → `in_parallel()` (purrr)** — turn any iteration into parallel tasks on mirai. One-word change; mind the explicit deps and the 100 µs floor.
+2. **`parallel_over = "resamples"` (tune)** — the default; parallel over folds, preprocess once per fold. Best with expensive preprocessing.
+3. **`parallel_over = "everything"` (tune)** — flatten resamples × models; more cores, repeated preprocessing. Best when preprocessing is cheap or you need many workers.
+:::
+
+::: {.callout-desc .fragment}
+Neither purrr nor tidymodels replaces futureverse — they *hide* it. Your tuning runs on `plan()`, your maps run on mirai; the parallelism is a feature of the tool, not a rewrite.
+:::
+
+## What you can do now {.inv}
+
+Take-home for the lab:
+
+::: {}
+1. **`plan(multisession)` + `tune_grid(control_grid(parallel_over = "everything"))`** — time a tuning run with 1, 2, 4, 8 workers.
+2. **`in_parallel()`** — wrap a real `map_dbl()` (bootstrap, per-group fit) and compare against `furrr::future_map()`.
+3. **Self-contained functions** — write an `in_parallel()` call that passes its data explicitly; see what happens if you forget.
+4. **`daemons(0)`** — always shut your mirai daemons down at the end of a script.
+:::
+
+::: {.callout-desc .fragment}
+Three sessions, one thread: **futures are the abstraction, mirai is the engine, and the tools you already use are where the parallelism shows up.** Start with `plan()`, add `in_parallel()` where the iterations are small, and let tune worry about the rest.
+:::
+
