@@ -38,9 +38,410 @@ format:
 #| label: setup
 #| include: false
 library(future)
+library(mirai)
 plan(sequential)
 ```
 
-# Under construction
+# Before the slides: how does data actually flow?
 
-Slides for **Session 2 · mirai, mori & mizu** are being authored.
+## Class brainstorm {.paper}
+
+::: {.paper-card}
+**Session 1 left you a fan of futures.** Now let's ask the uncomfortable question behind every parallel framework:
+
+- When you `plan(multisession, workers = 4)`, how does `fit_model` and the data actually *get* to the workers?
+- What happens to a **200 MB** object when 8 workers each need it?
+- What is the *fastest* possible way for two R processes to share one number?
+
+We'll collect your guesses on the board — the answers are `{mirai}`, `{mori}` and `{mizu}`.
+:::
+
+<div class="paper-adv">
+<button type="button" class="paper-adv-btn">Going further</button>
+<div class="paper-adv-backdrop" hidden></div>
+<div class="paper-adv-modal" hidden>
+<div class="paper-adv-head"><strong>Going further</strong><button type="button" class="paper-adv-close" aria-label="Close">&times;</button></div>
+<div class="adv-body">
+<p><strong>Pair-share (≈10 min).</strong> If you've used multisession before: guess how many *copies* of your data existed in RAM. If you haven't: just guess — the number is usually surprising.</p>
+</div>
+</div>
+</div>
+
+## This session at a glance {.inv}
+
+::: {}
+- **[mirai]{.green}** — a second, *async-first* engine for R: `daemons()`, `mirai()`, `m[]`, `mirai_map()`. Same ideas as futures, different plumbing.
+- **[The memory wall]{.amber}** — process-based parallelism copies data per worker. That's the real bottleneck, not CPU.
+- **[mori]{.indigo}** — shared memory for R objects: one write, many readers, zero copies.
+- **[mizu]{.indigo}** — thread-speed parallel over shared memory.
+- **[future.mirai / future.mizu]{.indigo}** — the best of both: your Session-1 `futurize()` code, running on the new engines.
+:::
+
+::: {.callout-desc .fragment}
+The promise of the session: **you do not choose between futureverse and mirai** — they compose, and your code keeps its shape.
+:::
+
+# A second engine: { mirai }
+
+## What mirai is {.inv}
+
+> **mirai** — *"Minimalist Async Evaluation Framework for R"* (Charlie Gao, at Posit; mirai.r-lib.org). Event-driven, microsecond messaging between R processes — the async layer under a growing chunk of the ecosystem.
+
+::: {.codewindow .r name="mirai-min.R"}
+```r
+library(mirai)
+
+daemons(4)            # launch 4 background R processes ("daemons")
+m <- mirai({ 6 * 7 }) # start a task, return immediately
+m[]                   # wait and collect: 42
+daemons(0)            # shut down
+```
+:::
+
+::: {.callout-desc .fragment}
+Four functions — that's the whole core API. The daemons *dial in* to your session and pull work; the host never manages sockets by hand.
+:::
+
+## mirai ⇄ future: a mapping {.inv}
+
+Same ideas, two vocabularies — learn one, the other is a table lookup:
+
+| Futureverse | mirai | Meaning |
+|---|---|---|
+| `future(expr)` | `mirai({ expr })` | start async task, get a handle |
+| `value(f)` | `m[]` | wait and return the value |
+| `resolved(f)` | `unresolved(m)` | is it done? (non-blocking) |
+| `plan(multisession, workers = n)` | `daemons(n)` | launch n workers |
+| `future_lapply(xs, f)` | `mirai_map(xs, f)` | map over xs in parallel |
+| `plan(sequential)` | `daemons(0)` | shut workers down |
+
+::: {.callout-desc .fragment}
+`%<-%` (future-assignment) sugar has no mirai equivalent — mirai is deliberately explicit: a task is a `mirai()` object you collect with `[]`.
+:::
+
+## The architecture, drawn {.inv}
+
+<div class="tile-stage">
+<div class="tile-panel">
+<div class="tile-cue">host · your R session</div>
+<div class="tile-grid" style="grid-template-columns: repeat(1, 1fr);">
+<div class="tile-row"><div class="tile" style="background:#2E7D6B">R</div></div>
+</div>
+<div class="tile-cue" style="margin-top:6px;">listens at a URL, dispatcher thread</div>
+</div>
+<div class="tile-arrow"><span class="cap">daemons dial in</span>↔</div>
+<div class="tile-panel">
+<div class="tile-cue">4 daemons · background R processes</div>
+<div class="tile-grid" style="grid-template-columns: repeat(4, 1fr);">
+<div class="tile-row">
+<div class="tile" style="background:#4A5899">d1</div>
+<div class="tile" style="background:#4A5899">d2</div>
+<div class="tile" style="background:#4A5899">d3</div>
+<div class="tile" style="background:#4A5899">d4</div>
+</div>
+</div>
+</div>
+</div>
+
+::: {.callout-desc .fragment}
+Unlike `plan(multisession)`'s R-level socket machinery, mirai's **dispatcher thread** schedules work, cancels, bounds queues — and the messaging round trip is **~64–94 µs** (microseconds, not milliseconds).
+:::
+
+## Low latency, from the world that needs it {.inv}
+
+The numbers that made the ecosystem notice:
+
+::: {.codewindow .r name="latency.R"}
+```r
+bench::mark(
+  mirai("hello world")[]
+)
+# median ≈ 64–94 µs per round trip
+```
+:::
+
+::: {.callout-desc .fragment}
+Why does this matter? Because every tiny task pays the round trip. Sub-millisecond latency is what makes *"tasks too small to parallelize"* suddenly parallelizable — the exact wall from Session 1.
+:::
+
+## RNG and cancellation {.inv}
+
+Parallel R works because it's reproducible *and* stoppable:
+
+::: {.codewindow .r name="mirai-features.R"}
+```r
+daemons(4, seed = 1L)     # L'Ecuyer-CMRG: reproducible streams
+
+m <- mirai(runif(10))     # deterministic on re-run
+stop_mirai(m)             # cancel a queued task
+
+## bounded queues & backpressure
+daemons(4, memory = 2)    # pause scheduling at 2 GB in-flight
+```
+:::
+
+::: {.callout-desc .fragment}
+`daemons(seed=…)` behaves like Session 1's `futurize(seed = TRUE)` — same RNG family, same guarantee.
+:::
+
+# The memory wall
+
+## The problem: copies, copies, copies {.inv}
+
+Every process-based worker needs its *own* copy of anything it touches:
+
+::: {.codewindow .r name="copies.R"}
+```r
+## data assumed to be 200 MB
+## 8 workers × 200 MB  =  1.6 GB of copies
+## (serialization + 8 separate allocations)
+
+res <- future_lapply(patients, fit_model)   # shipped once PER worker
+```
+:::
+
+<div class="tile-stage">
+<div class="tile-panel">
+<div class="tile-cue">your 200 MB object</div>
+<div class="tile-grid" style="grid-template-columns: repeat(1,1fr);"><div class="tile-row"><div class="tile" style="background:#2E7D6B">200MB</div></div></div>
+</div>
+<div class="tile-arrow fragment" data-fragment-index="1"><span class="cap">× 8 workers</span>→</div>
+<div class="tile-panel fragment" data-fragment-index="1">
+<div class="tile-cue">1.6 GB in RAM</div>
+<div class="tile-grid" style="grid-template-columns: repeat(8,1fr);">
+<div class="tile-row">
+<div class="tile" style="background:#4A5899">w1</div><div class="tile" style="background:#4A5899">w2</div><div class="tile" style="background:#4A5899">w3</div><div class="tile" style="background:#4A5899">w4</div>
+<div class="tile" style="background:#4A5899">w5</div><div class="tile" style="background:#4A5899">w6</div><div class="tile" style="background:#4A5899">w7</div><div class="tile" style="background:#4A5899">w8</div>
+</div>
+</div>
+</div>
+</div>
+
+::: {.callout-desc .fragment}
+Watch what happens at 32 workers: **200 MB → 6.4 GB**. The analysis may be *CPU-cheap* but *memory-fatal* — this is the real wall of scaling out R.
+:::
+
+## Which backends copy? {.inv}
+
+::: {}
+- **multisession / mirai / callr / cluster / batchtools** — every worker is a *process*; shared globals serialize + copy per worker.
+- **multicore (fork)** — workers share pages *almost* for free (copy-on-write)… but only on Unix, and forking live R sessions is fragile.
+- **The fix used by `{mori}` / `{mizu}`** — OS **shared memory**: one write, many processes map the *same physical pages*.
+:::
+
+::: {.callout-desc .fragment}
+"Same machine only" is the price — but a laptop or a single HPC node has plenty of cores to use first.
+:::
+
+# mori: shared memory for R objects
+
+## mori {.inv}
+
+> **mori** — *"Shared Memory for R Objects"* (mori.r-lib.org). Writes an R object into OS-level **shared memory** (POSIX / Win32, pure C) and returns an **ALTREP wrapper** — an R object that *behaves* like your vector but *reads* the shared pages.
+
+::: {.codewindow .r name="mori-share.R"}
+```r
+library(mori)
+
+X <- rnorm(1e7)                      # 80 MB
+Xs <- share(X)                       # one write to shared memory
+
+shared_name(Xs)                      # "mori_<id>" — the key
+# workers map the SAME pages via map_shared(name)
+```
+:::
+
+::: {.callout-desc .fragment}
+`share()` is lazy: nothing is copied until a worker actually reads; the wrapper is garbage-collected with your session, and stays valid across processes on the same machine.
+:::
+
+## The 8 × 200 MB problem, solved {.inv}
+
+<div class="tile-stage">
+<div class="tile-panel">
+<div class="tile-cue">without mori</div>
+<div class="tile-grid" style="grid-template-columns: repeat(8,1fr);">
+<div class="tile-row">
+<div class="tile" style="background:#4A5899">1.6GB</div>
+</div>
+</div>
+</div>
+<div class="tile-arrow"><span class="cap">share()</span>→</div>
+<div class="tile-panel">
+<div class="tile-cue">with mori · one write, 8 readers</div>
+<div class="tile-grid" style="grid-template-columns: repeat(8,1fr);">
+<div class="tile-row">
+<div class="tile" style="background:#2E7D6B">200MB</div>
+</div>
+</div>
+</div>
+</div>
+
+::: {.codewindow .r name="mori-results.R"}
+```r
+## obj_size of the shared handle
+obj_size(Xs)          # 200.00 MB  →  824 B
+
+## a bootstrap over a shared dataset
+## (8 workers, 200 MB, same boot_mean)
+#  without mori:  8.50 s (0.62 user / 12.89 system)
+#  with mori:     4.97 s (0.002 user / 0.003 system)
+```
+:::
+
+::: {.callout-desc .fragment}
+System time collapses — the kernel stopped memcpy-ing gigabytes. Near-zero user/system CPU: the workers *read in place*.
+:::
+
+## How shares travel {.inv}
+
+Shared objects serialize as **tiny references**, not copies:
+
+::: {.codewindow .r name="mori-serial.R"}
+```r
+## 1e6 doubles → 131 bytes through serialize()
+## sub-elements of a shared list become sub-paths:
+#  /mori_<id>          <- the whole object
+#  /mori_<id>[50]      <- element 50, by reference
+```
+:::
+
+::: {.callout-desc .fragment}
+So a shared data frame sent to 8 mirai tasks is **8 × 131 bytes**, not 8 × 200 MB. `mirai` also knows: pass a shared object and it ships by reference.
+:::
+
+## What can be shared {.inv}
+
+::: {}
+- **Atomic vectors** — numeric, integer, logical, character, raw.
+- **Lists** — sub-elements shared by reference.
+- **Data frames** — attributes preserved.
+- **Copy-on-write** — consumers are read-only; `Xs[1] <- 0` materialises a private copy (your data can't be clobbered by a worker).
+- **Started but dying processes** — orphaned segments are cleaned by `prune_shared()`.
+:::
+
+::: {.callout-desc .fragment}
+Everything not shareable falls back to ordinary R semantics. `share()` is safe to call on anything.
+:::
+
+# mizu: thread-speed parallel
+
+## mizu {.inv}
+
+> **mizu** — *"Thread-speed async and parallel R over shared memory"* (CRAN, experimental). Replaces mirai's socket hop with **lock-free shared-memory IPC**: the *task itself* (not just the data) travels through shared memory.
+
+::: {.codewindow .r name="mizu-api.R"}
+```r
+library(mizu)
+
+p <- mizu_pool(n_workers = 4L)      # a pool of workers
+t <- mizu_submit(p, { 6 * 7 })      # async task, handle back
+mizu_collect(t)                     # 42
+mizu_pool_stop(p)                   # stop the pool
+```
+:::
+
+::: {.callout-desc .fragment}
+Same shape as mirai — but the round trip drops from ~99.5 µs (mirai) to **~0.8 µs** on a trivial task. That's the difference between "microseconds" and "no time at all".
+:::
+
+## Lock-free, zero-copy {.inv}
+
+::: {}
+- **Vectors, data frames, Arrow tables** — passed zero-copy through shared memory; workers read them in place.
+- **Lock-free FIFO** — no mutexes on the hot path; designed to scale to many workers cheaply.
+- **`mizu_map()`** — map over futures with the pool; nested maps via `mizu_current_pool()`.
+- **Python interop** — `pymizu` shares the same segments.
+- Same machine only — that's the shared-memory contract.
+:::
+
+::: {.callout-desc .fragment}
+Think of mizu as "the fastest possible R, inside one machine". For across machines you still want mirai daemons (SSH, HPC) or `future.batchtools` (Slurm).
+:::
+
+# future.mirai & future.mizu: your code, new engines
+
+## future.mirai {.inv}
+
+A Futureverse **backend** built on mirai — so Session-1 code runs on it unchanged:
+
+::: {.codewindow .r name="future-mirai.R"}
+```r
+library(future)
+plan(future.mirai::mirai_multisession, workers = 4)
+#   == plan(multisession), but over mirai daemons
+
+## then… your code, identical:
+res <- lapply(xs, fit) |> futurize()
+```
+:::
+
+::: {.callout-desc .fragment}
+Advantages: mirai's optimized queueing, TLS, and **>125 workers** — mirai does not use R connections, so the base-R 125-connection ceiling disappears.
+:::
+
+## mirai_cluster: remote & HPC {.inv}
+
+::: {.codewindow .r name="mirai-cluster.R"}
+```r
+plan(future.mirai::mirai_cluster,
+     workers = mirai::daemons(
+       100,
+       remote = mirai::remote_config(
+         command = "ssh", args = c("login.hpc.uni.edu", "R")
+       )
+     ))
+```
+:::
+
+::: {.callout-desc .fragment}
+You launch the daemons yourself (SSH or HPC); the future backend consumes them. One caveat: remote workers need a **TCP connection back** to the launcher — behind strict firewalls you'll keep using `future.batchtools` (Slurm/SGE…).
+:::
+
+## future.mizu {.inv}
+
+Early prototype (not on CRAN; r-universe) — the 2026 roadmap's "shared memory" backend:
+
+::: {.codewindow .r name="future-mizu.R"}
+```r
+plan(future.mizu::mizu_multisession, workers = 4)
+
+## local workers, shared memory
+## small futures without overhead
+## large vectors / data frames read IN PLACE
+```
+:::
+
+::: {.callout-desc .fragment}
+Limits: local only; ≤ 64 workers; shared-memory size caps (e.g. Docker's 64 MB `/dev/shm`); advisory cancellation. It's the shape of things to come — Henrik's roadmap ("shared memory powered by mori") is materialising as mizu.
+:::
+
+# Choosing, and the takeaway
+
+## Which engine when? {.inv}
+
+::: {.spread .spread-md .spread-evenly}
+1. **[Small tasks, one machine]{.green}** — `mirai` directly (or `future.mirai` to keep futures).
+2. **[Big shared data, one machine]{.amber}** — add `{mori}` (`share()`) into any backend.
+3. **[Fastest possible, one machine]{.indigo}** — `{mizu}` (and, soon, `future.mizu`).
+4. **[Many machines / HPC]{.indigo}** — mirai daemons (SSH), `future.batchtools` (Slurm), or `cluster`.
+:::
+
+::: {.callout-desc .fragment}
+mirai also powers things you may already use: `purrr::in_parallel()` (Session 3), Shiny's async layer, `plumber2`, `crew`/`targets`. One engine, many faces.
+:::
+
+## What you can do now {.inv}
+
+Take-home for the lab:
+
+::: {}
+1. **`daemons(n)` → `mirai()` → `m[]` → `daemons(0)`** — the core loop.
+2. **`mirai_map(xs, f)[.progress, .flat]`** — parallel map with progress + flattening.
+3. **`share()` big objects** before shipping to workers; watch `obj_size` collapse and the benchmark improve.
+4. **`plan(future.mirai::mirai_multisession)`** — same futures, new engine; **`mirai_cluster`** for remote.
+:::
+
+::: {.callout-desc .fragment}
+In the lab you'll benchmark **mirai vs mizu** latency, time a shared- vs copied-data bootstrap, and run the same `|> futurize()` over multisession, mirai_multisession and (locally) mizu_multisession. Then Session 3 brings this engine into `{purrr}` and `{tidymodels}` data-science pipelines.
+:::
