@@ -1,0 +1,10 @@
+---
+title: "Lab 1: parallel pipelines"
+subtitle: "Futureverse · Session 3"
+author: "Your Name"
+format: html
+editor: source
+---
+
+> Under construction. This lab will cover `purrr::in_parallel()` (via
+> `{mirai}` daemons) and `tune::parallel_over` ("resamples" vs "everything").

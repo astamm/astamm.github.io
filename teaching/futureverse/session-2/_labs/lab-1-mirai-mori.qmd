@@ -1,0 +1,10 @@
+---
+title: "Lab 1: mirai and mori"
+subtitle: "Futureverse · Session 2"
+author: "Your Name"
+format: html
+editor: source
+---
+
+> Under construction. This lab will cover `{mirai}` (`daemons()`, `mirai()`,
+> `m[]`, `mirai_map()`) and `{mori}` (`share()`) shared-memory parallelism.

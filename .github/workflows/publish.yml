@@ -122,7 +122,15 @@ jobs:
              # data-science-with-r (folded 2026-11): EDA + wrangling deps.
              "babynames", "nycflights13", "jtools", "DT", "FactoMineR",
              "factoextra", "corrplot", "viridis", "huxtable", "umap",
-             "ggcorrplot"
+             "ggcorrplot",
+             # futureverse course (folded 2026-11): S1 futureverse + futurize/
+             # progressify; S2 mirai/mori/mizu; S3 purrr in_parallel + tune.
+             # future.mizu is NOT on CRAN (r-universe only) and is kept
+             # eval: false in the decks, so it stays out of CI.
+             "future", "future.apply", "future.callr", "doFuture",
+             "progressr", "futurize", "progressify", "progress",
+             "mirai", "mori", "mizu", "future.mirai",
+             "tictoc", "boot", "glmnet", "roahd", "RcppParallel"
            ))
            install.packages(c("naniar", "skimr"))
            remotes::install_github("tractoverse/mascot")

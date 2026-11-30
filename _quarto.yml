@@ -78,6 +78,15 @@ project:
     - teaching/data-science-with-r/_assets/pdfjs/pdf.min.js
     - teaching/data-science-with-r/_assets/pdfjs/pdf.worker.min.js
     - teaching/data-science-with-r/_assets/pdf-slideshow.js
+    # Futureverse course: session labs (never rendered) + case-study data.
+    - teaching/futureverse/session-1/_labs/lab-1-futureverse-1.qmd
+    - teaching/futureverse/session-1/_labs/lab-2-futureverse-2.qmd
+    - teaching/futureverse/casestudy/data/dat.rds
+    - teaching/futureverse/casestudy/data/dist_all_bch.rds
+    - teaching/futureverse/casestudy/data/dist_r_v1_bch.rds
+    - teaching/futureverse/casestudy/data/hdist_r_bch.rds
+    - teaching/futureverse/casestudy/data/mfdat.rds
+    - teaching/futureverse/casestudy/data/simulate_data.R
 
 website:
   body-header: |
@@ -115,7 +124,7 @@ website:
           - text: "Data Science with R"
             href: teaching/data-science-with-r/index.qmd
           - text: "Futureverse"
-            href: https://astamm.github.io/futureverse/
+            href: teaching/futureverse/index.qmd
           - text: "Parallel Rcpp"
             href: https://astamm.github.io/parallel-rcpp/
           - text: "Serverless interactive reporting"
@@ -276,6 +285,49 @@ website:
               href: teaching/reproducible-workflows/index.qmd#materials
             - text: "Bibliography"
               href: teaching/reproducible-workflows/index.qmd#bibliography
+    - id: futureverse
+      title: "Futureverse"
+      style: "docked"
+      border: true
+      background: light
+      collapse-level: 2
+      contents:
+        - text: "Course home"
+          href: teaching/futureverse/index.qmd
+        - section: "Sessions"
+          contents:
+            - text: "1 · The Futureverse: one tweak to parallelize your R code"
+              contents:
+                - text: "slides"
+                  href: teaching/futureverse/session-1/session-1-view.html
+                - text: "lab 1 · Futureverse 1"
+                  href: teaching/futureverse/session-1/lab-1-futureverse-1-source.html
+                - text: "lab 2 · Futureverse 2"
+                  href: teaching/futureverse/session-1/lab-2-futureverse-2-source.html
+            - text: "2 · mirai, mori & mizu: async and shared memory"
+              contents:
+                - text: "slides"
+                  href: teaching/futureverse/session-2/session-2-view.html
+                - text: "lab 1 · mirai & mori"
+                  href: teaching/futureverse/session-2/lab-1-mirai-mori-source.html
+            - text: "3 · Parallel data science: purrr & tidymodels"
+              contents:
+                - text: "slides"
+                  href: teaching/futureverse/session-3/session-3-view.html
+                - text: "lab 1 · parallel pipelines"
+                  href: teaching/futureverse/session-3/lab-1-parallel-pipelines-source.html
+        - section: "On this page"
+          contents:
+            - text: "Prerequisites"
+              href: teaching/futureverse/index.qmd#prerequisites
+            - text: "Subjects Covered"
+              href: teaching/futureverse/index.qmd#subjects-covered
+            - text: "Learning Outcomes"
+              href: teaching/futureverse/index.qmd#learning-outcomes
+            - text: "Materials"
+              href: teaching/futureverse/index.qmd#materials
+            - text: "Bibliography"
+              href: teaching/futureverse/index.qmd#bibliography
     - id: data-science-with-r
       title: "Data Science with R"
       style: "docked"

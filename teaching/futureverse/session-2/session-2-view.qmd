@@ -1,0 +1,85 @@
+---
+title: "mirai, mori & mizu: async and shared memory"
+format: html
+toc: false
+sidebar: futureverse
+---
+
+<style>
+  .slides-frame { position: relative; width: 100%; height: 75vh; border: 1px solid #ddd; border-radius: 6px; }
+  .slides-frame p { margin: 0; padding: 0; height: 100%; }
+  .slides-frame iframe { width: 100%; height: 100%; border: 0; display: block; border-radius: 6px; }
+  .fs-toggle { position: absolute; top: 10px; right: 10px; z-index: 20;
+    background: #17251F; color: #F1EEE6; border: 0; border-radius: 4px;
+    padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .fs-toggle:hover { background: #2E7D6B; }
+</style>
+
+::: {.content-visible when-format="html"}
+<div class="slides-frame" id="frame">
+  <button class="fs-toggle" id="fs-btn" onclick="toggleFullscreen()">Fullscreen</button>
+  <iframe id="slides" src="session-2.html" title="mirai, mori & mizu: async and shared memory" style="width:100%; height:75vh; border:0; display:block" allowfullscreen></iframe>
+</div>
+:::
+
+<script>
+  function toggleFullscreen() {
+    var frame = document.getElementById('slides');
+    var btn = document.getElementById('fs-btn');
+    if (!document.fullscreenElement) {
+      var p = frame.requestFullscreen ? frame.requestFullscreen() :
+              frame.webkitRequestFullscreen ? frame.webkitRequestFullscreen() : null;
+      if (p && p.catch) p.catch(function(){});
+      btn.textContent = 'Exit fullscreen (Esc)';
+    } else {
+      var d = document.exitFullscreen ? document.exitFullscreen() :
+              document.webkitExitFullscreen ? document.webkitExitFullscreen() : null;
+      if (d && d.catch) d.catch(function(){});
+      btn.textContent = 'Fullscreen';
+    }
+  }
+  document.addEventListener('fullscreenchange', function () {
+    document.getElementById('fs-btn').textContent =
+      document.fullscreenElement ? 'Exit fullscreen (Esc)' : 'Fullscreen';
+  });
+
+  // The embedded deck is a revealjs presentation. Pressing ESC inside it would
+  // switch the deck to reveal's overview mode and swallow the key, so the
+  // browser's native fullscreen-exit on ESC never fires while fullscreening the
+  // iframe. The wrapper is same-origin, so we reach into the deck's Reveal
+  // instance and neutralize the ESC binding: with keyboard[27] set (marked as
+  // handled) reveal skips its overview toggle, letting ESC exit fullscreen.
+  var escSlides = document.getElementById('slides');
+  // The embedded deck is a revealjs presentation that binds its own document-level
+  // keydown handler for ESC (overview toggle). That handler calls preventDefault(),
+  // so ESC while fullscreening the iframe is swallowed and never reaches the
+  // browser's native fullscreen-exit. The wrapper is same-origin, so we register a
+  // capture-phase listener on the deck's document that runs FIRST (before reveal's
+  // bubble-phase handler): it exits fullscreen on ESC and stops the event from
+  // reaching reveal, so ESC both exits fullscreen and never toggles overview.
+  function bindEscExit() {
+    try {
+      var dw = escSlides.contentWindow;
+      if (!dw || !dw.document) { setTimeout(bindEscExit, 200); return; }
+      dw.document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
+          if (document.fullscreenElement) {
+            var d = document.exitFullscreen ? document.exitFullscreen() :
+                    document.webkitExitFullscreen ? document.webkitExitFullscreen() : null;
+            if (d && d.catch) d.catch(function(){});
+          }
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      }, true);
+    } catch (e) { /* deck unloaded or cross-origin; ignore */ }
+  }
+  escSlides.addEventListener('load', bindEscExit);
+  if (escSlides.contentDocument && escSlides.contentDocument.readyState === 'complete') {
+    bindEscExit();
+  }
+</script>
+
+The deck is embedded above; the site navigation and sidebar stay visible. Click inside
+the deck to focus it, then use the **arrow keys** to move between slides. Use the
+**Fullscreen** button to view without the surrounding chrome; press **Esc** to return.
