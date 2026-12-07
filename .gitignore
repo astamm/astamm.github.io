@@ -38,3 +38,5 @@ mscsi/*/index.html
 # copies under _freeze/site_libs/revealjs/dist/theme/ stay tracked, but newly
 # generated ones are ignored so they never re-appear as untracked noise.
 /_freeze/site_libs/revealjs/dist/theme/quarto-*.css
+
+/.luarc.json

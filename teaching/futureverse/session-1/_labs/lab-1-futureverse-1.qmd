@@ -360,6 +360,64 @@ parallel_lapply <- function(X, FUN) {
 </details>
 
 
+### Exercising the new pipes: `futurize()` and `progressify()`
+
+If you haven't already, install the two newest Futureverse packages:
+
+```{r}
+#| eval: false
+install.packages("futurize")
+install.packages("progressify")
+```
+
+**Task `{r} task()`:**
+
+Re-run your `parallel_lapply()` baseline, then flip it with the one-pipe
+trick and compare timings:
+
+```{r}
+#| eval: false
+library(progressify)
+handlers("cli", global = TRUE)
+
+plan(multisession, workers = 4)
+
+## sequential baseline
+t_seq <- system.time({ y <- sum(unlist(lapply(xs, slow_sum))) })
+
+## parallel, one pipe
+t_fz  <- system.time({ y <- lapply(xs, slow_sum) |> futurize() |> unlist() |> sum() })
+
+t_seq
+t_fz
+```
+
+1. How much faster is the `|> futurize()` line than the sequential
+   baseline on 4 workers?
+2. What does `futurize(eval = FALSE)` print for
+   `lapply(xs, slow_sum) |> futurize(eval = FALSE)`? What function does
+   it transpile to?
+
+**Task `{r} task()`:**
+
+Add progress to the same call and watch the bar:
+
+```{r}
+#| eval: false
+library(progressify)
+
+ys <- lapply(xs, slow_sum) |> progressify() |> futurize()
+
+## then try the tutorial handler
+handlers("tutorial", global = TRUE)
+ys <- lapply(xs, slow_sum) |> progressify() |> futurize()
+```
+
+1. What do the `cli` and `tutorial` handlers print differently?
+2. Race 2 / 4 / 6 / 8 workers on `1:16` — where does the speedup
+   flatten out on your machine?
+
+
 
 [Futureverse]: https://www.futureverse.org/
 [future]: https://future.futureverse.org/

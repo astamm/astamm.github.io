@@ -543,6 +543,53 @@ $colors: (
 .reveal .slides section.inv .qbox > svg:first-child {
   margin: 0 auto 0.6em;
 }
+/* Your-turn setup: a row of package hex logos with labels. */
+.reveal .slides section.inv .hex-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 0.25em;
+}
+.reveal .slides section.inv .hex-row .hex {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  width: 84px;
+  text-align: center;
+}
+.reveal .slides section.inv .hex-row .hex img {
+  width: 58px;
+  height: auto;
+  display: block;
+}
+.reveal .slides section.inv .hex-row .hex .hex-cap {
+  font-family: "Jura", sans-serif;
+  font-size: 0.58em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba($ink-light, 0.85);
+  line-height: 1.15;
+}
+/* Packages without an official hex: monospace rounded pill badge. */
+.reveal .slides section.inv .hex-row .hex.badge {
+  justify-content: flex-end;
+  padding-bottom: 2px;
+}
+.reveal .slides section.inv .pkg-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.52em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: $ink-light;
+  background: rgba($ink-light, 0.10);
+  border: 1px solid rgba($ink-light, 0.35);
+  border-radius: 999px;
+  padding: 0.45em 0.9em;
+  white-space: nowrap;
+}
 /* 1 - tasks too small: orchestration bar creeps while work fills instantly. */
 @keyframes bar-ship {
   0%   { transform: translateX(0); }
@@ -709,6 +756,16 @@ $colors: (
   max-height: 240px;
   margin: 6px 26px 20px;
 }
+/* "The promise": drop-in rhythm between the one-liner code window and the
+   pipeline row below it. The plugin's 36px bottom margin + the row's 6px top
+   margin made the gap ~42px; tighten the window and give the row a touch more
+   top margin so the two read as one block. */
+.reveal .slides section.inv:has(> .codewindow + .pipeline) > .codewindow {
+  margin-bottom: 12px;
+}
+.reveal .slides section.inv > .codewindow + .pipeline {
+  margin-top: 14px;
+}
 .reveal .slides section.inv .pipe-stage {
   flex: 1 1 0;
   min-width: 0;
@@ -867,6 +924,56 @@ $colors: (
 .highlight-last {
   color: grey;
   .current-fragment { color: $review; }
+}
+
+/* ------- Two-role code block (slide 5.1 "who knows what") -------------- */
+/* Hand-rolled <pre> inside a codewindow, with a labelled WHAT half and a
+   HOW/WHERE half. Next-step highlights reveal per group: the developer's
+   lines in green, the user's lines in amber. Reveal's default .fragment
+   starts at opacity:0, so a visible-but-dimmed pre-reveal is set by the
+   pre's own spans; the .cw-roles class keeps the block from inheriting the
+   plugin's syntax-token recoloring. */
+.reveal .slides section.inv .codewindow .cw-roles pre {
+  background: transparent;
+  border: none;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.5em;
+}
+.reveal .slides section.inv .codewindow .cw-roles code {
+  color: $ink-light;
+  display: block;
+  font-size: inherit;
+  line-height: 1.5;
+}
+.reveal .slides section.inv .codewindow .cw-roles code span {
+  display: inline;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .cw-dev {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv .codewindow .cw-roles code .cw-user {
+  color: $review;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .cw-roles-label {
+  color: rgba($ink-light, 0.55);
+  font-style: italic;
+}
+/* Pre-reveal: dim the upcoming highlight lines so the first fragment step is
+   the label-only WHAT block. Fragment steps then switch each line to full
+   brightness as it is explained. (Reveal's base .fragment hides via
+   visibility, so override both.) */
+.reveal .slides section.inv .codewindow .cw-roles code .fragment {
+  opacity: 1;
+  visibility: visible;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .fragment.visible {
+  opacity: 1;
+  visibility: visible;
+}
+.reveal .slides section.inv .codewindow .cw-roles code .fragment:not(.visible) {
+  opacity: 0.35;
+  visibility: visible;
 }
 
 /* ---------------- Description callout --------------------------------- */
