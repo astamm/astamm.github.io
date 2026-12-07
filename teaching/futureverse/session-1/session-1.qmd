@@ -1257,23 +1257,6 @@ Try `handlers("tutorial", global = TRUE)` too — it keeps every update for copy
 Per-session: `handlers(global = TRUE)` once. Demo live (30s): 10 slow sqrts, `cli` handler, then `tutorial+newline`, then `+ beepr` if you like audio.
 :::
 
-## Same call, plus one pipe — on the cluster {.inv}
-
-A live cloud demo went from **ETA 12m → 23s** once parallelised:
-
-::: {.codewindow .r name="cluster-progress.R"}
-```r
-handlers("cli", global = TRUE)
-plan(cluster, workers = c("m1","m2","m3","server.uni.edu"))
-
-ys <- lapply(xs, slow_sqrt) |> progressify() |> futurize()
-```
-:::
-
-::: {.callout-desc .fragment}
-Progress *across* workers: one bar for the whole job, updated as futures resolve. That's messages-relaying (next section) doing real work in the UI.
-:::
-
 # Messages, warnings, errors
 
 ## Business as usual — in parallel {.inv}
@@ -1329,18 +1312,6 @@ ys <- lapply(xs, slow_sqrt) |> futurize(seed = TRUE)
 :::
 
 # Walls & fixes: when parallel does NOT help
-
-## The three walls {.inv}
-
-::: {}
-- **Small tasks** — overhead dominates (ship + start + collect). Fix: **chunking** (Session 2 lab meets `mirai_map`, Session 3 `in_parallel()`).
-- **Big shared data** — every worker copies it (Session 2: `{mori}`, `{mizu}`).
-- **Non-CPU bottleneck** — I/O, network, memory bandwidth: more cores ≠ faster.
-:::
-
-::: {.callout-desc .fragment}
-And one more, from the tutorial: **already-vectorized code** — BLAS-backed C loops already use all cores.
-:::
 
 ## The fix when tasks are tiny: chunking {.inv}
 
