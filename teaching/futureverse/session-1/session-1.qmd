@@ -1026,7 +1026,7 @@ t_par <- system.time(ys <- parallel_map(xs, slow_sqrt))
 :::
 
 <div class="prog-row">
-<div class="prog-sim" data-prog='{"tasks":10,"workers":1,"taskTime":0.5,"total":4.0}'>
+<div class="prog-sim" data-prog='{"tasks":10,"workers":1,"taskTime":0.5}'>
 <div class="prog-head">sequential: lapply(xs, slow_sqrt)</div>
 <div class="prog-bar"><div class="prog-fill"></div></div>
 <div class="prog-footer">
@@ -1051,7 +1051,7 @@ t_par <- system.time(ys <- parallel_map(xs, slow_sqrt))
 </div>
 
 ::: {.callout-desc .fragment}
-This is the entire conceptual core of the Futureverse: **futures + a map**. Everything else in the ecosystem (`future_lapply`, `future_map`, `%dofuture%`, `mirai_map`, `purrr::in_parallel()`) is this function wearing different clothes.
+Why **1.5 s**? 10 tasks ÷ 4 workers = **3 waves** of 0.5 s (`ceil`). Last wave runs 1 task alone, so 3 workers idle — 3 × 0.5 = 1.5 s, not 2 × 0.5 = 1.0 s. Sequential takes 10 × 0.5 = **5 s**. This is the whole conceptual core of the Futureverse: **futures + a map** — `future_lapply`, `future_map`, `%dofuture%`, `mirai_map`, `purrr::in_parallel()` are all this function in different clothes.
 :::
 
 # futuristic one-pipe: futurize()
