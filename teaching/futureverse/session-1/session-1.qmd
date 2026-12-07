@@ -820,11 +820,12 @@ The whole trick is **who knows what**: the *developer* knows the computation (WH
 
 ::: {.codewindow .r name="roles.R"}
 <div class="cw-roles">
-<pre><code><span class="cw-user">plan(multisession, workers = 4)          # 4 local cores</span>
-<span class="cw-dev">fit_model &lt;- function(p) lm(outcome ~ treatment, data = p)</span>
+<pre><code><span class="cw-dev">fit_model &lt;- function(p) lm(outcome ~ treatment, data = p)</span>
 <span class="cw-dev">res &lt;- future_lapply(patients, fit_model)</span>
-<span class="cw-user">plan(sequential)                         # back to default</span>
+<span class="cw-user cw-gone fragment" data-fragment-index="1">plan(multisession, workers = 4)          # 4 local cores</span>
+<span class="cw-user cw-gone fragment" data-fragment-index="2">plan(sequential)                         # back to default</span>
 </code></pre>
+<p class="cw-legend fragment" data-fragment-index="1"><span class="lg-dev">▮ developer — the computation (WHAT)</span> · <span class="lg-user">▮ user — how &amp; where to run it (HOW / WHERE)</span></p>
 </div>
 :::
 
@@ -836,14 +837,14 @@ The user-facing table:
 |---|---|---|
 | `sequential` | one machine | default, debugging |
 | `multisession` | one machine | parallel cores |
-| `callr` | one machine | clean R process per task — slower for tiny tasks |
+| `callr` | one machine | fresh R process **per task** — spawned, run, exits |
 | `mirai_multisession` | one machine | via `{mirai}` (S2) |
 | `mizu_multisession` | one machine | shared memory (S2) |
 | `cluster` | many machines | SSH / explicit hosts |
 | `batchtools_slurm` | HPC | Slurm, SGE, LSF, TORQUE |
 
 ::: {.callout-desc .fragment}
-New array since 2026: `mirai_multisession` (low latency) and `mizu_multisession` (shared memory) — both covered hands-on in Session 2.
+`multisession` *also* spawns fresh R processes — but **once, at `plan()` time**; those workers stay alive across all your tasks. `callr` instead starts a brand-new R **per task**, so nothing leaks between runs (each task's memory is returned when it exits) — at the price of process-start overhead. Both new: `mirai_multisession` (low latency) and `mizu_multisession` (shared memory), covered hands-on in Session 2.
 :::
 
 ## Sum of a vector, 4 ways {.inv}
@@ -908,7 +909,7 @@ future_lapply(xs, slow_sqrt)
 :::
 
 ::: {.callout-desc .fragment}
-Only **free variables** detected by the AST inspection travel — variables your function closes over stay home. `f <- function() { y <- 1; slow_sqrt(x + y) }` ships `f` and `x`; `y` is local to `f`, so it needs no export. Anything else must be passed explicitly or created on the worker. **Session 2's `mori`/`mizu` dodge this**: shared memory is mapped, not copied — no serialisation of the data itself.
+Only **free variables** travel — things your function closes over stay home. `f <- function(x) { y <- 1; slow_sqrt(x + y) }` ships `f` and `slow_sqrt`; `x` comes from the data, `y` is local. Anything else must be passed explicitly or built on the worker. **Session 2's `mori`/`mizu` dodge this**: shared memory is mapped, not copied.
 :::
 
 ## Your turn: measure processing times {.light .inv auto-animate=true background-color="#F1EEE6"}

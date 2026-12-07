@@ -992,7 +992,8 @@ $colors: (
   border: none;
   margin: 0;
   line-height: 1.5;
-  font-size: 0.66em;
+  font-size: 1.05em;
+  padding: 0.2em 0;
 }
 .reveal .slides section.inv .codewindow .cw-roles code {
   color: $ink-light;
@@ -1028,6 +1029,27 @@ $colors: (
 .reveal .slides section.inv .codewindow .cw-roles code .fragment:not(.visible) {
   opacity: 0.35;
   visibility: visible;
+}
+/* First incremental step: the user plan() lines are hidden, not dimmed,
+   until their fragment is reached. */
+.reveal .slides section.inv .codewindow .cw-roles code .cw-gone.fragment:not(.visible) {
+  opacity: 0;
+}
+/* Legend under the roles code block: what the green (developer) and amber
+   (user) halves mean. */
+.reveal .slides section.inv .codewindow .cw-roles .cw-legend {
+  margin: 0.35em 0 0;
+  padding: 0.4em 0.7em;
+  border-top: 1px solid rgba($ink-light, 0.18);
+  font-size: 0.62em;
+  color: rgba($ink-light, 0.75);
+  text-align: left;
+}
+.reveal .slides section.inv .codewindow .cw-roles .cw-legend .lg-dev {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv .codewindow .cw-roles .cw-legend .lg-user {
+  color: $review;
 }
 
 /* ---------------- Description callout --------------------------------- */
