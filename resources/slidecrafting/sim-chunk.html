@@ -1,0 +1,143 @@
+<script type="text/javascript">
+// Chunking simulator for slide 10.2 "fix when tasks are tiny".
+// 8 tasks, 4 worker lanes. Two modes:
+//   chunk.size = 1 : 8 trips  -> 2 waves of 4 (ship+work each)
+//   chunk.size = 2 : 4 trips  -> 1 wave  of 4 chunks of 2 (ship+2*work)
+// The visible point: fewer trips -> less per-trip overhead -> earlier finish.
+//
+// data-chunk JSON { "tasks": 8, "workers": 4, "taskTime": 0.5, "shipTime": 0.25 }
+// Playback: timeouts + CSS transforms over PLAY_MS wall clock. The two buttons
+// (.chunk-btn) pick the chunk size; Run restarts that mode.
+(function () {
+  'use strict';
+  if (!window.Reveal) return;
+
+  var PLAY_MS = 6000;
+  var running = new WeakMap();
+
+  function stop(box) {
+    var r = running.get(box);
+    if (!r) return;
+    r.timeouts.forEach(clearTimeout);
+    if (r.frame) cancelAnimationFrame(r.frame);
+    running.delete(box);
+  }
+
+  function timer(box) {
+    var t = box.querySelector('.chunk-timer');
+    if (t) t.textContent = (box.__chunkTotal || 0).toFixed(2) + ' s';
+  }
+
+  function waveAnim(box, cfg, chunk) {
+    var tasks = cfg.tasks;
+    var workers = cfg.workers;
+    var taskTime = cfg.taskTime;
+    var shipTime = cfg.shipTime;
+    var trips = Math.ceil(tasks / chunk);
+    var waves = Math.ceil(trips / workers);
+    var total = waves * (shipTime + chunk * taskTime);
+    box.__chunkTotal = total;
+
+    var lanes = box.querySelectorAll('.chunk-lane');
+    var tiles = box.querySelectorAll('.chunk-tile');
+    var tripsEl = box.querySelector('.chunk-trips');
+    var noteEl = box.querySelector('.chunk-note');
+    if (tripsEl) tripsEl.textContent = trips + ' trips · ' + waves + ' wave' + (waves > 1 ? 's' : '');
+    if (noteEl) {
+      noteEl.textContent = 'total ≈ ' + total.toFixed(2) + ' s  (per-trip overhead ' + shipTime.toFixed(2) + ' s)';
+    }
+    if (lanes.length === 0) return;
+
+    // reset all tiles to the top tray, lanes empty
+    tiles.forEach(function (t, i) {
+      t.style.transform = '';
+      t.style.opacity = '1';
+      t.dataset.grp = '';
+    });
+    lanes.forEach(function (l) { l.querySelector('.chunk-lane-fill').style.width = '0%'; });
+    timer(box);
+
+    // build per-trip groups
+    var groups = [];
+    for (var t = 0; t < tasks; t += chunk) {
+      groups.push(Array.from({ length: Math.min(chunk, tasks - t) }, function (_, k) { return t + k; }));
+    }
+
+    var msPer = PLAY_MS / total;
+    var timeouts = [];
+    var at = function (t, fn) { timeouts.push(setTimeout(fn, Math.max(0, Math.round(t * msPer)))); };
+
+    // for each wave, assign groups to lanes (lane j gets groups j, j+workers, ...)
+    var laneBoxes = [];
+    lanes.forEach(function (l) {
+      var r = l.getBoundingClientRect();
+      laneBoxes.push({ l: l, top: r.top, left: r.left, w: r.width });
+    });
+
+    var travel = 0.4; // model-s to fly down
+
+    groups.forEach(function (grp, gi) {
+      var lane = gi % workers;
+      var wave = Math.floor(gi / workers);
+      var startT = wave * (shipTime + chunk * taskTime);
+      // ship phase: tiles fly to lane
+      grp.forEach(function (ti, k) {
+        var el = tiles[ti];
+        at(startT, function () {
+          el.style.transition = 'transform ' + (travel * msPer) + 'ms ease-in';
+          var laneR = laneBoxes[lane];
+          var dy = laneR.top - el.getBoundingClientRect().top;
+          var step = el.offsetWidth + 8; // spread tiles across the lane
+          var dx = laneR.left + k * step - el.getBoundingClientRect().left;
+          el.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px)';
+        });
+      });
+      // work phase: lane fill grows over chunk*taskTime
+      var fill = laneBoxes[lane].l.querySelector('.chunk-lane-fill');
+      at(startT + travel, function () {
+        fill.style.transition = 'width ' + (chunk * taskTime * msPer) + 'ms linear';
+        fill.style.width = '100%';
+      });
+      // end of wave: dim the lane's tiles
+      at(startT + travel + chunk * taskTime, function () {
+        grp.forEach(function (ti) { tiles[ti].style.opacity = '0.25'; });
+      });
+    });
+
+    // timer sweep
+    var t0 = performance.now();
+    var r = { timeouts: timeouts, frame: null };
+    function tick() {
+      var frac = Math.min(1, (performance.now() - t0) / PLAY_MS);
+      var t = box.querySelector('.chunk-timer');
+      if (t) t.textContent = (frac * total).toFixed(2) + ' s';
+      if (frac < 1) r.frame = requestAnimationFrame(tick);
+    }
+    running.set(box, r);
+    tick();
+    r.frame = requestAnimationFrame(tick);
+  }
+
+  function wire() {
+    document.querySelectorAll('.chunk-sim').forEach(function (box) {
+      if (box.dataset.wired) return;
+      box.dataset.wired = '1';
+      var cfg;
+      try { cfg = JSON.parse(box.dataset.chunk); } catch (e) { return; }
+      box.__chunkCfg = cfg;
+      var btns = box.querySelectorAll('.chunk-btn');
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          btns.forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          stop(box);
+          waveAnim(box, cfg, parseInt(b.dataset.chunk, 10) || 1);
+        });
+      });
+    });
+  }
+
+  Reveal.on('ready', wire);
+  Reveal.on('slidechanged', wire);
+})();
+</script>
