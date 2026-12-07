@@ -92,6 +92,7 @@ Keep your answer: **every wall you just named has a name in this course.**
 - futures + `plan()`, apply/map idioms
 - the *one-pipe trick*: `futurize()` + `progressify()`
 - errors, RNG, and when parallelising does *not* help
+- two labs: [Lab 1](_labs/lab-1-futureverse-1.qmd) & [Lab 2](_labs/lab-2-futureverse-2.qmd)
 :::
 ::: {.course-box .c-amber}
 [Session 2 · mirai, mori & mizu]{.course-h .h-amber}
@@ -1010,7 +1011,7 @@ ys <- xs |> parallel_map(slow_sqrt)  # parallel tomorrow
 `parallel_map()` is buildable in two loops: fire all `future()`s, then collect all `value()`s. Try it now — this is the whole conceptual core of the Futureverse. Open **Lab 1 → "Our own parallel lapply"** and build `parallel_lapply()` there. (Prefer `value(fs)` over `lapply(fs, value)` — it stops early on failure and cancels outstanding tasks.)
 :::
 
-## parallel_map(), by hand {.inv}
+## parallel_map(), by hand {.inv .hand-by-hand-slide}
 
 The two loops that make up every parallel map:
 
@@ -1053,7 +1054,9 @@ t_par <- system.time(ys <- parallel_map(xs, slow_sqrt))
 </div>
 
 ::: {.callout-desc .fragment}
-Why **1.5 s**? 10 tasks ÷ 4 workers = **3 waves** of 0.5 s (`ceil`). Last wave runs 1 task alone, so 3 workers idle — 3 × 0.5 = 1.5 s, not 2 × 0.5 = 1.0 s. Sequential takes 10 × 0.5 = **5 s**. This is the whole conceptual core of the Futureverse: **futures + a map** — `future_lapply`, `future_map`, `%dofuture%`, `mirai_map`, `purrr::in_parallel()` are all this function in different clothes.
+Why **1.5 s**? 10 tasks ÷ 4 workers = **3 waves** of 0.5 s (`ceil`) — last wave runs 1 task alone, so 3 workers idle: 3 × 0.5 = 1.5 s, not 2 × 0.5 = 1.0 s; sequential takes 10 × 0.5 = **5 s**.
+
+futures + a map: `future_lapply`, `future_map`, `%dofuture%`, `mirai_map` — all this same function in different clothes. Open **Lab 2** to race them side by side.
 :::
 
 # futuristic one-pipe: futurize()
@@ -1536,7 +1539,7 @@ Take-home cheat sheet (also in the lab and the FAQ):
 :::
 
 ::: {.callout-desc .fragment}
-Next, the lab: you'll build `parallel_map()`, watch `futurize()` transpile, and race 2/4/6/8 workers with `progressify` running. Then in Session 2, we ask *"how does this actually move data?"* — and meet mirai, mori and mizu.
+Next, the labs: **Lab 1** builds `parallel_map()`, watches `futurize()` transpile, and races 2/4/6/8 workers with `progressify` running; **Lab 2** benches `future.apply` vs `furrr` vs `foreach`. Then in Session 2, we ask *"how does this actually move data?"* — and meet mirai, mori and mizu.
 
 *Hex logos: future, futureverse © Henrik Bengtsson (Apache License 2.0); furrr © Davis Vaughan (MIT); futurize, progressify (Apache License 2.0).*
 :::

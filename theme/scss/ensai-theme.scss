@@ -2495,6 +2495,21 @@ $colors: (
   margin: 0;
   line-height: 1.4;
 }
+/* 6.3 parallel_map by hand: waves callout grew to two paragraphs with the
+   Lab 2 pointer; compact past 0.92em to keep it above the footer band. */
+.reveal .slides section.inv.hand-by-hand-slide > .codewindow {
+  margin-bottom: 8px;
+}
+.reveal .slides section.inv.hand-by-hand-slide .codewindow pre,
+.reveal .slides section.inv.hand-by-hand-slide .codewindow code {
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv.hand-by-hand-slide > .prog-row { margin-top: 8px; }
+.reveal .slides section.inv.hand-by-hand-slide > .callout-desc p {
+  font-size: 0.72em;
+  margin: 0.25em 0;
+}
 /* 11.2 bootstrap demo is the densest prog-row slide: codewindow + live
    output + two boxes + callout all above the footer band. Compact further
    only on this .inv slide. */
