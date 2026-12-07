@@ -1,0 +1,74 @@
+<script type="text/javascript">
+// CLI-handler demo for the "handlers menu" slide (8.3). One .cli-demo box per
+// slide, styled like progressr's "cli" handler: a monospace terminal line
+//
+//   > ■■■■■■□□□□ 60% | ETA: 2s
+//
+// with a blinking cursor. data-prog JSON mirrors sim-progress:
+// { "tasks": 10, "workers": 4, "taskTime": 0.5 }. Runs in PLAY_MS wall time.
+(function () {
+  'use strict';
+  if (!window.Reveal) return;
+
+  var PLAY_MS = 4500;
+  var running = new WeakMap();
+
+  function play(box) {
+    var cfg;
+    try { cfg = JSON.parse(box.dataset.prog); } catch (e) { return; }
+    var old = running.get(box);
+    if (old) { old.timeouts.forEach(clearTimeout); if (old.frame) cancelAnimationFrame(old.frame); running.delete(box); }
+
+    var tasks = cfg.tasks || 10;
+    var workers = cfg.workers || 4;
+    var taskTime = cfg.taskTime || 0.5;
+    var totalS = Math.max(taskTime, Math.ceil(tasks / workers) * taskTime);
+    var msPer = PLAY_MS / totalS;
+
+    var barEl = box.querySelector('.cli-bar');
+    var pctEl = box.querySelector('.cli-pct');
+    var etaEl = box.querySelector('.cli-eta');
+    var doneEl = box.querySelector('.cli-done');
+    var N = 10; // bar width in blocks
+
+    function paint(frac) {
+      var full = Math.round(frac * N);
+      var blocks = Array(full).join('■') + Array(N - full + 1).join('□');
+      if (barEl) barEl.textContent = blocks;
+      if (pctEl) pctEl.textContent = Math.floor(frac * 100) + '%';
+      if (etaEl && frac < 1) {
+        var rem = Math.max(0, Math.ceil((1 - frac) * totalS));
+        etaEl.textContent = '| ETA: ' + rem + 's';
+      }
+    }
+
+    var t0 = performance.now();
+    var r = { timeouts: [], frame: null };
+    function tick() {
+      var frac = Math.min(1, (performance.now() - t0) / PLAY_MS);
+      paint(frac);
+      if (frac < 1) {
+        r.frame = requestAnimationFrame(tick);
+      } else {
+        if (doneEl) doneEl.textContent = ' Done in ' + totalS.toFixed(1) + 's';
+        if (etaEl) etaEl.textContent = '';
+      }
+    }
+    running.set(box, r);
+    paint(0);
+    r.frame = requestAnimationFrame(tick);
+  }
+
+  function wire() {
+    document.querySelectorAll('.cli-demo').forEach(function (box) {
+      if (box.dataset.wired) return;
+      box.dataset.wired = '1';
+      var btn = box.querySelector('.prog-run');
+      if (btn) btn.addEventListener('click', function () { play(box); });
+    });
+  }
+
+  Reveal.on('ready', wire);
+  Reveal.on('slidechanged', wire);
+})();
+</script>

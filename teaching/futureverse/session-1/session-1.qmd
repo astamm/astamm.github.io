@@ -23,6 +23,7 @@ format:
       - ../../../resources/slidecrafting/queue-sim.html
       - ../../../resources/slidecrafting/sim-async.html
       - ../../../resources/slidecrafting/sim-progress.html
+      - ../../../resources/slidecrafting/sim-cli.html
     theme: [default, ../../../resources/slidecrafting/styles_template.scss, ../../../theme/scss/ensai-theme.scss]
     revealjs-plugins:
       - codewindow
@@ -1244,8 +1245,10 @@ ys <- lapply(xs, slow_sqrt) |> progressify() |> futurize()
 Try `handlers("tutorial", global = TRUE)` too — it keeps every update for copy-pasting into your notes: `[0s] 0% … [4s] 100%`. That's the **progressify exercise in Lab 1 → "Exercising the new pipes"**: watch the bar update on 8 tasks, 4 workers.
 :::
 
-## The handlers menu {.inv}
+## The handlers menu {.inv .handlers-slide}
 
+::: {.handlers-layout}
+<div class="handlers-left">
 ::: {}
 - **default** — `utils::txtProgressBar` (=\>\>), erased on completion.
 - **`cli`** — `■■■ 80% | ETA: 1s`, live-updating.
@@ -1253,9 +1256,27 @@ Try `handlers("tutorial", global = TRUE)` too — it keeps every update for copy
 - **`tutorial`** — keeps output for copy-pasting notes.
 - **`tutorial` + `newline`** — keeps *every* update: `[0s] 0% … [5s] 100%`.
 :::
+</div>
+
+<div class="handlers-right">
+::: {.codewindow .r name="cli-demo.R"}
+```r
+handlers("cli", global = TRUE)   # once, per session
+
+ys <- lapply(xs, slow_sqrt) |> progressify() |> futurize()
+```
+:::
+
+<div class="cli-demo" data-prog='{"tasks":10,"workers":4,"taskTime":0.5}'>
+<div class="cli-head">ps | R 4.6.2</div>
+<button type="button" class="prog-run">Run</button>
+<div class="cli-line"><span class="cli-prompt">&gt;</span> <span class="cli-bar">■■■■■■■■■■</span> <span class="cli-pct">0%</span> <span class="cli-eta">| ETA: 3s</span><span class="cli-done"></span><span class="cli-cursor"></span></div>
+</div>
+</div>
+:::
 
 ::: {.callout-desc .fragment}
-Per-session: `handlers(global = TRUE)` once. Demo live (30s): 10 slow sqrts, `cli` handler, then `tutorial+newline`, then `+ beepr` if you like audio.
+Press **Run** — that's the `cli` handler on 10 slow sqrts, 4 workers. `tutorial+newline` keeps *every* update: `[0s] 0% … [5s] 100%`, handy for notes.
 :::
 
 # Messages, warnings, errors

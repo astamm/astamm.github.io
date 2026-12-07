@@ -2257,6 +2257,80 @@ $colors: (
   transition: transform 0.1s ease, opacity 0.2s ease;
 }
 .prog-run:hover { transform: translateY(-1px); opacity: 0.9; }
+/* 8.3 handlers menu: two-column layout — bullets on the left, a codewindow +
+   live CLI demo on the right — plus a full-width compact callout, so the whole
+   slide fits the 700px canvas. */
+.reveal .slides section.inv.handlers-slide .handlers-left > div ul {
+  font-size: 0.72em;
+  line-height: 1.3;
+}
+.reveal .slides section.inv.handlers-slide .handlers-left li {
+  margin: 0.35em 0;
+}
+.reveal .slides section.inv.handlers-slide .callout-desc p {
+  font-size: 0.82em;
+  margin: 0;
+}
+.reveal .slides section.inv .handlers-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 0.1em;
+}
+.reveal .slides section.inv .handlers-layout .handlers-left > * + * {
+  margin-top: 14px;
+}
+.reveal .slides section.inv .handlers-layout .codewindow {
+  margin-bottom: 18px;
+}
+.reveal .slides section.inv .handlers-layout .callout-desc {
+  padding: 0.45em 0.95em;
+}
+
+/* Failed-to-load terminal prompt on 8.3: a fake CLI line that runs a cli
+   handler's progress bar when you press Run. The .cli-demo box reuses the
+   .prog-run button (styled above) but renders a monospace terminal line. */
+.cli-demo {
+  margin-top: 18px;
+  border: 2px solid rgba($ink-light, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba($ink-dark, 0.35);
+  font-family: var(--bs-font-monospace);
+}
+.cli-head {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba($ink-light, 0.6);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.cli-line {
+  font-size: 17px;
+  color: $ink-light;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 4px;
+}
+.cli-prompt { color: $draft; font-weight: 700; }
+.cli-bar { color: $review; letter-spacing: 1px; }
+.cli-pct { color: $ink-light; font-weight: 700; }
+.cli-eta { color: rgba($ink-light, 0.6); }
+.cli-done { color: lighten($draft, 18%); }
+.cli-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 6px;
+  background: $ink-light;
+  vertical-align: text-bottom;
+  animation: cli-blink 1s steps(1) infinite;
+}
+@keyframes cli-blink { 50% { opacity: 0; } }
+
 /* Your-turn slides with a prog sim (5.6, 6.3, 7.2) stack codewindow + live
    output + two prog boxes + trailing callout — taller than a bare slide and
    the codewindow plugin's 36px bottom margin pushed the callout into the
