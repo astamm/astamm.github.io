@@ -1396,7 +1396,7 @@ Tasks are tiny, so per-trip overhead dominates. **Group elements** so each worke
 Run both. **chunk.size = 1**: 8 trips in 2 waves — each trip pays ship + start overhead. **chunk.size = 2**: workers take 2 tasks per trip — 4 trips, 1 wave, one overhead saved per trip. Tune with `future.scheduling` / `future.chunk.size`. Uniform tasks → larger chunks; variable tasks → smaller chunks keep the pipe full.
 :::
 
-## Objects that can't travel {.inv .tight}
+## Objects that can't travel {.inv .tight .cant-travel-slide}
 
 Some R objects cannot be serialised to another process:
 
@@ -1418,7 +1418,7 @@ future_lapply(files, function(path) {
 :::
 
 ::: {.callout-desc .fragment}
-`future.globals.onReference = "error"` turns the silent failure into an immediate error. Recipe: build the connection **inside** the task.
+`future.globals.onReference = "error"` turns the silent failure into an immediate error. Recipe: build the connection **inside** the task — don't copy handles, open them. Session 2's `mori`/`mizu` map shared memory instead of copying — same idea applied to data that can't travel.
 :::
 
 # Domain packages: your code, one pipe
@@ -1434,7 +1434,7 @@ b <- boot::boot(data, statistic = fit_glm, R = 1000) |>
      progressify() |> futurize()
 
 ## glmnet / caret / mgcv / lme4…
-cv <- glmnet::cv.glmnet(x, y) |> futurize()
+cv <- glmnet::cv.glmnet(x, y)  |> futurize()
 tr <- caret::train(...)        |> futurize()
 b  <- mgcv::bam(...)           |> futurize()
 mb <- lme4::bootMer(...)       |> futurize()
@@ -1445,22 +1445,66 @@ mb <- lme4::bootMer(...)       |> futurize()
 ~30 packages on CRAN — boot, caret, glmnet, lme4, mgcv, mlr3, DESeq2… — plus Bioconductor's BiocParallel family. **"Your existing call, plus one pipe."**
 :::
 
-## Bootstrap, 100,000 resamples {.inv}
+## Bootstrap, 100,000 resamples {.inv .bootstrap-slide}
 
-The demo: `R = 100e3`, then:
+Same call, one pipe — and the answer is *identical*:
 
 ::: {.codewindow .r name="bootstrap.R"}
 ```r
-b <- boot::boot(data, statistic = fit_glm, R = 100e3) |>
-     futurize()
+set.seed(42)                          # same stream setup for both runs
+b_seq <- boot::boot(data, statistic = fit_glm, R = 100e3)            # sequential
+b_par <- boot::boot(data, statistic = fit_glm, R = 100e3) |> futurize()
 
-## sequential: hours   32 workers: minutes
-## results: IDENTICAL
+## results: IDENTICAL  (timings at R = 20e3 below: 8.5 s → 2.6 s, ≈ 3.3×)
 ```
 :::
 
+```{r}
+#| label: bootstrap-live
+#| echo: false
+library(boot); library(futurize); library(future)
+set.seed(42)
+data <- data.frame(y = rnorm(300), x1 = rnorm(300), x2 = rnorm(300),
+                   x3 = rnorm(300), x4 = rnorm(300))
+fit_glm <- function(data, i) coef(glm(y ~ x1 + x2 + x3 + x4, data = data[i, ]))[2]
+R <- 20e3
+set.seed(42)
+t_seq <- system.time(b_seq <- boot::boot(data, fit_glm, R = R))[["elapsed"]]
+plan(multisession, workers = 4)
+set.seed(42)
+t_par <- system.time(b_par <- boot::boot(data, fit_glm, R = R) |> futurize())[["elapsed"]]
+plan(sequential)
+sprintf("R = %.0f · sequential %.1f s · futurize() %.1f s (≈ %.1f×)", R, t_seq, t_par, t_seq / t_par)
+sprintf("resamples identical: %s", identical(b_seq$t, b_par$t))
+```
+
+<div class="prog-row">
+<div class="prog-sim" data-prog='{"tasks":100,"workers":1,"taskTime":0.48}'>
+<div class="prog-head">sequential · R = 100e3</div>
+<div class="prog-bar"><div class="prog-fill"></div></div>
+<div class="prog-footer">
+<div class="prog-clock">
+<span class="prog-timer">0.0 s</span>
+<span class="prog-note">0/100 tasks</span>
+</div>
+<button type="button" class="prog-run">Run</button>
+</div>
+</div>
+<div class="prog-sim" data-prog='{"tasks":100,"workers":2,"taskTime":0.48}'>
+<div class="prog-head">futurize() · R = 100e3</div>
+<div class="prog-bar"><div class="prog-fill"></div></div>
+<div class="prog-footer">
+<div class="prog-clock">
+<span class="prog-timer">0.0 s</span>
+<span class="prog-note">0/100 tasks</span>
+</div>
+<button type="button" class="prog-run">Run</button>
+</div>
+</div>
+</div>
+
 ::: {.callout-desc .fragment}
-Identical because futures with `seed = TRUE` use reproducible per-worker RNG and relay results faithfully — parallel changes *time*, not *answers*.
+Run both: sequential ≈ **48 s**, `futurize()` ≈ **24 s** (boot's snow backend splits the resamples; this sim shows 2 workers — machine measured **3.3×**). Identical because boot splits one seed's streams: parallel changes *time*, not *answers*. At R = 100e3 on a bigger model the gap turns into hours.
 :::
 
 # Under the hood & the road ahead

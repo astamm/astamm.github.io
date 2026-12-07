@@ -2457,11 +2457,11 @@ $colors: (
 }
 @keyframes cli-blink { 50% { opacity: 0; } }
 
-/* Your-turn slides with a prog sim (5.6, 6.3, 7.2) stack codewindow + live
-   output + two prog boxes + trailing callout — taller than a bare slide and
-   the codewindow plugin's 36px bottom margin pushed the callout into the
+/* Your-turn slides with a prog sim (5.6, 6.3, 7.2, 11.2) stack codewindow +
+   live output + two prog boxes + trailing callout — taller than a bare slide
+   and the codewindow plugin's 36px bottom margin pushed the callout into the
    footer. Compact the margins, the output font and the sim boxes for these
-   slides (6.3 is a dark .inv slide, 5.6/7.2 are light). */
+   slides (6.3/11.2 are dark .inv slides, 5.6/7.2 are light). */
 .reveal .slides section:has(.prog-row) > .codewindow { margin-bottom: 12px; }
 .reveal .slides section:has(.prog-row) > .prog-row { margin-top: 12px; }
 .reveal .slides section:has(.prog-row) .cell-output pre {
@@ -2475,6 +2475,46 @@ $colors: (
 .reveal .slides section:has(.prog-row) > .callout-desc {
   font-size: 0.92em;
   padding: 0.45em 0.95em;
+}
+/* 10.2 objects-that-can't-travel: the callout grew to 5 lines plus a mono
+   punch line, which ran past the footer band. Compact the codewindow and
+   callout text. */
+.reveal .slides section.inv.cant-travel-slide > .codewindow {
+  margin-bottom: 10px;
+}
+.reveal .slides section.inv.cant-travel-slide .codewindow pre,
+.reveal .slides section.inv.cant-travel-slide .codewindow code {
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv.cant-travel-slide > .callout-desc {
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.cant-travel-slide > .callout-desc p {
+  font-size: 0.72em;
+  margin: 0;
+  line-height: 1.4;
+}
+/* 11.2 bootstrap demo is the densest prog-row slide: codewindow + live
+   output + two boxes + callout all above the footer band. Compact further
+   only on this .inv slide. */
+.reveal .slides section.inv.bootstrap-slide > .codewindow {
+  margin-bottom: 8px;
+}
+.reveal .slides section.inv.bootstrap-slide .codewindow pre,
+.reveal .slides section.inv.bootstrap-slide .codewindow code {
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv.bootstrap-slide .prog-row { margin-top: 8px; }
+.reveal .slides section.inv.bootstrap-slide .prog-sim {
+  padding: 6px 9px 8px;
+  gap: 6px;
+}
+.reveal .slides section.inv.bootstrap-slide .prog-head { font-size: 0.82em; }
+.reveal .slides section.inv.bootstrap-slide > .callout-desc p {
+  font-size: 0.75em;
+  margin: 0;
 }
 .prog-run:active { transform: translateY(1px); }
 
