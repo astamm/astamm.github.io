@@ -48,13 +48,18 @@
     }
     if (lanes.length === 0) return;
 
-    // reset all tiles to the top tray, lanes empty
-    tiles.forEach(function (t, i) {
-      t.style.transform = '';
-      t.style.opacity = '1';
+    // reset: every tile lit in the tray, lanes empty. Lane fills must reset with
+    // transition:none, or the bar animates back from 100% (reads as half-filled).
+    tiles.forEach(function (t) {
+      t.style.opacity = '';
       t.dataset.grp = '';
     });
-    lanes.forEach(function (l) { l.querySelector('.chunk-lane-fill').style.width = '0%'; });
+    lanes.forEach(function (l) {
+      var fill = l.querySelector('.chunk-lane-fill');
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      void fill.offsetWidth; // commit the reset without animating
+    });
     timer(box);
 
     // build per-trip groups
@@ -67,29 +72,26 @@
     var timeouts = [];
     var at = function (t, fn) { timeouts.push(setTimeout(fn, Math.max(0, Math.round(t * msPer)))); };
 
-    // for each wave, assign groups to lanes (lane j gets groups j, j+workers, ...)
     var laneBoxes = [];
     lanes.forEach(function (l) {
-      var r = l.getBoundingClientRect();
-      laneBoxes.push({ l: l, top: r.top, left: r.left, w: r.width });
+      laneBoxes.push({ l: l });
     });
 
-    var travel = 0.4; // model-s to fly down
+    var travel = 0.3; // model-s the group "ships" before its lane work starts
 
     groups.forEach(function (grp, gi) {
       var lane = gi % workers;
       var wave = Math.floor(gi / workers);
       var startT = wave * (shipTime + chunk * taskTime);
-      // ship phase: tiles fly to lane
-      grp.forEach(function (ti, k) {
-        var el = tiles[ti];
-        at(startT, function () {
-          el.style.transition = 'transform ' + (travel * msPer) + 'ms ease-in';
-          var laneR = laneBoxes[lane];
-          var dy = laneR.top - el.getBoundingClientRect().top;
-          var step = el.offsetWidth + 8; // spread tiles across the lane
-          var dx = laneR.left + k * step - el.getBoundingClientRect().left;
-          el.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px)';
+      // ship phase: dim all tiles, light EVERY tile that ships in this wave
+      // (all groups in a wave share startT, so lighting per-group would let the
+      // last group in the wave win and the rest stay dark)
+      at(startT, function () {
+        tiles.forEach(function (t) { t.style.opacity = '0.25'; });
+        groups.forEach(function (g2, gi2) {
+          if (Math.floor(gi2 / workers) === wave) {
+            g2.forEach(function (ti) { tiles[ti].style.opacity = '1'; });
+          }
         });
       });
       // work phase: lane fill grows over chunk*taskTime
@@ -98,9 +100,14 @@
         fill.style.transition = 'width ' + (chunk * taskTime * msPer) + 'ms linear';
         fill.style.width = '100%';
       });
-      // end of wave: dim the lane's tiles
+      // end of wave: the wave's tiles read as done (dim) until the next wave
+      // ships; every group in the wave finishes at the same time.
       at(startT + travel + chunk * taskTime, function () {
-        grp.forEach(function (ti) { tiles[ti].style.opacity = '0.25'; });
+        groups.forEach(function (g2, gi2) {
+          if (Math.floor(gi2 / workers) === wave) {
+            g2.forEach(function (ti) { tiles[ti].style.opacity = '0.25'; });
+          }
+        });
       });
     });
 

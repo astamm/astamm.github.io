@@ -817,22 +817,31 @@ In Session 2 you'll meet `{mirai}`, which makes the same promise with a differen
 
 # plan(): write once, run anywhere
 
-## The one function that changes everything {.inv}
+## The one function that changes everything {.inv .promise-slide}
 
 The whole trick is **who knows what**: the *developer* knows the computation (WHAT), the *user* knows their resources (HOW/WHERE). Neither needs the other's knowledge.
 
-::: {.codewindow .r name="roles.R"}
-<div class="cw-roles">
-<pre><code><span class="cw-dev">fit_model &lt;- function(p) lm(outcome ~ treatment, data = p)</span>
-<span class="cw-dev">res &lt;- future_lapply(patients, fit_model)</span>
-<span class="cw-user cw-gone fragment" data-fragment-index="1">plan(multisession, workers = 4)          # 4 local cores</span>
-<span class="cw-user cw-gone fragment" data-fragment-index="2">plan(sequential)                         # back to default</span>
-</code></pre>
-<p class="cw-legend fragment" data-fragment-index="1"><span class="lg-dev">▮ developer — the computation (WHAT)</span> · <span class="lg-user">▮ user — how &amp; where to run it (HOW / WHERE)</span></p>
-</div>
+::: {.cw-roles}
+::: {.codewindow .r .fragment name="role-dev.R"}
+```r
+res <- future_lapply(patients, fit_model)   # dev: the computation
+```
 :::
 
-## plan() as a menu {.inv}
+::: {.codewindow .r name="role-plan.R"}
+```r
+plan(multisession, workers = 4)      # user: 4 local cores
+```
+:::
+
+::: {.codewindow .r .fragment name="role-cleanup.R"}
+```r
+plan(sequential)                     # user: back to default
+```
+:::
+:::
+
+## plan() as a menu {.inv .menu-slide}
 
 The user-facing table:
 
@@ -847,7 +856,10 @@ The user-facing table:
 | `batchtools_slurm` | HPC | Slurm, SGE, LSF, TORQUE |
 
 ::: {.callout-desc .fragment}
-`multisession` *also* spawns fresh R processes — but **once, at `plan()` time**; those workers stay alive across all your tasks. `callr` instead starts a brand-new R **per task**, so nothing leaks between runs (each task's memory is returned when it exits) — at the price of process-start overhead. Both new: `mirai_multisession` (low latency) and `mizu_multisession` (shared memory), covered hands-on in Session 2.
+**multisession** — R processes spawned *once, at `plan()` time*; they stay alive across all your tasks.
+**callr** — brand-new R *per task*; memory returns when each task exits, at the cost of process-start overhead.
+
+Both are new this year: `mirai_multisession` (low latency) and `mizu_multisession` (shared memory) — hands-on in Session 2.
 :::
 
 ## Sum of a vector, 4 ways {.inv}
@@ -897,9 +909,9 @@ future_lapply(xs, fit_model)
 `{future}` walks the call's AST — here `lapply` → `xs` → `slow_sqrt` — captures exactly the referenced objects, and ships them. Manual `globals = c("fit_model","xs")` is still possible when the magic misses (loops, indexing). Next: what shipping actually does.
 :::
 
-## Serialized: what "ship" means {.inv}
+## Serialized: what "ship" means {.inv .serialize-slide}
 
-To send a function to a worker, **R serialises it** — flattens the object into one long string of bytes, its *shipping-container* form. The worker un-packs it on arrival:
+To send a function to a worker, **R serialises it** — flattens it into one long string of bytes, its *shipping-container* form. Two R processes share **no memory**: the only thing that crosses the process boundary is bytes, so objects flatten to travel, then rebuild on arrival.
 
 ::: {.codewindow .r name="serialize.R"}
 ```r
@@ -922,9 +934,6 @@ Before parallelising anything, measure the *sequential* baseline:
 ::: {.codewindow .r name="measure.R"}
 ```r
 slow_sqrt <- function(x) { Sys.sleep(0.5); sqrt(x) }
-
-system.time({ ys <- lapply(1:3, slow_sqrt) })   # → real timings just below
-system.time({ ys <- lapply(1:8, slow_sqrt) })   # → real timings just below
 ```
 :::
 
@@ -1021,10 +1030,6 @@ parallel_map <- function(xs, f, ...) {
   fs <- lapply(xs, function(x) future(f(x), ...))  # fire all
   value(fs)                                        # collect all
 }
-
-## benchmark vs sequential
-t_seq <- system.time(ys <- lapply(xs, slow_sqrt))
-t_par <- system.time(ys <- parallel_map(xs, slow_sqrt))
 ```
 :::
 
@@ -1054,9 +1059,7 @@ t_par <- system.time(ys <- parallel_map(xs, slow_sqrt))
 </div>
 
 ::: {.callout-desc .fragment}
-Why **1.5 s**? 10 tasks ÷ 4 workers = **3 waves** of 0.5 s (`ceil`) — last wave runs 1 task alone, so 3 workers idle: 3 × 0.5 = 1.5 s, not 2 × 0.5 = 1.0 s; sequential takes 10 × 0.5 = **5 s**.
-
-futures + a map: `future_lapply`, `future_map`, `%dofuture%`, `mirai_map` — all this same function in different clothes. Open **Lab 2** to race them side by side.
+**1.5 s** = 10 tasks ÷ 4 workers → **3 waves** of 0.5 s (last wave leaves 3 workers idle); sequential is 10 × 0.5 = **5 s**. `future_lapply`, `future_map`, `%dofuture%`, `mirai_map` — this same function in different clothes. Open **Lab 2** to race them.
 :::
 
 # futuristic one-pipe: futurize()
@@ -1092,10 +1095,6 @@ Now flip your measured baseline to parallel — one pipe, no other change:
 
 ::: {.codewindow .r name="futurize-yourturn.R"}
 ```r
-## the baseline you timed in Lab 1
-system.time({ ys <- lapply(1:8, slow_sqrt) })   # ≈ 4.0 s
-
-## parallel: one pipe
 plan(multisession, workers = 4)
 system.time({ ys <- lapply(1:8, slow_sqrt) |> futurize() })  # → real timing below
 ```
@@ -1287,8 +1286,6 @@ Press **Run** — that's the `cli` handler on 10 slow sqrts, 4 workers. `tutoria
 
 ## Business as usual — in parallel {.inv .msg-slide}
 
-This `g()` throws all three — a message, a stop, a warning — and we map it over `c(1, 2, -3, 4)`:
-
 ::: {.codewindow .r name="g.R"}
 ```r
 g <- function(x) {
@@ -1302,37 +1299,63 @@ g <- function(x) {
 
 ::: {.msg-arc .three-panels}
 <div class="msg-panel">
-<div class="msg-cap">1 · sequential — `lapply(…, g)`</div>
+<div class="msg-cap">1 · sequential — `lapply(xs, g)`</div>
 <pre class="msg-console">x = 1
 x = 2
+x = 11
+Warning: large x: 11
+x = -3
 Error: x must be non-negative: -3</pre>
 </div>
 <div class="msg-panel">
-<div class="msg-cap">2 · others — `mclapply`/`parLapply`</div>
-<pre class="msg-console muted">(silence — errors opaque,<br>messages &amp; warnings lost)</pre>
-</div>
-<div class="msg-panel">
-<div class="msg-cap">3 · Futureverse — `|> futurize()`</div>
+<div class="msg-cap">2 · Futureverse — `lapply(xs, g) |> futurize()`</div>
 <pre class="msg-console relay">x = 1
 x = 2
+x = 11
+Warning: large x: 11
+x = -3
 Error: x must be non-negative: -3</pre>
 </div>
 :::
 
 ::: {.callout-desc .fragment}
-Sequential: message, then stop on `-3`. We didn't change the *code* — just added `|> futurize()` — so we want **exactly that behavior** back. `mclapply`/`parLapply` make your console go *silent*. Futures relay every message, warning, and error **in order** — the parallel run behaves like the sequential one.
+Two rows, **the same transcript** — `|> futurize()` relays every message, warning, and error **in order**, exactly as sequential. (The `parLapply` contrast is next.)
 :::
 
 ## Relayed, not swallowed {.inv}
 
-::: {.spread .spread-md .spread-evenly}
-1. **[Futureverse]{.green}** — messages/warnings/errors **relayed** as they happen, in order.
-2. **[mclapply / parLapply / doParallel]{.amber}** — output **muffled or lost**; errors opaque.
-3. **[That's the difference]{.indigo}** — parallel code that still *talks to you*; debugging doesn't stop at `plan()`.
+::: {.split-2}
+::: {.codewindow .r name="relay.R"}
+```r
+## other tools: output muffled
+cl <- makePSOCKcluster(2)
+parLapply(cl, xs, g)
+stopCluster(cl)
+
+## Futureverse: everything relayed
+lapply(xs, g) |> futurize()
+```
+:::
+
+::: {}
+<div class="msg-panel">
+<div class="msg-cap">`parLapply` — silent until a node dies</div>
+<pre class="msg-console muted">Error: one node produced an error: x must be non-negative: -3</pre>
+</div>
+<div class="msg-panel">
+<div class="msg-cap">`|> futurize()` — every condition, in order</div>
+<pre class="msg-console relay">x = 1
+x = 2
+x = 11
+Warning: large x: 11
+x = -3
+Error: x must be non-negative: -3</pre>
+</div>
+:::
 :::
 
 ::: {.callout-desc .fragment}
-Under the hood this is `future.conditions` marshalling — the topic of the [course FAQ](faq/futureverse-faq.html).
+Same `g()`, same `xs = c(1, 2, 11, -3, 4)` — the difference is *where the conditions land*. `parLapply` buffers everything and only surfaces the opaque node error; `|> futurize()` relays messages and warnings as they happen, then the error in order.
 :::
 
 ## RNG that's reproducible {.inv .rng-slide}
@@ -1341,13 +1364,9 @@ In a parallel pipeline, **who draws the random numbers?**
 
 ::: {.codewindow .r name="rng.R"}
 ```r
-## proper parallel RNG — one pipe, one seed
 set.seed(42)
 ys <- lapply(xs, slow_sqrt) |> futurize(seed = TRUE)
-
-## without it, you get a warning
-#  UNRELIABLE VALUE: Future(...) unexpectedly generated random numbers
-#  without specifying argument 'seed'
+# no seed → UNRELIABLE VALUE: ... generated random numbers without 'seed'
 ```
 :::
 
@@ -1404,9 +1423,8 @@ Run both. **chunk.size = 1**: 8 trips in 2 waves — each trip pays ship + start
 Some R objects cannot be serialised to another process:
 
 ::: {}
-- **DBI connections** — a live database handle lives in *this* process.
-- **External pointers** — `xgboost`, `torch`, `keras`, Rcpp objects.
-- **`reticulate`** Python sessions.
+- **DBI connections** — a live handle exists only in *this* process.
+- **External pointers** — `xgboost`, `torch`, Rcpp, `reticulate`.
 :::
 
 ::: {.codewindow .r name="onref.R"}
@@ -1421,7 +1439,7 @@ future_lapply(files, function(path) {
 :::
 
 ::: {.callout-desc .fragment}
-`future.globals.onReference = "error"` turns the silent failure into an immediate error. Recipe: build the connection **inside** the task — don't copy handles, open them. Session 2's `mori`/`mizu` map shared memory instead of copying — same idea applied to data that can't travel.
+`future.globals.onReference = "error"` makes the failure loud. Recipe: build the connection **inside** the task. Session 2's `mori`/`mizu` map shared memory instead of copying — same idea, applied to data that can't travel.
 :::
 
 # Domain packages: your code, one pipe
@@ -1454,11 +1472,8 @@ Same call, one pipe — and the answer is *identical*:
 
 ::: {.codewindow .r name="bootstrap.R"}
 ```r
-set.seed(42)                          # same stream setup for both runs
-b_seq <- boot::boot(data, statistic = fit_glm, R = 100e3)            # sequential
-b_par <- boot::boot(data, statistic = fit_glm, R = 100e3) |> futurize()
-
-## results: IDENTICAL  (timings at R = 20e3 below: 8.5 s → 2.6 s, ≈ 3.3×)
+b_seq <- boot::boot(data, statistic = fit_glm, R = 20e3)             # sequential
+b_par <- boot::boot(data, statistic = fit_glm, R = 20e3) |> futurize()   # parallel
 ```
 :::
 
@@ -1482,24 +1497,24 @@ sprintf("resamples identical: %s", identical(b_seq$t, b_par$t))
 ```
 
 <div class="prog-row">
-<div class="prog-sim" data-prog='{"tasks":100,"workers":1,"taskTime":0.48}'>
-<div class="prog-head">sequential · R = 100e3</div>
+<div class="prog-sim" data-prog='{"tasks":20,"workers":1,"taskTime":0.43,"total":8.6}'>
+<div class="prog-head">sequential · R = 20e3</div>
 <div class="prog-bar"><div class="prog-fill"></div></div>
 <div class="prog-footer">
 <div class="prog-clock">
 <span class="prog-timer">0.0 s</span>
-<span class="prog-note">0/100 tasks</span>
+<span class="prog-note">0/20 tasks</span>
 </div>
 <button type="button" class="prog-run">Run</button>
 </div>
 </div>
-<div class="prog-sim" data-prog='{"tasks":100,"workers":2,"taskTime":0.48}'>
-<div class="prog-head">futurize() · R = 100e3</div>
+<div class="prog-sim" data-prog='{"tasks":20,"workers":4,"taskTime":0.43,"total":2.5}'>
+<div class="prog-head">futurize() · R = 20e3</div>
 <div class="prog-bar"><div class="prog-fill"></div></div>
 <div class="prog-footer">
 <div class="prog-clock">
 <span class="prog-timer">0.0 s</span>
-<span class="prog-note">0/100 tasks</span>
+<span class="prog-note">0/20 tasks</span>
 </div>
 <button type="button" class="prog-run">Run</button>
 </div>
@@ -1507,7 +1522,7 @@ sprintf("resamples identical: %s", identical(b_seq$t, b_par$t))
 </div>
 
 ::: {.callout-desc .fragment}
-Run both: sequential ≈ **48 s**, `futurize()` ≈ **24 s** (boot's snow backend splits the resamples; this sim shows 2 workers — machine measured **3.3×**). Identical because boot splits one seed's streams: parallel changes *time*, not *answers*. At R = 100e3 on a bigger model the gap turns into hours.
+Sequential ≈ **8.6 s**, `futurize()` ≈ **2.5 s** — ≈ **3.4×** with 4 workers. Identical resamples: boot splits one seed's streams, so parallel changes *time*, not *answers*. At R = 100e3 on a bigger model the gap turns into hours.
 :::
 
 # Under the hood & the road ahead
@@ -1544,16 +1559,20 @@ Next, the labs: **Lab 1** builds `parallel_map()`, watches `futurize()` transpil
 *Hex logos: future, futureverse © Henrik Bengtsson (Apache License 2.0); furrr © Davis Vaughan (MIT); futurize, progressify (Apache License 2.0).*
 :::
 
-## References {.inv .tight .unnumbered}
+## References {.inv .unnumbered}
 
 ::: {.refs-list}
-- Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*. https://doi.org/10.32614/RJ-2021-048
-- Bengtsson, H. (2026). **A Unified Approach to Concurrent, Parallel Map-Reduce in R using Futures.** arXiv:2601.17578. https://arxiv.org/abs/2601.17578
-- Futureverse documentation: https://www.futureverse.org
-- {future} — https://future.futureverse.org · {future.apply} — https://future.apply.futureverse.org
-- {furrr} — https://furrr.futureverse.org · {progressr} — https://progressr.futureverse.org
-- {futurize} — https://futurize.futureverse.org · {progressify} — https://progressify.futureverse.org
-- Session 2 preview: {future.mirai} — https://future.mirai.futureverse.org · {future.callr} — https://future.callr.futureverse.org
+- Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*. [https://doi.org/10.32614/RJ-2021-048](https://doi.org/10.32614/RJ-2021-048)
+- Bengtsson, H. (2026). **A Unified Approach to Concurrent, Parallel Map-Reduce in R using Futures.** arXiv:2601.17578. [https://arxiv.org/abs/2601.17578](https://arxiv.org/abs/2601.17578)
+- Futureverse documentation — [https://www.futureverse.org](https://www.futureverse.org)
+- {future} — [https://future.futureverse.org](https://future.futureverse.org)
+- {future.apply} — [https://future.apply.futureverse.org](https://future.apply.futureverse.org)
+- {furrr} — [https://furrr.futureverse.org](https://furrr.futureverse.org)
+- {progressr} — [https://progressr.futureverse.org](https://progressr.futureverse.org)
+- {futurize} — [https://futurize.futureverse.org](https://futurize.futureverse.org)
+- {progressify} — [https://progressify.futureverse.org](https://progressify.futureverse.org)
+- Session 2 preview: {future.mirai} — [https://future.mirai.futureverse.org](https://future.mirai.futureverse.org)
+- Session 2 preview: {future.callr} — [https://future.callr.futureverse.org](https://future.callr.futureverse.org)
 :::
 
 ::: {.callout-desc .fragment}

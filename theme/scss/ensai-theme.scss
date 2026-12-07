@@ -518,18 +518,23 @@ $colors: (
 .reveal .slides section.inv.tight > .callout-desc {
   padding: 0.45em 1em;
 }
-/* References slide: compact citation list. */
-.reveal .slides section.inv.tight .refs-list ul {
-  font-size: 0.62em;
-  line-height: 1.5;
+/* References slide: legible citations, one package per line, clickable URLs. */
+.reveal .slides section.inv .refs-list ul {
+  font-size: 0.82em;
+  line-height: 1.45;
   margin: 0;
   padding-left: 1.1em;
 }
-.reveal .slides section.inv.tight .refs-list li {
-  margin: 0.25em 0;
+.reveal .slides section.inv .refs-list li {
+  margin: 0.22em 0;
 }
-.reveal .slides section.inv.tight .refs-list a {
-  color: rgba($ink-light, 0.75);
+.reveal .slides section.inv .refs-list a {
+  color: #9fd8c8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.reveal .slides section.inv .refs-list a:hover {
+  color: #c9ede2;
 }
 
 /* Three-across variant of the qgrid (3.4 niceties row): narrower cards so the
@@ -2266,11 +2271,13 @@ $colors: (
 }
 .reveal .slides section.inv.rng-slide .codewindow pre,
 .reveal .slides section.inv.rng-slide .codewindow code {
-  font-size: 0.82em;
   line-height: 1.35;
 }
+.reveal .slides section.inv.rng-slide > .callout-desc {
+  margin-top: 0.5em;
+  padding: 0.45em 0.95em;
+}
 .reveal .slides section.inv.rng-slide > .callout-desc p {
-  font-size: 0.75em;
   margin: 0;
 }
 .reveal .slides section.inv .rng-diagram {
@@ -2334,14 +2341,12 @@ $colors: (
 }
 .reveal .slides section.inv.msg-slide .codewindow pre,
 .reveal .slides section.inv.msg-slide .codewindow code {
-  font-size: 0.82em;
   line-height: 1.35;
 }
 .reveal .slides section.inv.msg-slide > .callout-desc {
   padding: 0.45em 0.95em;
 }
 .reveal .slides section.inv.msg-slide > .callout-desc p {
-  font-size: 0.72em;
   margin: 0;
 }
 .reveal .slides section.inv .msg-arc {
@@ -2367,7 +2372,7 @@ $colors: (
 .reveal .slides section.inv .msg-panel .msg-console {
   font-family: var(--bs-font-monospace);
   font-size: 0.68em;
-  line-height: 1.5;
+  line-height: 1.32;
   color: $ink-light;
   background: rgba($ink-dark, 0.35);
   border: 1px solid rgba($ink-light, 0.15);
@@ -2394,7 +2399,6 @@ $colors: (
   margin: 0.35em 0;
 }
 .reveal .slides section.inv.handlers-slide .callout-desc p {
-  font-size: 0.82em;
   margin: 0;
 }
 .reveal .slides section.inv .handlers-layout {
@@ -2462,10 +2466,9 @@ $colors: (
    and the codewindow plugin's 36px bottom margin pushed the callout into the
    footer. Compact the margins, the output font and the sim boxes for these
    slides (6.3/11.2 are dark .inv slides, 5.6/7.2 are light). */
-.reveal .slides section:has(.prog-row) > .codewindow { margin-bottom: 12px; }
-.reveal .slides section:has(.prog-row) > .prog-row { margin-top: 12px; }
+.reveal .slides section:has(.prog-row) > .codewindow { margin-bottom: 8px; }
+.reveal .slides section:has(.prog-row) > .prog-row { margin-top: 8px; }
 .reveal .slides section:has(.prog-row) .cell-output pre {
-  font-size: 0.85em;
   line-height: 1.25;
 }
 .reveal .slides section:has(.prog-row) .prog-sim {
@@ -2473,8 +2476,7 @@ $colors: (
   gap: 8px;
 }
 .reveal .slides section:has(.prog-row) > .callout-desc {
-  font-size: 0.92em;
-  padding: 0.45em 0.95em;
+  padding: 0.35em 0.95em;
 }
 /* 10.2 objects-that-can't-travel: the callout grew to 5 lines plus a mono
    punch line, which ran past the footer band. Compact the codewindow and
@@ -2484,14 +2486,13 @@ $colors: (
 }
 .reveal .slides section.inv.cant-travel-slide .codewindow pre,
 .reveal .slides section.inv.cant-travel-slide .codewindow code {
-  font-size: 0.82em;
   line-height: 1.35;
 }
 .reveal .slides section.inv.cant-travel-slide > .callout-desc {
+  margin-top: 0.5em;
   padding: 0.45em 0.95em;
 }
 .reveal .slides section.inv.cant-travel-slide > .callout-desc p {
-  font-size: 0.72em;
   margin: 0;
   line-height: 1.4;
 }
@@ -2502,12 +2503,10 @@ $colors: (
 }
 .reveal .slides section.inv.hand-by-hand-slide .codewindow pre,
 .reveal .slides section.inv.hand-by-hand-slide .codewindow code {
-  font-size: 0.82em;
   line-height: 1.35;
 }
 .reveal .slides section.inv.hand-by-hand-slide > .prog-row { margin-top: 8px; }
 .reveal .slides section.inv.hand-by-hand-slide > .callout-desc p {
-  font-size: 0.72em;
   margin: 0.25em 0;
 }
 /* 11.2 bootstrap demo is the densest prog-row slide: codewindow + live
@@ -2518,7 +2517,6 @@ $colors: (
 }
 .reveal .slides section.inv.bootstrap-slide .codewindow pre,
 .reveal .slides section.inv.bootstrap-slide .codewindow code {
-  font-size: 0.82em;
   line-height: 1.35;
 }
 .reveal .slides section.inv.bootstrap-slide .prog-row { margin-top: 8px; }
@@ -2526,9 +2524,7 @@ $colors: (
   padding: 6px 9px 8px;
   gap: 6px;
 }
-.reveal .slides section.inv.bootstrap-slide .prog-head { font-size: 0.82em; }
 .reveal .slides section.inv.bootstrap-slide > .callout-desc p {
-  font-size: 0.75em;
   margin: 0;
 }
 .prog-run:active { transform: translateY(1px); }
@@ -2682,14 +2678,13 @@ $colors: (
    and the trailing callout must both end above the footer band (~660px).
    Compact the intro paragraph and callout the same way as .msg-slide. */
 .reveal .slides section.inv.chunk-slide > p {
-  font-size: 0.92em;
   margin: 0 0 0.45em;
 }
 .reveal .slides section.inv.chunk-slide > .callout-desc {
+  margin-top: 0.5em;
   padding: 0.45em 0.95em;
 }
 .reveal .slides section.inv.chunk-slide > .callout-desc p {
-  font-size: 0.72em;
   margin: 0;
 }
 .reveal .slides section.inv .chunk-sim {
@@ -2788,4 +2783,71 @@ $colors: (
   min-width: 4.5em;
   font-weight: 700;
   color: $ink-light;
+}
+
+/* 5.1 "the one function": three stacked codewindows showing who knows what.
+   Dev window (the computation) on top, user's plan() + cleanup revealed on
+   click. Codewindows shrink together so the trio + title fit above the band;
+   .fragment windows start hidden then drop in. */
+.reveal .slides section.inv .cw-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  margin-top: 0.35em;
+  /* codewindow plug-in rebuilds children but keeps this wrapper div */
+}
+.reveal .slides section.inv .cw-roles .codewindow {
+  margin: 0;
+}
+.reveal .slides section.inv .cw-roles .codewindow pre {
+  margin: 0;
+}
+.reveal .slides section.inv.promise-slide > .callout-desc {
+  margin-top: 0.4em;
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.promise-slide > .callout-desc p {
+  margin: 0;
+}
+.reveal .slides section.inv .cw-roles .fragment:not(.visible) {
+  display: none;
+}
+
+/* 5.2 "plan() as a menu": 7-row table + 3-line callout. The table keeps its
+   own compact size (it is a data table, not code/callout — those stay
+   uniform); the callout now uses the uniform size. */
+.reveal .slides section.inv.menu-slide table {
+  font-size: 0.62em;
+  line-height: 1.25;
+}
+.reveal .slides section.inv.menu-slide table td,
+.reveal .slides section.inv.menu-slide table th {
+  padding: 0.28em 0.8em;
+}
+.reveal .slides section.inv.menu-slide > .callout-desc {
+  padding: 0.45em 0.95em;
+  margin-top: 0.4em;
+}
+.reveal .slides section.inv.menu-slide > .callout-desc p {
+  margin: 0;
+}
+
+/* 5.5 "Serialized": intro + why-bytes line + 4-line codewindow + dense
+   callout. Compact to keep the callout above the footer band. */
+.reveal .slides section.inv.serialize-slide > .codewindow {
+  margin-bottom: 10px;
+}
+.reveal .slides section.inv.serialize-slide .codewindow pre,
+.reveal .slides section.inv.serialize-slide .codewindow code {
+  line-height: 1.35;
+}
+.reveal .slides section.inv.serialize-slide > p {
+  margin: 0 0 0.35em;
+}
+.reveal .slides section.inv.serialize-slide > .callout-desc {
+  padding: 0.45em 0.95em;
+  margin-top: 0.4em;
+}
+.reveal .slides section.inv.serialize-slide > .callout-desc p {
+  margin: 0;
 }
