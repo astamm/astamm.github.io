@@ -1414,21 +1414,6 @@ Identical because futures with `seed = TRUE` use reproducible per-worker RNG and
 
 # Under the hood & the road ahead
 
-## Nested parallelization — with care {.inv}
-
-Futures inside futures work, but multiply processes multiplicatively:
-
-::: {.codewindow .r name="nested.R"}
-```r
-## sequential    4 workers        nested 5×3
-##    10s            2.8s          (over-parallelized)
-```
-:::
-
-::: {.callout-desc .fragment}
-Use one level of parallelism in production; reserve nesting for when inner tasks are heavy. (Session 3: `tune`'s two strategies are exactly about *where* to put the parallelism.)
-:::
-
 ## Roadmap: the Futureverse is still moving {.inv}
 
 From the 2026 Futureverse decks:
@@ -1459,4 +1444,20 @@ Take-home cheat sheet (also in the lab and the FAQ):
 Next, the lab: you'll build `parallel_map()`, watch `futurize()` transpile, and race 2/4/6/8 workers with `progressify` running. Then in Session 2, we ask *"how does this actually move data?"* — and meet mirai, mori and mizu.
 
 *Hex logos: future, futureverse © Henrik Bengtsson (Apache License 2.0); furrr © Davis Vaughan (MIT); futurize, progressify (Apache License 2.0).*
+:::
+
+## References {.inv .tight .unnumbered}
+
+::: {.refs-list}
+- Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*. https://doi.org/10.32614/RJ-2021-048
+- Bengtsson, H. (2026). **A Unified Approach to Concurrent, Parallel Map-Reduce in R using Futures.** arXiv:2601.17578. https://arxiv.org/abs/2601.17578
+- Futureverse documentation: https://www.futureverse.org
+- {future} — https://future.futureverse.org · {future.apply} — https://future.apply.futureverse.org
+- {furrr} — https://furrr.futureverse.org · {progressr} — https://progressr.futureverse.org
+- {futurize} — https://futurize.futureverse.org · {progressify} — https://progressify.futureverse.org
+- Session 2 preview: {future.mirai} — https://future.mirai.futureverse.org · {future.callr} — https://future.callr.futureverse.org
+:::
+
+::: {.callout-desc .fragment}
+Hex logos: see slide 12.3. Session 2 labs dive into mirai, mori, and mizu.
 :::
