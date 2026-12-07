@@ -2352,8 +2352,8 @@ $colors: (
 .reveal .slides section.inv .msg-arc {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 0.2em;
+  gap: 8px;
+  margin-top: 0.15em;
 }
 .reveal .slides section.inv .msg-panel .msg-cap {
   font-family: "Jura", sans-serif;
@@ -2361,17 +2361,17 @@ $colors: (
   font-weight: 600;
   letter-spacing: 0.02em;
   color: rgba($ink-light, 0.8);
-  margin-bottom: 0.2em;
+  margin-bottom: 0.15em;
 }
 .reveal .slides section.inv .msg-panel .msg-console {
   font-family: var(--bs-font-monospace);
   font-size: 0.68em;
-  line-height: 1.24;
+  line-height: 1.08;
   color: $ink-light;
   background: rgba($ink-dark, 0.35);
   border: 1px solid rgba($ink-light, 0.15);
   border-radius: 8px;
-  padding: 0.35em 0.6em;
+  padding: 0.24em 0.5em;
   margin: 0;
   white-space: pre-wrap;
 }
