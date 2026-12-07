@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 150">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#161d28"/><stop offset="100%" stop-color="#0b0f16"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="150" rx="18" fill="url(#sky)"/>
+  <!-- actual cloud, grey like the other cloud accents -->
+  <g fill="#131a2c" stroke="#8B94A0" stroke-width="3" stroke-linejoin="round">
+    <circle cx="48" cy="64" r="16"/>
+    <circle cx="72" cy="52" r="20"/>
+    <circle cx="96" cy="64" r="16"/>
+    <rect x="30" y="54" width="100" height="32" rx="14"/>
+  </g>
+  <!-- rack of cloud servers under the cloud -->
+  <rect x="55" y="86" width="50" height="42" rx="6" fill="#0b0f16" stroke="#4A5899" stroke-width="2.5"/>
+  <g fill="#4A5899">
+    <rect x="61" y="94" width="30" height="9" rx="3"/>
+    <rect x="61" y="107" width="30" height="9" rx="3"/>
+    <rect x="61" y="120" width="30" height="9" rx="3"/>
+  </g>
+  <g fill="#8B94A0">
+    <circle cx="98" cy="98.5" r="2.2"/>
+    <circle cx="98" cy="111.5" r="2.2"/>
+    <circle cx="98" cy="124.5" r="2.2"/>
+  </g>
+</svg>

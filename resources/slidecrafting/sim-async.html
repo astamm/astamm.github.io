@@ -1,0 +1,177 @@
+<script type="text/javascript">
+// Async-demo simulator for "Async: keep working while R works".
+// One core, one long job. The idea shown: launching a future() returns
+// immediately, so the caller keeps doing quick work while the job runs
+// "over there"; taking value(f) — the result — happens later.
+//
+//   data-async  JSON { "job": {"start": 0, "end": 6},
+//                      "tasks": [{"t": 0.6}, ...] }
+//     job.start   model-time when the job is launched (s)
+//     job.end     model-time when it finishes (s)
+//     tasks       model-times at which the caller finishes a quick task
+//
+// Playback is dumb (like queue-sim): timeouts + CSS transitions. The whole
+// run is scaled to PLAY_MS of wall clock. Run RESTARTS the box; boxes are
+// independent.
+(function () {
+  'use strict';
+  if (!window.Reveal) return;
+
+  var PLAY_MS = 9000;
+
+  function build(box) {
+    if (box.querySelector('.async-stage')) return;
+    var cfg = box.__acfg;
+    if (!cfg) return;
+    var label = cfg.label || 'f <- future({ ... })';
+    var wire = cfg.wire || (cfg.mode === 'blocking' ? 'lapply()' : 'future()');
+    var workerHead = cfg.worker || (cfg.mode === 'blocking' ? 'one core' : 'a worker (2nd core)');
+    if (cfg.mode === 'blocking') box.classList.add('blocking');
+    box.insertAdjacentHTML('beforeend',
+      '<div class="async-stage">' +
+        '<div class="async-you">' +
+          '<div class="async-person">' +
+            '<svg viewBox="0 0 34 48" aria-hidden="true"><circle cx="17" cy="15" r="11" fill="#E8A33D"/><path d="M5 48 Q17 28 29 48 Z" fill="#E8A33D"/></svg>' +
+          '</div>' +
+          '<div class="async-you-note">you</div>' +
+          '<div class="async-tray"></div>' +
+        '</div>' +
+        '<div class="async-wire"><span class="async-wire-label">' + wire + '</span></div>' +
+        '<div class="async-worker">' +
+          '<div class="async-worker-head">' + workerHead + '</div>' +
+          '<div class="async-progress"><div class="async-progress-fill"></div></div>' +
+        '</div>' +
+        '<div class="async-job">' + label + '</div>' +
+      '</div>');
+  }
+
+  function stop(box) {
+    var r = box.__async;
+    if (!r) return;
+    r.timeouts.forEach(clearTimeout);
+    if (r.frame) cancelAnimationFrame(r.frame);
+    box.__async = null;
+  }
+
+  function reset(box) {
+    stop(box);
+    var cfg = box.__acfg;
+    var job = box.querySelector('.async-job');
+    var bar = box.querySelector('.async-progress-fill');
+    var tray = box.querySelector('.async-tray');
+    var t = box.querySelector('.async-timer');
+    var note = box.querySelector('.async-note');
+    if (job) { job.className = 'async-job'; job.textContent = cfg ? (cfg.label || 'f <- future({ ... })') : 'f <- future({ ... })'; }
+    if (bar) bar.style.width = '0%';
+    if (tray) tray.innerHTML = '';
+    if (t) t.textContent = '0.0 s';
+    if (note) note.textContent = 'no quick tasks done';
+    if (box.classList.contains('stuck')) box.classList.remove('stuck');
+  }
+
+  function play(box) {
+    var cfg;
+    try { cfg = JSON.parse(box.dataset.async); } catch (e) { return; }
+    box.__acfg = cfg;
+    reset(box);
+    build(box);
+
+    var totalS = cfg.total || (cfg.job.end - cfg.job.start);
+    var msPer = PLAY_MS / totalS;
+    var stage = box.querySelector('.async-stage');
+    var job = box.querySelector('.async-job');
+    var bar = box.querySelector('.async-progress-fill');
+    var tray = box.querySelector('.async-tray');
+    var note = box.querySelector('.async-note');
+    var tEl = box.querySelector('.async-timer');
+    var bodyW = stage.clientWidth || 320;
+
+    var timeouts = [];
+    var at = function (t, fn) {
+      timeouts.push(setTimeout(fn, Math.max(0, Math.round((t - cfg.job.start) * msPer))));
+    };
+
+    // measure the chip with its in-flight text so positions match its real size
+    job.textContent = 'running…';
+    var jobW = job.offsetWidth || 120;
+    var youX = 16;
+    var workerX = Math.min(Math.max(youX + jobW + 40, bodyW - 16 - jobW), bodyW - 8 - jobW);
+
+    job.style.transition = 'left 0.5s ease, opacity 0.3s ease';
+    job.style.left = youX + 'px';
+    job.style.top = '46px';
+    job.textContent = cfg.label || 'f <- future({ ... })';
+
+    // quick tasks: a tick appears when each task is done. The configured
+    // start times decide whether they run during the job (async) or only
+    // after it returns (blocking); each takes `dur` model-seconds.
+    var dur = cfg.dur || 0;
+    cfg.tasks.forEach(function (task, i) {
+      at(task.t + dur, function () {
+        var tick = document.createElement('span');
+        tick.className = 'async-tick';
+        tick.textContent = '✓';
+        tick.style.background = ['#2E7D6B', '#4A5899', '#E8A33D'][i % 3];
+        tray.appendChild(tick);
+      });
+    });
+
+    // launch the job into the worker; blocking: console is stuck while it runs
+    at(cfg.job.start + 0.01, function () {
+      job.textContent = 'running…';
+      job.classList.add('launched');
+      job.style.left = workerX + 'px';
+      if (cfg.mode === 'blocking') box.classList.add('stuck');
+    });
+
+    // completion: result stays at the worker (no slide back over the "you")
+    at(cfg.job.end, function () {
+      job.classList.remove('launched');
+      job.classList.add('done');
+      job.textContent = '✓  result';
+      job.style.left = workerX + 'px';
+      if (cfg.mode === 'blocking') box.classList.remove('stuck');
+    });
+
+    // end-of-show note: the total time tells the story
+    at(totalS, function () {
+      if (note) {
+        if (cfg.mode === 'blocking') {
+          note.textContent = 'total ' + totalS.toFixed(1) + ' s — quick tasks only after the job';
+        } else {
+          note.textContent = 'total ' + totalS.toFixed(1) + ' s — quick tasks while the job ran';
+        }
+      }
+    });
+
+    // timer runs on the model clock (0..total); the progress bar tracks the
+    // job alone, so in the blocking box it hits 100% before the ticks start.
+    var t0 = performance.now();
+    var jobSpanWall = (cfg.job.end - cfg.job.start) * msPer;
+    function tick() {
+      var el = performance.now() - t0;
+      var mt = Math.min(totalS, el / msPer);
+      if (tEl) tEl.textContent = (cfg.job.start + mt).toFixed(1) + ' s';
+      if (bar) bar.style.width = (Math.min(1, el / jobSpanWall) * 100).toFixed(1) + '%';
+      if (mt < totalS) {
+        box.__async.frame = requestAnimationFrame(tick);
+      }
+    }
+    box.__async = { timeouts: timeouts, frame: null };
+    tick();
+    box.__async.frame = requestAnimationFrame(tick);
+  }
+
+  function wire() {
+    document.querySelectorAll('.async-sim').forEach(function (box) {
+      if (box.dataset.wired) return;
+      box.dataset.wired = '1';
+      var btn = box.querySelector('.async-run');
+      if (btn) btn.addEventListener('click', function () { play(box); });
+    });
+  }
+
+  Reveal.on('ready', wire);
+  Reveal.on('slidechanged', wire);
+})();
+</script>

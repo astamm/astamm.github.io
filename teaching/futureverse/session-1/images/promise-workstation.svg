@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 150">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#E8A33D"/><stop offset="60%" stop-color="#4a3314"/>
+      <stop offset="100%" stop-color="#211505"/>
+    </radialGradient>
+  </defs>
+  <rect width="160" height="150" rx="18" fill="url(#glow)"/>
+  <!-- monitor + core-usage plot, amber like the ladder workstation -->
+  <rect x="28" y="28" width="104" height="74" rx="8" fill="#211505" stroke="#E8A33D" stroke-width="4"/>
+  <rect x="34" y="34" width="92" height="60" rx="4" fill="#4a3314"/>
+  <g stroke="#E8A33D" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M44 82 L58 82 L66 62 L80 62 L88 74 L116 74"/>
+  </g>
+  <rect x="70" y="102" width="20" height="8" rx="2" fill="#211505" stroke="#E8A33D" stroke-width="2"/>
+  <rect x="40" y="110" width="80" height="8" rx="4" fill="#211505" stroke="#E8A33D" stroke-width="3"/>
+  <g fill="#E8A33D">
+    <circle cx="34" cy="130" r="4" opacity="0.35"/><circle cx="126" cy="130" r="4" opacity="0.3"/>
+  </g>
+</svg>

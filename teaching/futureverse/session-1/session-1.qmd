@@ -1,5 +1,5 @@
 ---
-title: "The Futureverse: one tweak to parallelize your R code"
+title: "[The Futureverse](https://www.futureverse.org): one tweak to parallelize your R code"
 subtitle: "Futureverse · Session 1"
 format:
   revealjs:
@@ -20,6 +20,8 @@ format:
       - ../../../resources/slidecrafting/mono-whitespace.html
       - ../../../resources/slidecrafting/logo-link.html
       - ../../../resources/slidecrafting/paper-adv-popup.html
+      - ../../../resources/slidecrafting/queue-sim.html
+      - ../../../resources/slidecrafting/sim-async.html
     theme: [default, ../../../resources/slidecrafting/styles_template.scss, ../../../theme/scss/ensai-theme.scss]
     revealjs-plugins:
       - codewindow
@@ -46,13 +48,14 @@ plan(sequential)
 ## Class brainstorm {.paper}
 
 ::: {.paper-card}
-**No slides, no spoilers: just you.** In pairs, spend **4 minutes** writing down everything you associate with *parallelising R code*. Don't filter:
+**No slides, no spoilers: just you.** In pairs, spend **4 minutes** writing down everything you associate with *parallelising code* — in R or in Python, or anywhere else. Don't filter:
 
-- Have you ever made R use more than one core? How, and how did it go?
-- What stopped you — setup, exports, platform quirks, fear of breaking something?
+- Have you ever made a program use more than one core at once? How, and how did it go?
+- If *parallelising* is new to you: what do you imagine it means? What seems hard about it?
+- What stopped you (or would) — setup, exports, platform quirks, fear of breaking something?
 - Have you waited for a long loop thinking *"why isn't this using all my CPU?"*
 
-We'll collect your answers on the board, group them, and the session builds from there.
+We'll collect your answers on the board, group them, and the session builds from there — there are no wrong answers.
 :::
 
 <div class="paper-adv">
@@ -68,22 +71,36 @@ We'll collect your answers on the board, group them, and the session builds from
 
 ## Why are you here? {.inv}
 
-Henrik's useR! 2026 tutorial opens with polls. Let's steal them:
+Most of you didn't pick this course from a menu — it's part of the program. Fine: parallelisation is now a *standard skill* for data scientists, not a niche. Quick pulse check:
 
 ::: {}
-- **Which tools have you tried?** `mclapply()`, `parLapply()`, `foreach %dopar%`, `{mirai}`, Futureverse… or none?
+- **Which tools have you tried?** `mclapply()`, `parLapply()`, `foreach %dopar%`, `{mirai}`, Python's `joblib` / `multiprocessing`, Futureverse… or none?
 - **Where does your code run today?** laptop, shared workstation, cloud, HPC cluster?
-- **Why are you attending?** make it faster, use more memory, keep an app responsive?
+- **What do you want out of this course?** make it faster, use more memory, keep an app responsive — or simply *understand* what parallelising means?
 
 Keep your answer: **every wall you just named has a name in this course.**
 :::
 
 ## This course at a glance {.inv}
 
-::: {}
-- **[Session 1 · The Futureverse]{.green}** — futures and `plan()`, apply/map idioms, then the *one-pipe* trick: `futurize()` + `progressify()`; errors, RNG, and when parallelising does *not* help.
-- **[Session 2 · mirai, mori & mizu]{.amber}** — the async engine `{mirai}`, the **memory wall** of parallel processes, and shared-memory `{mori}` / `{mizu}`.
-- **[Session 3 · Parallel data science]{.indigo}** — `{purrr}` & `{tidymodels}`: parallelism built into your pipelines (`in_parallel()`, `parallel_over`).
+::: {.course-grid}
+::: {.course-box .c-green}
+[Session 1 · The Futureverse](https://www.futureverse.org){.course-h .h-green}
+- futures + `plan()`, apply/map idioms
+- the *one-pipe trick*: `futurize()` + `progressify()`
+- errors, RNG, and when parallelising does *not* help
+:::
+::: {.course-box .c-amber}
+[Session 2 · mirai, mori & mizu]{.course-h .h-amber}
+- the async engine `{mirai}`
+- the **memory wall** of parallel processes
+- shared-memory `{mori}` / `{mizu}`
+:::
+::: {.course-box .c-indigo}
+[Session 3 · Parallel data science]{.course-h .h-indigo}
+- `{purrr}` & `{tidymodels}`
+- parallelism built into your pipelines: `in_parallel()`, `parallel_over`
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -92,76 +109,232 @@ One thread runs through all three: **your code keeps its shape** — only *where
 
 ## The promise {.inv}
 
-Everything this course is about, in one line (Henrik, *COMPUTE! 2026*, Paris):
+Everything this course is about, in one line (after H. Bengtsson):
 
 ::: {.codewindow .r name="one-line.R"}
 ```r
-res <- lapply(patients, fit_model) |> futurize() |> progressify()
+patients |> lapply(fit_model) |> futurize() |> progressify()
 ```
 :::
 
+<div class="pipeline">
+<div class="pipe-stage">
+<span class="pipe-label">patients</span>
+<div class="pipe-glyphs pipe-grid">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+<img class="fragment" src="images/promise-brain.png" width="42" alt="patient record">
+</div>
+</div>
+<div class="pipe-arrow">→</div>
+<div class="pipe-stage">
+<span class="pipe-label">fit_model</span>
+<div class="pipe-glyphs pipe-grid">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+<img class="fragment" src="images/promise-graph.png" width="42" alt="fitted model">
+</div>
+</div>
+<div class="pipe-arrow">→</div>
+<div class="pipe-stage">
+<span class="pipe-label">futurize()</span>
+<div class="pipe-fan fragment">
+<div class="pipe-fanrow"><span class="pipe-stack"><img src="images/promise-brain.png" width="30" alt="patient record"><img class="pipe-under" src="images/promise-brain.png" width="30" alt="patient record"></span><span class="pipe-mini-arrow">→</span><img src="images/promise-laptop.png" width="46" alt="laptop"><span class="pipe-mini-arrow">→</span><span class="pipe-stack pipe-flip"><img src="images/promise-graph.png" width="30" alt="graph"><img class="pipe-under" src="images/promise-graph.png" width="30" alt="graph"></span></div>
+<div class="pipe-fanrow"><span class="pipe-stack"><img src="images/promise-brain.png" width="30" alt="patient record"><img class="pipe-under" src="images/promise-brain.png" width="30" alt="patient record"></span><span class="pipe-mini-arrow">→</span><img src="images/promise-workstation.png" width="46" alt="workstation"><span class="pipe-mini-arrow">→</span><span class="pipe-stack pipe-flip"><img src="images/promise-graph.png" width="30" alt="graph"><img class="pipe-under" src="images/promise-graph.png" width="30" alt="graph"></span></div>
+<div class="pipe-fanrow"><span class="pipe-stack"><img src="images/promise-brain.png" width="30" alt="patient record"><img class="pipe-under" src="images/promise-brain.png" width="30" alt="patient record"></span><span class="pipe-mini-arrow">→</span><img src="images/promise-cloud.png" width="46" alt="cloud"><span class="pipe-mini-arrow">→</span><span class="pipe-stack pipe-flip"><img src="images/promise-graph.png" width="30" alt="graph"><img class="pipe-under" src="images/promise-graph.png" width="30" alt="graph"></span></div>
+<div class="pipe-fanrow"><span class="pipe-stack"><img src="images/promise-brain.png" width="30" alt="patient record"><img class="pipe-under" src="images/promise-brain.png" width="30" alt="patient record"></span><span class="pipe-mini-arrow">→</span><img src="images/promise-hpc.png" width="46" alt="HPC cluster"><span class="pipe-mini-arrow">→</span><span class="pipe-stack pipe-flip"><img src="images/promise-graph.png" width="30" alt="graph"><img class="pipe-under" src="images/promise-graph.png" width="30" alt="graph"></span></div>
+</div>
+</div>
+<div class="pipe-arrow">→</div>
+<div class="pipe-stage">
+<span class="pipe-label">progressify()</span>
+<div class="pipe-glyphs pipe-progress fragment">
+<div class="pipe-converge">
+<div class="pipe-cols">
+<img src="images/promise-laptop.png" width="46" alt="laptop">
+<img src="images/promise-workstation.png" width="46" alt="workstation">
+<img src="images/promise-cloud.png" width="46" alt="cloud">
+<img src="images/promise-hpc.png" width="46" alt="HPC cluster">
+</div>
+<div class="pipe-cols pipe-arrows">
+<span>→</span><span>→</span><span>→</span><span>→</span>
+</div>
+<img class="pipe-bar" src="images/promise-progress.png" width="92" alt="progress bar at 70 percent">
+</div>
+</div>
+</div>
+</div>
+
 ::: {.callout-desc .fragment}
-**"From sequential to parallel in ~10 years… That's it."** The code you already write gets parallel with one pipe and a live progress bar with another — and runs unchanged on your laptop, your lab's workstation, or a Slurm cluster.
+**"From sequential to parallel in ~10 years… That's it."** One pipe makes your code parallel; a second adds a live progress bar — unchanged on laptop, workstation, or Slurm cluster.
 :::
 
 # Why parallelize?
 
-## The seed idea: split the work {.inv}
+## Async: keep working while R works {.inv}
 
-Say an analysis takes **2 minutes**:
+A first, simpler win is **async**: launch a long job on a second R process (a worker) while your session keeps working. Same workload in both boxes — one 6 s task + six 1 s tasks:
 
-::: {.codewindow .r name="sum-split.R"}
-```r
-x <- 1:1e7
-h <- function(x) sum(x, na.rm = TRUE)
-
-## 1 process         2 min
-y <- h(x)
-
-## 2 processes       1 min
-y <- h(x[1:5e6]) + h(x[5e6 + 1:5e6])
-
-## 4 processes       30 s
-y <- h(x[1:2.5e6]) + h(x[2.5e6 + 1:2.5e6]) +
-     h(x[5e6 + 1:2.5e6]) + h(x[7.5e6 + 1:2.5e6])
-```
-:::
+<div class="async-row">
+<div class="async-sim" data-async='{"mode":"blocking","label":"long task","wire":"run()","job":{"start":0,"end":6},"tasks":[{"t":6.0},{"t":7.0},{"t":8.0},{"t":9.0},{"t":10.0},{"t":11.0}],"dur":1.0,"total":12.0}'>
+<div class="async-head">blocking: long task</div>
+<div class="async-footnote">your console is stuck until it returns</div>
+<div class="async-footer">
+<div class="async-clock">
+<span class="async-timer">0.0 s</span>
+<span class="async-note">no quick tasks done</span>
+</div>
+<button type="button" class="async-run">Run</button>
+</div>
+</div>
+<div class="async-sim" data-async='{"label":"f <- future({ ... })","wire":"future()","job":{"start":0,"end":6},"tasks":[{"t":0.0},{"t":1.0},{"t":2.0},{"t":3.0},{"t":4.0},{"t":5.0}],"dur":1.0,"total":6.0}'>
+<div class="async-head">async: future()</div>
+<div class="async-footnote">a worker runs the job — you keep working</div>
+<div class="async-footer">
+<div class="async-clock">
+<span class="async-timer">0.0 s</span>
+<span class="async-note">no quick tasks done</span>
+</div>
+<button type="button" class="async-run">Run</button>
+</div>
+</div>
+</div>
 
 ::: {.callout-desc .fragment}
-The pieces of a sum can be computed **in any order** — that's all parallelisation needs: *independent* parts. Nothing about the answer changes, only how many processes compute it.
+`future()` hands the work to a **separate R process** and returns a **future** immediately — your session stays responsive. That's "async": *non-blocking*, not faster. Real speedup from one session comes next, from splitting work across cores.
 :::
 
-## The speed-up, drawn {.inv}
+## The seed idea: split the work {.inv}
 
-<div class="tile-stage">
-<div class="tile-panel">
-<div class="tile-cue">1 worker · 2 min</div>
-<div class="tile-grid" style="grid-template-columns: repeat(1, 1fr);">
-<div class="tile-row">
-<div class="tile" style="background:#8B94A0">sum(x)</div>
+6 people arrive one every **0.5 s**; each needs **1.5 s** at a window. First with **1 window**, then with **3** — the line is a real queue, people are served then leave (and the clock is running):
+
+```{r}
+#| label: qmodel-fixed
+#| include: false
+sim_queue <- function(arrivals, service, nw) {
+  n <- length(arrivals)
+  window_free <- rep(0, nw)
+  start <- numeric(n); end <- numeric(n); win <- integer(n)
+  for (i in seq_len(n)) {
+    free_i <- which.min(window_free)
+    start[i] <- max(arrivals[i], window_free[free_i])
+    end[i]   <- start[i] + service[i]
+    win[i]   <- free_i
+    window_free[free_i] <- end[i]
+  }
+  list(start = start, end = end, win = win, total = max(end))
+}
+arr <- seq(0, by = 0.5, length.out = 6)
+fixed <- rep(1.5, 6)
+sim_queue(arr, fixed, 1)$total          # 9
+sim_queue(arr, fixed, 3)$total          # 4
+```
+
+<div class="queue-row">
+<div class="queue-sim" data-sch='[{"t":0,"w":0,"s":0,"e":1.5,"slot":0},{"t":0.5,"w":0,"s":1.5,"e":3,"slot":1},{"t":1,"w":0,"s":3,"e":4.5,"slot":2},{"t":1.5,"w":0,"s":4.5,"e":6,"slot":3},{"t":2,"w":0,"s":6,"e":7.5,"slot":4},{"t":2.5,"w":0,"s":7.5,"e":9,"slot":5}]'>
+<div class="sim-head">1 window</div>
+<div class="lane-body">
+<div class="lane-window" style="--w:0"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-arrival">→</div>
+</div>
+<div class="sim-footer">
+<div class="sim-clock">
+<span class="sim-timer">0.0 s</span>
+<span class="sim-note">last departure 9.0 s</span>
+</div>
+<button type="button" class="sim-run">Run</button>
+</div>
+</div>
+<div class="queue-sim" data-sch='[{"t":0,"w":0,"s":0,"e":1.5,"slot":0},{"t":0.5,"w":1,"s":0.5,"e":2,"slot":0},{"t":1,"w":2,"s":1,"e":2.5,"slot":0},{"t":1.5,"w":0,"s":1.5,"e":3,"slot":1},{"t":2,"w":1,"s":2,"e":3.5,"slot":1},{"t":2.5,"w":2,"s":2.5,"e":4,"slot":1}]'>
+<div class="sim-head">3 windows</div>
+<div class="lane-body">
+<div class="lane-window" style="--w:0"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-window" style="--w:1"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-window" style="--w:2"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-arrival">→</div>
+</div>
+<div class="sim-footer">
+<div class="sim-clock">
+<span class="sim-timer">0.0 s</span>
+<span class="sim-note">last departure 4.0 s</span>
+</div>
+<button type="button" class="sim-run">Run</button>
 </div>
 </div>
 </div>
-<div class="tile-arrow fragment" data-fragment-index="1"><span class="cap">split</span>→</div>
-<div class="tile-panel fragment" data-fragment-index="1">
-<div class="tile-cue">2 workers · 1 min</div>
-<div class="tile-grid" style="grid-template-columns: repeat(2, 1fr);">
-<div class="tile-row">
-<div class="tile" style="background:#2E7D6B">sum(x[1:5e6])</div>
-<div class="tile" style="background:#4A5899">sum(x[5e6+1:5e6])</div>
+
+::: {.callout-desc .fragment}
+The work **divides naturally** because the tickets are independent — one agent's decision at window 1 doesn't depend on window 2's. That's all parallelisation needs: *independent* tasks, run on more "windows".
+:::
+
+## A queueing model, exponential service times {.inv}
+
+Same 6 people, same 0.5 s arrival gap — but each **service time is drawn from an exponential distribution with the same 1.5 s mean** as the fixed model. One customer's slow service (6.46 s!) jams the single window; with 3 windows the others can squeeze past. Again: clock starts when the first person walks in.
+
+```{r}
+#| label: qmodel-rexp
+#| include: false
+sim_schedule <- function(arrivals, service, nw) {
+  n <- length(arrivals)
+  window_free <- rep(0, nw); window_count <- integer(nw)
+  start <- numeric(n); end <- numeric(n); win <- integer(n); slot <- integer(n)
+  for (i in seq_len(n)) {
+    free_i <- which.min(window_free)
+    start[i] <- max(arrivals[i], window_free[free_i])
+    end[i]   <- start[i] + service[i]
+    win[i]   <- free_i
+    slot[i]  <- window_count[free_i]
+    window_count[free_i] <- window_count[free_i] + 1
+    window_free[free_i] <- end[i]
+  }
+  data.frame(t = arrivals, w = win - 1, s = start, e = end, slot = slot)
+}
+arr <- seq(0, by = 0.5, length.out = 6)
+set.seed(4)
+svc <- round(rexp(6, rate = 1/1.5), 2)     # 0.26 6.46 1.30 1.20 0.94 1.10
+sim_schedule(arr, svc, 1)$total            # 11.5
+sim_schedule(arr, svc, 3)$total            # 6.96
+```
+
+<div class="queue-row">
+<div class="queue-sim" data-sch='[{"t":0,"w":0,"s":0,"e":0.26,"slot":0},{"t":0.5,"w":0,"s":0.5,"e":6.96,"slot":1},{"t":1,"w":0,"s":6.96,"e":8.26,"slot":2},{"t":1.5,"w":0,"s":8.26,"e":9.46,"slot":3},{"t":2,"w":0,"s":9.46,"e":10.4,"slot":4},{"t":2.5,"w":0,"s":10.4,"e":11.5,"slot":5}]'>
+<div class="sim-head">1 window</div>
+<div class="lane-body">
+<div class="lane-window" style="--w:0"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-arrival">→</div>
+</div>
+<div class="sim-footer">
+<div class="sim-clock">
+<span class="sim-timer">0.0 s</span>
+<span class="sim-note">last departure 11.5 s</span>
+</div>
+<button type="button" class="sim-run">Run</button>
 </div>
 </div>
+<div class="queue-sim" data-sch='[{"t":0,"w":0,"s":0,"e":0.26,"slot":0},{"t":0.5,"w":1,"s":0.5,"e":6.96,"slot":0},{"t":1,"w":2,"s":1,"e":2.3,"slot":0},{"t":1.5,"w":0,"s":1.5,"e":2.7,"slot":1},{"t":2,"w":2,"s":2.3,"e":3.24,"slot":1},{"t":2.5,"w":0,"s":2.7,"e":3.8,"slot":2}]'>
+<div class="sim-head">3 windows</div>
+<div class="lane-body">
+<div class="lane-window" style="--w:0"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-window" style="--w:1"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-window" style="--w:2"><div class="win-clerk">🧑‍💼</div></div>
+<div class="lane-arrival">→</div>
 </div>
-<div class="tile-arrow fragment" data-fragment-index="2"><span class="cap">split</span>→</div>
-<div class="tile-panel fragment" data-fragment-index="2">
-<div class="tile-cue">4 workers · 30 s</div>
-<div class="tile-grid" style="grid-template-columns: repeat(4, 1fr);">
-<div class="tile-row">
-<div class="tile" style="background:#2E7D6B">1</div>
-<div class="tile" style="background:#4A5899">2</div>
-<div class="tile" style="background:#E8A33D">3</div>
-<div class="tile" style="background:#8B94A0">4</div>
+<div class="sim-footer">
+<div class="sim-clock">
+<span class="sim-timer">0.0 s</span>
+<span class="sim-note">last departure 6.96 s</span>
 </div>
+<button type="button" class="sim-run">Run</button>
 </div>
 </div>
 </div>
@@ -172,96 +345,178 @@ Real tasks aren't perfectly uniform (we'll meet *chunking* for that). The princi
 
 ## Four good reasons {.inv}
 
-::: {.spread .spread-md .spread-evenly}
-1. **[Speed]{.green}** — finish in minutes instead of hours by using the cores you already have.
-2. **[Memory footprint]{.amber}** — split a big computation across workers so each process holds less.
-3. **[Avoid transfers]{.indigo}** — move the computation to the data, not gigabytes to the computation.
-4. **[Async UI]{.indigo}** — keep an app (or your console) responsive while work is running.
+::: {.qgrid}
+::: {.qbox .q-green}
+**[Speed]{.green}** — finish in minutes instead of hours by using the cores you already have.
 :::
+::: {.qbox .q-amber}
+**[Memory footprint]{.amber}** — split a big computation across workers so each process holds less.
+:::
+::: {.qbox .q-indigo}
+**[Avoid transfers]{.indigo}** — move the computation *to* the data, not gigabytes *to* the computation.
+:::
+::: {.qbox .q-grey}
+**[Async UI]{.indigo}** — keep an app (or your console) responsive while work is running.
+:::
+:::
+
+<details class="why fragment">
+<summary>Why "avoid transfers" isn't about more cores</summary>
+<p>It's parallelism of *location*: on a cluster the bottleneck is often moving data, not computing. Run each task where its data lives, and skip the copy.</p>
+</details>
+<details class="why fragment">
+<summary>Why "async" doesn't make work finish sooner</summary>
+<p>It makes the caller *available* — worth it when a human is waiting (a UI or interactive session). In batch you still need the result, so blocking is honest; async stays a UI trick.</p>
+</details>
 
 ## When NOT to parallelize {.inv}
 
-Parallelising is not free — each task must be shipped to a worker. The common no-gos:
+Parallelising is not free — each task must be shipped to a worker.
 
-::: {}
-- **[Tasks too small]{.green}** — if one iteration is microseconds, shipping overhead dominates. Rule of thumb: iterations worth at least ≈ 1 ms (we refine this in Session 3 with `{purrr}`'s rule).
-- **[Large data]{.amber}** — if every worker needs a full copy of a huge object, copying beats computing. (This exact wall is Session 2's problem: `{mori}` / `{mizu}`.)
-- **[Bottleneck isn't CPU]{.indigo}** — I/O, network or memory latency won't speed up with more cores.
-- **[Already vectorized]{.indigo}** — BLAS and many C-level functions already use all your cores.
+::: {.qgrid}
+::: {.qbox .q-green .fragment}
+**[Tasks too small]{.green}**
+
+<svg viewBox="0 0 140 36"><rect x="2" y="4" width="136" height="8" rx="3" fill="rgba(46,125,107,0.2)" stroke="#2E7D6B"/><rect class="anim-bar-ship" x="2" y="4" width="8" height="8" rx="3" fill="#86d9c4"/><line x1="36" y1="6" x2="36" y2="10" stroke="rgba(46,125,107,0.55)" stroke-width="1.5"/><line x1="70" y1="6" x2="70" y2="10" stroke="rgba(46,125,107,0.55)" stroke-width="1.5"/><line x1="104" y1="6" x2="104" y2="10" stroke="rgba(46,125,107,0.55)" stroke-width="1.5"/><rect x="2" y="24" width="136" height="8" rx="3" fill="rgba(46,125,107,0.15)" stroke="#2E7D6B"/><rect class="anim-bar-work" x="2" y="24" width="8" height="8" rx="3" fill="#86d9c4"/></svg>
+
+<p class="glyph-cap">shipping vs work</p>
+
+Shipping a task can cost more than the microsecond it runs.
+:::
+::: {.qbox .q-amber .fragment}
+**[Large data]{.amber}**
+
+<svg viewBox="0 0 140 36"><rect x="2" y="4" width="52" height="26" rx="4" fill="rgba(232,163,61,0.12)" stroke="#E8A33D"/><line x1="6" y1="13" x2="50" y2="13" stroke="#E8A33D" stroke-dasharray="3 3" opacity="0.7"/><rect class="anim-block1" x="6" y="22" width="42" height="6" rx="2" fill="#E8A33D" opacity="0"/><rect class="anim-block2" x="6" y="15" width="42" height="6" rx="2" fill="#E8A33D" opacity="0"/><rect class="anim-block3" x="6" y="8" width="42" height="6" rx="2" fill="#ffc47d" opacity="0"/><path d="M58 17 H 86" stroke="#E8A33D" stroke-dasharray="4 3" opacity="0.8"/><circle class="anim-drop" cx="58" cy="17" r="3.2" fill="#ffd9a0"/><rect x="90" y="11" width="46" height="14" rx="3" fill="rgba(232,163,61,0.2)" stroke="#E8A33D"/><circle cx="113" cy="18" r="4" fill="none" stroke="#E8A33D" stroke-width="1.5"/><line class="anim-disk" x1="113" y1="14" x2="113" y2="22" stroke="#E8A33D" stroke-width="1.5"/></svg>
+
+<p class="glyph-cap">RAM → disk</p>
+
+Copies of large objects clutter RAM and spill to disk.
+:::
+::: {.qbox .q-indigo .fragment}
+**[Bottleneck isn't CPU]{.indigo}**
+
+<svg viewBox="0 0 140 36"><rect x="2" y="6" width="30" height="24" rx="5" fill="rgba(74,88,153,0.2)" stroke="#AAB3C5"/><circle class="anim-waitdot" cx="10" cy="18" r="2" fill="#AAB3C5" opacity="0"/><circle class="anim-waitdot" cx="17" cy="18" r="2" fill="#AAB3C5" opacity="0" style="animation-delay:.12s"/><circle class="anim-waitdot" cx="24" cy="18" r="2" fill="#AAB3C5" opacity="0" style="animation-delay:.24s"/><path d="M32 18 H 100" stroke="#4A5899" stroke-dasharray="3 4" opacity="0.7"/><circle class="anim-request" cx="32" cy="18" r="3.5" fill="#AAB3C5"/><circle class="anim-response" cx="98" cy="18" r="3.5" fill="none" stroke="#9aa7d0" stroke-width="2" opacity="0"/><ellipse cx="119" cy="17" rx="14" ry="6" fill="rgba(74,88,153,0.25)" stroke="#AAB3C5"/><ellipse cx="107" cy="21" rx="10" ry="4.5" fill="rgba(74,88,153,0.25)" stroke="#AAB3C5"/></svg>
+
+<p class="glyph-cap">local ↔ external</p>
+
+Held up by I/O, network or memory latency, more cores just wait longer.
+:::
+::: {.qbox .q-grey .fragment}
+**[Already vectorised]{.indigo}**
+
+<svg viewBox="0 0 140 36"><rect x="2" y="4" width="136" height="8" rx="3" fill="rgba(139,148,160,0.15)" stroke="#8B94A0"/><rect class="anim-sweep" x="2" y="4" width="26" height="8" rx="3" fill="#B9C0CA"/><g fill="#8B94A0" opacity="0.85"><circle cx="30" cy="29" r="5.5"/><circle cx="70" cy="29" r="5.5"/><circle cx="110" cy="29" r="5.5"/></g></svg>
+
+<p class="glyph-cap">one C pass</p>
+
+Many functions are C-optimised; OpenBLAS already uses every core.
+:::
 :::
 
 ::: {.callout-desc .fragment}
-**Measure first.** `system.time()` (or `tictoc::tic/toc`) before and after. Small tasks can be *grouped* — that's **chunking**, later today.
+**Measure first** (`system.time()`) — small tasks: *group* them (**chunking**).
 :::
-
-# Where can you parallelize?
 
 ## The ladder: laptop → HPC {.inv}
 
-::: {.spread .spread-md .spread-evenly}
-1. **[Your laptop]{.green}** — 4–16 cores, already under your fingers.
-2. **[Shared workstation]{.amber}** — your lab's big machine; be nice to your colleagues.
-3. **[Cloud]{.indigo}** — rent machines on demand.
-4. **[HPC cluster]{.indigo}** — Slurm / SGE / TORQUE-PBS; thousands of cores.
+::: {.ladder-grid}
+::: {.ladder-item}
+**Your laptop** — 4–16 cores, already under your fingers.
+
+![](images/promise-laptop.svg){width="230"}
+:::
+::: {.ladder-item}
+**Shared workstation** — your lab's big machine; be nice to your colleagues.
+
+![](images/promise-workstation.svg){width="230"}
+:::
+::: {.ladder-item}
+**Cloud** — rent machines on demand.
+
+![](images/promise-cloud.svg){width="230"}
+:::
+::: {.ladder-item}
+**HPC cluster** — Slurm / SGE / TORQUE-PBS; thousands of cores.
+
+![](images/promise-hpc.svg){width="230"}
+:::
 :::
 
 ::: {.callout-desc .fragment}
 The Futureverse's promise: **the same code runs on every rung.** What changes is only *where* work goes — one function call: `plan()` (in a few minutes).
 :::
 
-# The built-in attempts
+# Base R's built-in attempts
 
 ## mclapply(): fork, and its limits {.inv}
 
-::: {.split-2}
-`parallel::mclapply()` is the tempting drop-in: "just" fork the process N ways.
-
-- **Unix-only** — Windows has no `fork()`, so `mclapply()` simply does not work there.
-- `fork()` copies the *entire* process — memory, connections, RNG — once per worker.
-- Forking from inside GUIs or apps is fragile; Simon Urbanek (author of `parallel`) has long warned that forked children inherit live state and can corrupt the parent.
-- One crashing child can take your whole R session with it.
-:::
+The tempting drop-in: "just" fork the process N ways.
 
 ::: {.codewindow .r name="mclapply.R"}
 ```r
 options(mc.cores = 8)
-
 res <- parallel::mclapply(xs, f)   # Unix only
 ```
 :::
 
+::: {.qgrid}
+::: {.qbox .q-green}
+**Unix-only** — no `fork()` on Windows: `mclapply()` simply does not work there.
+:::
+
+::: {.qbox .q-grey}
+**Copies everything** — `fork()` duplicates the whole R process: memory, connections, RNG.
+:::
+
+::: {.qbox .q-indigo}
+**Fragile from GUIs** — a forked child inherits live state and can corrupt the parent.
+:::
+
+::: {.qbox .q-amber}
+**One crash kills all** — a crashing child can take the whole session with it.
+:::
+:::
+
 ::: {.callout-desc .fragment}
-`mclapply()` *looks* like a drop-in. But "works on my Mac, not my colleague's Windows" is exactly the **platform friction** that made parallel code rare.
+Forking is **Unix-only** — "works on my Mac, not on Windows" is the **platform friction** that made parallel code rare.
 :::
 
 ## parLapply(): sockets, and chores {.inv}
-
-::: {.split-2}
-`makeCluster()` + `parLapply()` works everywhere — including Windows — at the price of *choreography*:
-
-- `clusterEvalQ(cl, ...)` to load packages on workers;
-- `clusterExport(cl, "x")` to ship data and functions;
-- `stopCluster(cl)` at the end.
-- Forget one export → "object not found" on workers that "works locally".
-
-This is the **setup tax** — and it kills readability for real analyses.
-:::
 
 ::: {.codewindow .r name="parLapply.R"}
 ```r
 cl <- makeCluster(8)
 clusterEvalQ(cl, library(future.apply))
 clusterExport(cl, "fit_model")
-
 res <- parLapply(cl, xs, fit_model)
-
 stopCluster(cl)
 ```
 :::
 
-## The refactoring tax {.inv}
+::: {.qgrid}
+::: {.qbox .q-green}
+**Load packages by hand** — `clusterEvalQ(cl, ...)` on every worker.
+:::
 
-*COMPUTE! 2026* pictures pre-Futureverse parallelism:
+::: {.qbox .q-grey}
+**Ship every global** — `clusterExport(cl, "x")`, remembered manually.
+:::
+
+::: {.qbox .q-indigo}
+**Close the cluster** — `stopCluster(cl)` at the end, or workers linger.
+:::
+
+::: {.qbox .q-amber}
+**One forgotten export → "object not found"** — in code that "works locally".
+:::
+:::
+
+::: {.callout-desc .fragment}
+This is the **setup tax** — and it kills readability for real analyses.
+:::
+
+## The refactoring tax {.inv .tight}
+
+Writing the cross-platform branch yourself, by hand:
 
 ::: {.codewindow .r name="before.R"}
 ```r
@@ -271,7 +526,8 @@ res <- if (parallel) {
     on.exit(stopCluster(cl))
     parLapply(cl, xs, fit)
   } else {
-    options(mc.cores = 8L)
+    old_opts <- options(mc.cores = 8L)          # save…
+    on.exit(options(old_opts))                  # …and restore
     mclapply(xs, fit)
   }
 } else {
@@ -281,30 +537,167 @@ res <- if (parallel) {
 :::
 
 ::: {.callout-desc .fragment}
-Every analysis that wanted both platforms paid this **branching tax**; code coverage only ever exercised one branch; every change to `fit` meant re-exporting and re-testing. **The barrier was never the hardware — it was friction.**
+Every cross-platform analysis paid this **branching tax**: only one branch ever ran in practice, every change to `fit` meant re-exporting and re-testing, and `options()` had to be saved and restored by hand — or it leaked into the user's session. **The barrier was never the hardware — it was friction.**
 :::
 
 ## The community verdict {.inv}
 
-The Futureverse approach ("keep the code parallel *and* readable") caught on:
+[The Futureverse approach](https://www.futureverse.org) ("keep the code parallel *and* readable") caught on:
 
-::: {}
-- **+40% reverse dependencies every year** — ~575 packages depend directly, ~1,300 recursively (boot, glmnet, lme4, mlr3, DESeq2…).
-- **Top 0.6%** of the most-downloaded R packages.
-- Niceties other parallelism does not give you: **auto-exported globals, auto-relayed messages/warnings/errors, proper parallel RNG**.
+::: {.statgrid}
+::: {.stat .s-green}
+<p class="stat-num">63M+</p>
+<p class="stat-cap">downloads across the Futureverse family</p>
+:::
+
+::: {.stat .s-amber}
+<p class="stat-num">11.7M</p>
+<p class="stat-cap">downloaded in the last 12 months alone</p>
+:::
+
+::: {.stat .s-indigo}
+<p class="stat-num">1,264</p>
+<p class="stat-cap">CRAN packages depend on it — 317 directly</p>
+:::
+
+::: {.stat .s-grey}
+<p class="stat-num">1 pipe</p>
+<p class="stat-cap">adds parallelism, progress, and clean messages — no rewrite</p>
+:::
+:::
+
+::: {.qgrid .qgrid-3}
+::: {.qbox .q-green}
+<svg viewBox="0 0 100 26" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="globals copied to workers">
+  <rect x="2" y="6" width="20" height="14" rx="2" fill="rgba(90,200,169,0.16)" stroke="#5AC8A9" stroke-width="1.5"/>
+  <path d="M24 13h10" stroke="#8B94A0" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M34 13l-4-4m0 8l4-4" stroke="#5AC8A9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="38" y="3" width="24" height="8" rx="2" fill="none" stroke="#8B94A0" stroke-width="1.2"/>
+  <rect x="38" y="15" width="24" height="8" rx="2" fill="none" stroke="#8B94A0" stroke-width="1.2"/>
+  <circle cx="50" cy="7" r="1.6" fill="#8B94A0"/>
+  <circle cx="50" cy="19" r="1.6" fill="#8B94A0"/>
+  <path d="M66 7h10m-4-4l4 4-4 4" stroke="#8B94A0" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="80" y="10" font-family="monospace" font-size="7" fill="#5AC8A9">x</text>
+  <path d="M66 19h10m-4-4l4 4-4 4" stroke="#8B94A0" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="80" y="22" font-family="monospace" font-size="7" fill="#5AC8A9">x</text>
+</svg>
+<p><strong>Globals exported</strong> — detected and shipped, no `clusterExport()`.</p>
+:::
+
+::: {.qbox .q-indigo}
+<svg viewBox="0 0 100 26" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="messages relayed back">
+  <rect x="2" y="5" width="26" height="12" rx="3" fill="rgba(106,126,198,0.16)" stroke="#9AA8D9" stroke-width="1.5"/>
+  <path d="M8 21l4-4h-4z" fill="#9AA8D9"/>
+  <circle cx="10" cy="11" r="1.3" fill="#F1EEE6"/>
+  <circle cx="16" cy="11" r="1.3" fill="#F1EEE6"/>
+  <circle cx="22" cy="11" r="1.3" fill="#F1EEE6"/>
+  <path d="M32 11h20" stroke="#8B94A0" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M52 11l-4-4m0 8l4-4" stroke="#F1EEE6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="56" y="5" width="28" height="12" rx="3" fill="rgba(106,126,198,0.16)" stroke="#9AA8D9" stroke-width="1.5"/>
+  <path d="M62 21l4-4h-4z" fill="#9AA8D9"/>
+  <path d="M60 10l3 3 6-6" stroke="#F1EEE6" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M88 7v4m0 4v.01" stroke="#8B94A0" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+<p><strong>Messages relayed</strong> — warnings and errors arrive intact, in order.</p>
+:::
+
+::: {.qbox .q-amber}
+<svg viewBox="0 0 100 26" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="reproducible RNG streams">
+  <rect x="2" y="4" width="20" height="18" rx="2" fill="none" stroke="#E8A33D" stroke-width="1.5"/>
+  <circle cx="8" cy="9" r="1.6" fill="#E8A33D"/>
+  <circle cx="16" cy="9" r="1.6" fill="#E8A33D"/>
+  <circle cx="8" cy="17" r="1.6" fill="#E8A33D"/>
+  <circle cx="16" cy="17" r="1.6" fill="#E8A33D"/>
+  <path d="M24 13h14" stroke="#8B94A0" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M38 13l-4-4m0 8l4-4" stroke="#E8A33D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="42" y="8" width="7" height="10" rx="1.5" fill="none" stroke="#8B94A0" stroke-width="1.2"/>
+  <rect x="51" y="8" width="7" height="10" rx="1.5" fill="none" stroke="#8B94A0" stroke-width="1.2"/>
+  <rect x="60" y="8" width="7" height="10" rx="1.5" fill="none" stroke="#8B94A0" stroke-width="1.2"/>
+  <rect x="69" y="8" width="7" height="10" rx="1.5" fill="none" stroke="#8B94A0" stroke-width="1.2"/>
+  <path d="M78 13h10" stroke="#8B94A0" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="88" y="5" width="10" height="16" rx="2" fill="rgba(232,163,61,0.16)" stroke="#E8A33D" stroke-width="1.5"/>
+  <text x="91" y="16" font-family="monospace" font-size="8" fill="#E8A33D" font-weight="bold">✓</text>
+</svg>
+<p><strong>RNG reproducible</strong> — `seed = TRUE` per-worker streams; results match.</p>
+:::
 :::
 
 ::: {.callout-desc .fragment}
-Then someone went further: *"we can simplify it even more."* The rest of this session: **futures** — and then the one-pipe trick.
+The verdict: parallelism became **possible to write once** — and the ecosystem voted with its downloads.
 :::
+
+## Downloads: one line, kept climbing {.inv}
+
+From the first Futureverse package (`{future}`, 2015) to **63M+ total downloads** — the family keeps compounding, **~12M in the last year alone**. The three workhorses, each on its own curve:
+
+```{r}
+#| label: futureverse-downloads
+#| fig-width: 16
+#| fig-height: 6.5
+#| fig-cap: ""
+#| out-width: 100%
+#| message: false
+#| warning: false
+#| dev.args: { bg: "transparent" }
+# Daily download counts straight from the RStudio CRAN mirror — the same
+# source the packageRank package fetches with packageLog()/filteredDownloads().
+dl <- cranlogs::cran_downloads(
+  packages = c("future", "future.apply", "furrr", "progressr", "doFuture"),
+  from = "2015-01-01", to = Sys.Date()
+)
+dl <- dl[dl$date <= max(dl$date) - 1, ]              # drop incomplete today
+
+cum_pkg <- dl[order(dl$package, dl$date), ]
+cum_pkg <- by(cum_pkg, cum_pkg$package, function(d) {
+  d$cum <- cumsum(d$count); d
+}) |> do.call(rbind, args = _)
+
+end <- cum_pkg[!duplicated(cum_pkg$package, fromLast = TRUE), ]
+
+ggplot2::ggplot(cum_pkg, ggplot2::aes(date, cum, color = package)) +
+  ggplot2::geom_line(linewidth = 1.6) +
+  ggplot2::geom_text(
+    data = end,
+    ggplot2::aes(label = paste0(package, "  ", sprintf("%.1fM", cum / 1e6))),
+    hjust = 0, nudge_x = 30, size = 5.5, fontface = "bold",
+    show.legend = FALSE
+  ) +
+  ggplot2::scale_color_manual(
+    values = c(future = "#5AC8A9", `future.apply` = "#9AA8D9", furrr = "#E8A33D")
+  ) +
+  ggplot2::scale_y_continuous(
+    labels = function(x) paste0(x / 1e6, "M"),
+    expand = ggplot2::expansion(mult = c(0, 0.03))
+  ) +
+  ggplot2::scale_x_date(
+    date_breaks = "1 year", date_labels = "%Y",
+    expand = ggplot2::expansion(mult = c(0.01, 0.22))
+  ) +
+  ggplot2::labs(x = NULL, y = NULL,
+                subtitle = "cumulative downloads, per package · 2015–2026") +
+  ggplot2::theme_minimal(base_size = 20, base_family = "Helvetica") +
+  ggplot2::theme(
+    plot.background = ggplot2::element_rect(fill = "transparent", colour = NA),
+    panel.background = ggplot2::element_rect(fill = "transparent", colour = NA),
+    panel.grid.minor = ggplot2::element_blank(),
+    panel.grid.major.x = ggplot2::element_blank(),
+    panel.grid.major.y = ggplot2::element_line(colour = "#F1EEE6", linewidth = 0.25, linetype = "22"),
+    axis.text = ggplot2::element_text(colour = "#F1EEE6"),
+    axis.text.y = ggplot2::element_text(margin = ggplot2::margin(r = 8)),
+    plot.subtitle = ggplot2::element_text(colour = "#F1EEE6", size = 15, margin = ggplot2::margin(b = 6)),
+    plot.margin = ggplot2::margin(4, 6, 4, 6),
+    legend.position = "none"
+  )
+```
 
 # A Future is…
 
 ## The oldest idea in this talk {.inv}
 
-**Futures are from the 1970s** (Friedman & Wise 1976/1977; also Hibbard 1976; Baker & Hewitt 1977): a *future* is a placeholder for a value that is being computed — possibly elsewhere.
+**Futures are from the 1970s** (Friedman & Wise 1976/1977; Baker & Hewitt 1977): a *future* is a placeholder for a value being computed — possibly elsewhere.
 
 ::: {.split-2}
+::: {}
 **The mental shift.**
 
 An ordinary expression *is* its value:
@@ -323,8 +716,9 @@ f <- future(sum(x))   # f is a handle
 v <- value(f)         # blocks until ready
 ```
 :::
+:::
 
-**A Future is:** an object representing a value *that will be available later* — queryable (`resolved(f)`), awaitable (`value(f)`), and one per *expression*.
+**A Future is:** a value *arriving later* — `resolved(f)` polls, `value(f)` blocks, one per *expression*.
 :::
 
 ::: {.callout-desc .fragment}
@@ -354,15 +748,23 @@ y  <- a + b         # waits for both
 `%<-%` is called the **future-assignment operator**. Two lines of code, and parts of a sum run on different cores — the splitting we drew earlier, with zero manual choreography.
 :::
 
-## A Future is… (Henrik's unpacking) {.inv}
+## A Future is… (H. Bengtsson's unpacking) {.inv}
 
 Questions the seminar's futures answer:
 
-::: {}
-- **Started?** — yes, immediately upon creation (unlike some other languages' lazy futures).
-- **Finished?** — `resolved(f)` is *non-blocking*; poll it any time.
-- **Result?** — `value(f)` *blocks* until ready, then returns it (and re-raises errors).
-- **Same everywhere?** — futures are *backend-agnostic*: `plan()` swaps the how/where, code stays identical.
+::: {.qgrid}
+::: {.qbox .q-green}
+**Started?** — yes, immediately upon creation (unlike some other languages' lazy futures).
+:::
+::: {.qbox .q-amber}
+**Finished?** — `resolved(f)` is *non-blocking*; poll it any time.
+:::
+::: {.qbox .q-indigo}
+**Result?** — `value(f)` *blocks* until ready, then returns it (and re-raises errors).
+:::
+::: {.qbox .q-grey}
+**Same everywhere?** — futures are *backend-agnostic*: `plan()` swaps the how/where, code stays identical.
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -373,26 +775,40 @@ In Session 2 you'll meet `{mirai}`, which makes the same promise with a differen
 
 ## The one function that changes everything {.inv}
 
-Separate **WHAT** (the developer's `future_lapply` / `%<-%` code) from **HOW/WHERE** (the user's `plan()`).
+The whole trick is **who knows what**: the *developer* knows the computation (WHAT), the *user* knows their resources (HOW/WHERE). Neither needs the other's knowledge.
 
-::: {.codewindow .r name="plans.R"}
+::: {.split-2}
+::: {}
+**WHAT — the developer writes** (the same code, forever):
+
+::: {.codewindow .r name="what.R"}
 ```r
-plan(sequential)                          # single process, default
-plan(multisession, workers = 4)           # 4 local R processes
-plan(multicore, workers = 4)              # fork — Unix only
-plan(future.callr::callr, workers = 4)    # isolated, memory returned early
-plan(cluster, workers = c("n1", "vm.cloud.org", "hpc.uni.edu"))
-plan(batchtools_slurm, workers = 100)     # HPC scheduler
+res <- future_lapply(xs, fit_model)   # or %<-%, or |> futurize()
 ```
+:::
+:::
+
+::: {}
+**HOW/WHERE — the user chooses** (per machine or session):
+
+::: {.codewindow .r name="how.R"}
+```r
+plan(sequential)
+plan(multisession, workers = 4)
+plan(cluster, workers = c("n1", "vm.cloud.org"))
+plan(batchtools_slurm, workers = 100)
+```
+:::
+:::
 :::
 
 ::: {.callout-desc .fragment}
-From the user's menu to the laptop→HPC ladder from earlier: **each rung is one `plan()`**. The code above it never changes.
+The developer never hard-codes a backend; the user never edits a call. `plan()` *is* the interface between the two.
 :::
 
 ## plan() as a menu {.inv}
 
-The user-facing table (from Henrik's *COMPUTE! 2026*):
+The user-facing table (after H. Bengtsson):
 
 | Backend | Where | Notes |
 |---|---|---|
@@ -452,7 +868,7 @@ future_lapply(xs, fit_model)
 
 ## They're all the same {.inv}
 
-Henrik asks you to see these four as *one idea*:
+H. Bengtsson asks you to see these four as *one idea*:
 
 ::: {.codewindow .r name="all-same.R"}
 ```r
@@ -620,7 +1036,7 @@ plan(batchtools_slurm, workers = 100)             # HPC
 :::
 
 ::: {.callout-desc .fragment}
-Write once, run anywhere — the pitch slide of the Futureverse. Sessions 2–3 will put `mirai_multisession`, `mizu_multisession`, `in_parallel()` and `parallel_over` in that same slot.
+Write once, run anywhere — the pitch slide of [the Futureverse](https://www.futureverse.org). Sessions 2–3 will put `mirai_multisession`, `mizu_multisession`, `in_parallel()` and `parallel_over` in that same slot.
 :::
 
 # progressify(): watch it work
@@ -663,7 +1079,7 @@ Per-session: `handlers(global = TRUE)` once. Demo live (30s): 10 slow sqrts, `cl
 
 ## Same call, plus one pipe — on the cluster {.inv}
 
-*COMPUTE! 2026*'s demo went from **ETA 12m → 23s** once parallelised:
+A live cloud demo went from **ETA 12m → 23s** once parallelised:
 
 ::: {.codewindow .r name="cluster-progress.R"}
 ```r
@@ -682,7 +1098,7 @@ Progress *across* workers: one bar for the whole job, updated as futures resolve
 
 ## Business as usual — in parallel {.inv}
 
-Henrik's `g()` throws all three at once:
+H. Bengtsson's `g()` throws all three at once:
 
 ::: {.codewindow .r name="g.R"}
 ```r
@@ -834,7 +1250,7 @@ mb <- lme4::bootMer(...)       |> futurize()
 
 ## Bootstrap, 100,000 resamples {.inv}
 
-*COMPUTE! 2026*'s demo: `R = 100e3`, then:
+The demo: `R = 100e3`, then:
 
 ::: {.codewindow .r name="bootstrap.R"}
 ```r
@@ -869,7 +1285,7 @@ Use one level of parallelism in production; reserve nesting for when inner tasks
 
 ## Roadmap: the Futureverse is still moving {.inv}
 
-From Henrik's 2026 decks:
+From H. Bengtsson's 2026 decks:
 
 ::: {}
 - **Shared memory by default (via `{mori}`)** — "same machine only" today, but aiming for fully automatic; existing code improves for free.
@@ -879,7 +1295,7 @@ From Henrik's 2026 decks:
 :::
 
 ::: {.callout-desc .fragment}
-Resources lets the *maintainer* declare `resources(fit_model) <- resources(memory = 1.5 * size_of(patient))` once — and every user inherits it. Sessions 2–3 are the rest of this roadmap: `{mirai}`, `{mori}`, `{mizu}`, and pipeline-native parallelism.
+Resources lets the *maintainer* declare `resources(fit_model) <- resources(memory = 1.5 * size_of(patient))` once — and every user inherits it. Sessions 2–3 are the rest of [this roadmap](https://www.futureverse.org): `{mirai}`, `{mori}`, `{mizu}`, and pipeline-native parallelism.
 :::
 
 ## What you can do now {.inv}

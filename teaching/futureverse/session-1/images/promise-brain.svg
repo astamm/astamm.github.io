@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12332c"/><stop offset="100%" stop-color="#0b1f1a"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="24" fill="url(#bg)"/>
+  <!-- bold brain silhouette, front view -->
+  <path d="M100 56 C74 46 55 56 54 88 C53 114 63 132 76 141 C83 147 95 147 100 146 C105 147 117 147 124 141 C137 132 147 114 146 88 C145 56 126 46 100 56 Z"
+        fill="#86d9c4"/>
+  <!-- longitudinal fissure -->
+  <path d="M100 58 L100 140" stroke="#0b1f1a" stroke-width="7" stroke-linecap="round" opacity="0.85"/>
+  <!-- gyri, left + right -->
+  <g stroke="#0b1f1a" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.85">
+    <path d="M68 86 C78 81 86 88 92 84"/>
+    <path d="M64 106 C75 101 84 108 91 104"/>
+    <path d="M70 124 C79 120 85 126 91 123"/>
+    <path d="M132 86 C122 81 114 88 108 84"/>
+    <path d="M136 106 C125 101 116 108 109 104"/>
+    <path d="M130 124 C121 120 115 126 109 123"/>
+  </g>
+</svg>
