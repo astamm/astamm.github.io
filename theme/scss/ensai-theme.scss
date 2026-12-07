@@ -188,6 +188,13 @@ $colors: (
 .reveal .slides section.finale {
   height: 700px;
 }
+/* Light slides (cream "Your turn" pages) carry in-flow content like the dark
+   slides, so give them the same padding. Other decks' light slides position
+   their panels absolutely — those anchor to the padding box, so the padding
+   is harmless there. */
+.reveal .slides section.light {
+  padding: 88px 80px 64px 96px !important;
+}
 .reveal .slides section:not(.dark):not(.light):not(.finale):not(.paper) {
   padding: 88px 80px 64px 96px !important;
 }
@@ -463,6 +470,15 @@ $colors: (
 .reveal .slides section:has(.qgrid) > .callout-desc {
   margin-top: 10px;
 }
+/* Room between a queueing/async sim row and the trailing callout slides
+   (2.1 async, 2.2 seed idea, 2.3 queueing model). Same idea as the qgrid
+   rule: the sims sit high and the callout needs a little air to read as its
+   own takeaway below them. */
+.reveal .slides section:has(.queue-row) > .callout-desc,
+.reveal .slides section:has(.async-row) > .callout-desc,
+.reveal .slides section:has(.prog-row) > .callout-desc {
+  margin-top: 10px;
+}
 /* Per-glyph captions: a tiny muted label directly under each card's SVG so
    the animation elements can be decoded without a separate legend row. */
 .reveal .slides section.inv .qbox p.glyph-cap {
@@ -478,6 +494,19 @@ $colors: (
    Tighten it only when the codewindow is immediately followed by a grid. */
 .reveal .slides section:has(.codewindow):has(.qgrid) > .codewindow {
   margin-bottom: 12px;
+}
+/* 3.1 mclapply + 3.2 parLapply pack a codewindow over a 2x2 qgrid over a
+   trailing callout; the tall qbox text + callout ran into the footer accent.
+   Tighten grid + callout for the whole combo (3.2 has slack to spare). */
+.reveal .slides section:has(.codewindow):has(.qgrid) > .qgrid {
+  gap: 10px 26px;
+}
+.reveal .slides section:has(.codewindow):has(.qgrid) .qbox {
+  padding: 10px 16px;
+  font-size: 0.88em;
+}
+.reveal .slides section:has(.codewindow):has(.qgrid) > .callout-desc {
+  padding: 0.45em 1em;
 }
 /* 3.3 refactoring tax: the save/restore pair grew the code block by two lines.
    The codewindow plugin rebuilds the div so fence classes are lost; scope via
@@ -556,7 +585,7 @@ $colors: (
   flex-direction: column;
   align-items: center;
   gap: 0.3em;
-  width: 84px;
+  width: 100px;
   text-align: center;
 }
 .reveal .slides section.inv .hex-row .hex img {
@@ -587,7 +616,7 @@ $colors: (
   background: rgba($ink-light, 0.10);
   border: 1px solid rgba($ink-light, 0.35);
   border-radius: 999px;
-  padding: 0.45em 0.9em;
+  padding: 0.35em 0.7em;
   white-space: nowrap;
 }
 /* 1 - tasks too small: orchestration bar creeps while work fills instantly. */
@@ -696,6 +725,17 @@ $colors: (
 .reveal .slides section.inv .ladder-item img {
   border-radius: 14px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+/* 2.6 hardware ladder: cap rung photos and compact the trailing callout so
+   the takeaway clears the footer accent. */
+.reveal .slides section:has(.ladder-grid) > .callout-desc {
+  margin-top: 6px;
+  padding: 0.45em 1em;
+}
+.reveal .slides section:has(.ladder-grid) .ladder-item img {
+  width: 200px;
+  height: auto;
+  display: block;
 }
 .reveal .slides section.inv .ladder-item strong {
   color: $ink-light;
@@ -938,7 +978,7 @@ $colors: (
   border: none;
   margin: 0;
   line-height: 1.5;
-  font-size: 0.5em;
+  font-size: 0.66em;
 }
 .reveal .slides section.inv .codewindow .cw-roles code {
   color: $ink-light;
@@ -1220,6 +1260,118 @@ $colors: (
 [data-id="release"] { background: $release; }
 .dark  h2, .dark  .big-title { color: $ink-light; }
 .light h2, .light .big-title { color: $ink-dark; }
+/* Light ("Your turn") slides: the cream canvas needs ink-dark body text and
+   dark-on-light versions of every component, since the blanket $ink-light
+   rules above render light-on-light and vanish. Codewindows intentionally
+   stay dark shells (they are code, and the contrast reads as "this is the
+   editor"). */
+.reveal .slides section.light {
+  color: $ink-dark;
+}
+.reveal .slides section.light li,
+.reveal .slides section.light p,
+.reveal .slides section.light strong { color: $ink-dark; }
+.reveal .slides section.light a { color: $draft; }
+.reveal .slides section.light h2 { color: $ink-dark; }
+.reveal .slides section.light code:not(.sourceCode code) {
+  color: $ink-dark;
+  background: rgba($ink-dark, 0.08);
+  border-radius: 4px;
+  padding: 0 0.25em;
+}
+/* Inline code inside code windows/editor shells stays as-authored (light ink on
+   dark shell). */
+.reveal .slides section.light .codewindow code,
+.reveal .slides section.light .codewindow code span {
+  color: $ink-light;
+}
+/* Callout flip: mirror the paper-card treatment (cream panel, dark ink). */
+.reveal .slides section.light > .callout-desc {
+  color: $ink-dark;
+  background-color: rgba($ink-dark, 0.06);
+  border: 1px solid rgba($ink-dark, 0.18);
+  border-left-width: 6px;
+  border-left-color: $draft;
+  box-shadow: none;
+}
+.reveal .slides section.light > .callout-desc strong { color: $draft; }
+/* Hex row + package badges on a light slide: dark ink, light panel. */
+.reveal .slides section.light .hex-row .hex .hex-cap { color: $ink-dark; }
+.reveal .slides section.light .pkg-badge {
+  color: $ink-dark;
+  background: rgba($ink-dark, 0.08);
+  border: 1px solid rgba($ink-dark, 0.35);
+}
+/* Question-grid cards on a light slide: dark ink, light-tinted panels. */
+.reveal .slides section.light .qgrid .qbox {
+  background: rgba($ink-dark, 0.05);
+  border: 1px solid rgba($ink-dark, 0.14);
+  border-top: 4px solid $draft;
+  color: $ink-dark;
+}
+.reveal .slides section.light .qgrid .qbox strong { color: $ink-dark; }
+.reveal .slides section.light .qgrid .qbox p.glyph-cap { color: rgba($ink-dark, 0.75); }
+/* Bare executed-cell output on a light slide: the bare chunk prints $review
+   amber on the dark canvas; on cream that needs a dark amber that still reads. */
+.reveal .slides section.light .cell-output pre {
+  color: #A06A00;
+}
+.reveal .slides section.light .cell-output-display table { color: $ink-dark; }
+.reveal .slides section.light .cell-output-display th,
+.reveal .slides section.light .cell-output-display td { color: $ink-dark; }
+/* Queueing + async + progress sims on a light slide: the dark-canvas panels
+   keep their dark fill (they read as "console"), but their ink-light text and
+   borders must flip to dark ink so they stay legible on cream. */
+.reveal .slides section.light .queue-sim,
+.reveal .slides section.light .async-sim,
+.reveal .slides section.light .prog-sim {
+  border-color: rgba($ink-dark, 0.22);
+}
+.reveal .slides section.light .sim-head,
+.reveal .slides section.light .sim-timer,
+.reveal .slides section.light .sim-note,
+.reveal .slides section.light .async-head,
+.reveal .slides section.light .async-footnote,
+.reveal .slides section.light .async-timer,
+.reveal .slides section.light .async-note,
+.reveal .slides section.light .prog-head,
+.reveal .slides section.light .prog-timer,
+.reveal .slides section.light .prog-note {
+  color: $ink-dark;
+}
+.reveal .slides section.light .sim-run,
+.reveal .slides section.light .async-run,
+.reveal .slides section.light .prog-run {
+  color: $ink-light;
+  background: $ink-dark;
+}
+.reveal .slides section.light .lane-body,
+.reveal .slides section.light .async-stage,
+.reveal .slides section.light .prog-bar {
+  background: rgba($ink-dark, 0.06);
+}
+.reveal .slides section.light .lane-window { border-color: rgba($ink-dark, 0.4); background: rgba($ink-dark, 0.04); }
+.reveal .slides section.light .lane-arrival { border-left-color: rgba($ink-dark, 0.25); color: rgba($ink-dark, 0.55); }
+.reveal .slides section.light .lane-person .p-tag { background: rgba($ink-light, 0.6); color: $ink-dark; }
+.reveal .slides section.light .async-wire { background: rgba($ink-dark, 0.25); }
+.reveal .slides section.light .async-wire-label { color: $ink-dark; background: rgba($ink-light, 0.7); }
+.reveal .slides section.light .async-worker { border-left-color: rgba($ink-dark, 0.3); }
+.reveal .slides section.light .async-worker-head { color: $ink-dark; }
+.reveal .slides section.light .async-progress { background: rgba($ink-dark, 0.15); }
+.reveal .slides section.light .async-job {
+  color: $ink-light;
+  background: $release;
+  border: 1px solid rgba($ink-dark, 0.5);
+}
+.reveal .slides section.light .async-tick { color: $ink-light; }
+/* Why-toggles on light: dark ink, light panel. */
+.reveal .slides section.light details.why {
+  background: rgba($ink-dark, 0.05);
+  border: 1px solid rgba($ink-dark, 0.14);
+  border-left: 4px solid theme-color("indigo");
+}
+.reveal .slides section.light details.why summary,
+.reveal .slides section.light details.why p { color: $ink-dark; }
 .reveal h2 {
   position: absolute;
   left: 96px;
@@ -1987,6 +2139,107 @@ $colors: (
 }
 .async-job.launched { background: #E8A33D; }
 .async-job.done { background: #2E7D6B; }
+
+/* ---------------- Progress sim ("Your turn" timing widgets) ------------- */
+/* A compact sequential-vs-parallel comparison: two .prog-sim boxes side by
+   side, each with a Run button, a progress bar and a task counter + timer.
+   The bar fills over a fixed wall-clock with the model schedule (see
+   sim-progress.html). Geometry mirrors .queue-sim / .async-sim. */
+.prog-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+.prog-sim {
+  position: relative;
+  flex: 1;
+  border: 2px solid rgba($ink-light, 0.12);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prog-head {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-light;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prog-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba($ink-light, 0.15);
+  overflow: hidden;
+}
+.prog-fill {
+  width: 0%;
+  height: 100%;
+  background: $draft;
+  transition: width 0.15s linear;
+}
+.prog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.prog-timer {
+  font-family: var(--bs-font-monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink-light;
+  letter-spacing: 0.5px;
+}
+.prog-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prog-note {
+  font-family: var(--bs-font-monospace);
+  font-size: 10px;
+  color: $ink-light;
+  opacity: 0.55;
+}
+.prog-run {
+  font-family: var(--bs-font-monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: $ink-dark;
+  background: $ink-light;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.2s ease;
+}
+.prog-run:hover { transform: translateY(-1px); opacity: 0.9; }
+/* Your-turn slides with a prog sim (5.6, 6.3, 7.2) stack codewindow + live
+   output + two prog boxes + trailing callout — taller than a bare slide and
+   the codewindow plugin's 36px bottom margin pushed the callout into the
+   footer. Compact the margins, the output font and the sim boxes for these
+   slides (6.3 is a dark .inv slide, 5.6/7.2 are light). */
+.reveal .slides section:has(.prog-row) > .codewindow { margin-bottom: 12px; }
+.reveal .slides section:has(.prog-row) > .prog-row { margin-top: 12px; }
+.reveal .slides section:has(.prog-row) .cell-output pre {
+  font-size: 0.85em;
+  line-height: 1.25;
+}
+.reveal .slides section:has(.prog-row) .prog-sim {
+  padding: 8px 10px 10px;
+  gap: 8px;
+}
+.reveal .slides section:has(.prog-row) > .callout-desc {
+  font-size: 0.92em;
+  padding: 0.45em 0.95em;
+}
+.prog-run:active { transform: translateY(1px); }
 
 /* A summary output tile sits on an elevated card so it reads as the reduced
    result, distinct from the raw input tiles. */
