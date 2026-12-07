@@ -2257,6 +2257,132 @@ $colors: (
   transition: transform 0.1s ease, opacity 0.2s ease;
 }
 .prog-run:hover { transform: translateY(-1px); opacity: 0.9; }
+/* 9.3 RNG: a master-seed → child-streams diagram. The master seed spawns one
+   non-overlapping L'Ecuyer-CMRG stream per worker; rerunning with the same
+   seed reproduces the whole draw exactly. Dense slide: compact codewindow +
+   callout the same way as .msg-slide. */
+.reveal .slides section.inv.rng-slide > .codewindow {
+  margin-bottom: 12px;
+}
+.reveal .slides section.inv.rng-slide .codewindow pre,
+.reveal .slides section.inv.rng-slide .codewindow code {
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv.rng-slide > .callout-desc p {
+  font-size: 0.75em;
+  margin: 0;
+}
+.reveal .slides section.inv .rng-diagram {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 0.5em;
+}
+.reveal .slides section.inv .rng-master {
+  font-family: "Jura", sans-serif;
+  font-size: 0.6em;
+  font-weight: 600;
+  text-align: center;
+  color: $ink-light;
+  background: rgba($ink-dark, 0.35);
+  border: 1px solid rgba($ink-light, 0.2);
+  border-radius: 10px;
+  padding: 0.5em 0.7em;
+  line-height: 1.5;
+}
+.reveal .slides section.inv .rng-master code {
+  color: $review;
+  font-size: 0.95em;
+}
+.reveal .slides section.inv .rng-arrow {
+  color: rgba($ink-light, 0.5);
+  font-size: 1.1em;
+}
+.reveal .slides section.inv .rng-streams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+.reveal .slides section.inv .rng-stream {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.62em;
+  font-weight: 700;
+  color: $ink-dark;
+  background: $draft;
+  border-radius: 999px;
+  padding: 0.35em 0.8em;
+}
+.reveal .slides section.inv .rng-stream.s2 { background: $review; }
+.reveal .slides section.inv .rng-stream.s3 { background: #8B94A0; color: $ink-light; }
+.reveal .slides section.inv .rng-stream.s4 { background: #4A5899; color: $ink-light; }
+.reveal .slides section.inv .rng-note {
+  font-size: 0.55em;
+  color: rgba($ink-light, 0.65);
+  max-width: 16em;
+  line-height: 1.4;
+}
+
+/* 9.1 messages/warnings/errors: three console panels showing the same call
+   run sequentially, under mclapply/parLapply (muffled), and under futures
+   (relayed). Monospace terminal strips; .muted dims the "silence" panel.
+   Dense slide: compact the codewindow and the trailing callout so the
+   codewindow + msg-arc + callout fit above the footer line. */
+.reveal .slides section.inv.msg-slide > .codewindow {
+  margin-bottom: 12px;
+}
+.reveal .slides section.inv.msg-slide .codewindow pre,
+.reveal .slides section.inv.msg-slide .codewindow code {
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv.msg-slide > .callout-desc {
+  padding: 0.45em 0.95em;
+}
+.reveal .slides section.inv.msg-slide > .callout-desc p {
+  font-size: 0.72em;
+  margin: 0;
+}
+.reveal .slides section.inv .msg-arc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 0.35em;
+}
+.reveal .slides section.inv .msg-arc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 0.35em;
+}
+.reveal .slides section.inv .msg-panel .msg-cap {
+  font-family: "Jura", sans-serif;
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba($ink-light, 0.8);
+  margin-bottom: 0.4em;
+}
+.reveal .slides section.inv .msg-panel .msg-console {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.68em;
+  line-height: 1.5;
+  color: $ink-light;
+  background: rgba($ink-dark, 0.35);
+  border: 1px solid rgba($ink-light, 0.15);
+  border-radius: 8px;
+  padding: 0.6em 0.8em;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.reveal .slides section.inv .msg-panel .msg-console.muted {
+  color: rgba($ink-light, 0.4);
+}
+.reveal .slides section.inv .msg-panel .msg-console.relay {
+  border-color: rgba($draft, 0.5);
+}
+
 /* 8.3 handlers menu: two-column layout — bullets on the left, a codewindow +
    live CLI demo on the right — plus a full-width compact callout, so the whole
    slide fits the 700px canvas. */

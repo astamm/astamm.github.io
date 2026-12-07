@@ -1281,9 +1281,9 @@ Press **Run** — that's the `cli` handler on 10 slow sqrts, 4 workers. `tutoria
 
 # Messages, warnings, errors
 
-## Business as usual — in parallel {.inv}
+## Business as usual — in parallel {.inv .msg-slide}
 
-This `g()` throws all three at once:
+This `g()` throws all three — a message, a stop, a warning — and we map it over `c(1, 2, -3, 4)`:
 
 ::: {.codewindow .r name="g.R"}
 ```r
@@ -1293,14 +1293,30 @@ g <- function(x) {
   if (x > 10) warning("large x: ", x)
   x
 }
-
-ys <- map_dbl(c(1, 2, -3, 4), g)   # sequential: error on -3
-ys <- map_dbl(c(1, 2, -3, 4), g) |> futurize()   # SAME: error on -3
 ```
 :::
 
+::: {.msg-arc .three-panels}
+<div class="msg-panel">
+<div class="msg-cap">1 · sequential — `lapply(…, g)`</div>
+<pre class="msg-console">x = 1
+x = 2
+Error: x must be non-negative: -3</pre>
+</div>
+<div class="msg-panel">
+<div class="msg-cap">2 · others — `mclapply`/`parLapply`</div>
+<pre class="msg-console muted">(silence — errors opaque,<br>messages &amp; warnings lost)</pre>
+</div>
+<div class="msg-panel">
+<div class="msg-cap">3 · Futureverse — `|> futurize()`</div>
+<pre class="msg-console relay">x = 1
+x = 2
+Error: x must be non-negative: -3</pre>
+</div>
+:::
+
 ::: {.callout-desc .fragment}
-Parallel `map_dbl` **terminates identically** on the first bad input; messages (`x = 1`, `x = 2`…) and warnings (`NaNs produced`) are relayed to your console **in order**. With `mclapply`/`parLapply`/`doParallel`, output is muffled or lost.
+Sequential: message, then stop on `-3`. We didn't change the *code* — just added `|> futurize()` — so we want **exactly that behavior** back. `mclapply`/`parLapply` make your console go *silent*. Futures relay every message, warning, and error **in order** — the parallel run behaves like the sequential one.
 :::
 
 ## Relayed, not swallowed {.inv}
@@ -1315,13 +1331,15 @@ Parallel `map_dbl` **terminates identically** on the first bad input; messages (
 Under the hood this is `future.conditions` marshalling — the topic of the [course FAQ](faq/futureverse-faq.html).
 :::
 
-## Errors that matter, RNG that's reproducible {.inv}
+## RNG that's reproducible {.inv .rng-slide}
+
+In a parallel pipeline, **who draws the random numbers?**
 
 ::: {.codewindow .r name="rng.R"}
 ```r
-## proper parallel RNG
+## proper parallel RNG — one pipe, one seed
+set.seed(42)
 ys <- lapply(xs, slow_sqrt) |> futurize(seed = TRUE)
-#  L'Ecuyer-CMRG: reproducible STREAMS per worker
 
 ## without it, you get a warning
 #  UNRELIABLE VALUE: Future(...) unexpectedly generated random numbers
@@ -1329,8 +1347,20 @@ ys <- lapply(xs, slow_sqrt) |> futurize(seed = TRUE)
 ```
 :::
 
+<div class="rng-diagram">
+<div class="rng-master">master seed<br><code>set.seed(42)</code></div>
+<div class="rng-arrow">⇢</div>
+<div class="rng-streams">
+<span class="rng-stream s1">stream 1</span>
+<span class="rng-stream s2">stream 2</span>
+<span class="rng-stream s3">stream 3</span>
+<span class="rng-stream s4">stream 4</span>
+</div>
+<div class="rng-note">one unique, non-overlapping stream per worker — like giving each worker its own dice</div>
+</div>
+
 ::: {.callout-desc .fragment}
-`future.seed = TRUE` gives each task its own reproducible stream — the parallel analogue of `set.seed()`. Parallel simulation (bootstrap, CV, MCMC…) needs it to be trustworthy.
+The **master seed** (`set.seed(42)`) deterministically **spawns one child stream per worker** (L'Ecuyer-CMRG). Run it again: same seed → same streams → same draws → **identical results**. No seed → workers share the parent's RNG and numbers become a race — silently different every run, and you'd never notice.
 :::
 
 # Walls & fixes: when parallel does NOT help
