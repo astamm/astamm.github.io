@@ -87,6 +87,14 @@
       // (all groups in a wave share startT, so lighting per-group would let the
       // last group in the wave win and the rest stay dark)
       at(startT, function () {
+        // Each wave's work re-starts empty: reset all lane fills instantly so
+        // the next 0->100% growth reads as that wave's tasks, not leftovers.
+        lanes.forEach(function (l) {
+          var f = l.querySelector('.chunk-lane-fill');
+          f.style.transition = 'none';
+          f.style.width = '0%';
+          void f.offsetWidth;
+        });
         tiles.forEach(function (t) { t.style.opacity = '0.25'; });
         groups.forEach(function (g2, gi2) {
           if (Math.floor(gi2 / workers) === wave) {

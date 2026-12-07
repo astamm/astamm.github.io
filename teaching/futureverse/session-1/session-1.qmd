@@ -822,24 +822,26 @@ In Session 2 you'll meet `{mirai}`, which makes the same promise with a differen
 The whole trick is **who knows what**: the *developer* knows the computation (WHAT), the *user* knows their resources (HOW/WHERE). Neither needs the other's knowledge.
 
 ::: {.cw-roles}
-::: {.codewindow .r .fragment name="role-dev.R"}
-```r
-res <- future_lapply(patients, fit_model)   # dev: the computation
-```
-:::
-
-::: {.codewindow .r name="role-plan.R"}
+::: {.codewindow .r .fragment .cw-user name="role-plan.R"}
 ```r
 plan(multisession, workers = 4)      # user: 4 local cores
 ```
 :::
 
-::: {.codewindow .r .fragment name="role-cleanup.R"}
+::: {.codewindow .r .cw-dev name="role-res.R"}
+```r
+res <- future_lapply(patients, fit_model)   # dev: the computation
+```
+:::
+
+::: {.codewindow .r .fragment .cw-user name="role-cleanup.R"}
 ```r
 plan(sequential)                     # user: back to default
 ```
 :::
 :::
+
+<p class="cw-legend"><span class="lg-dev">▮ developer — the computation (WHAT)</span> · <span class="lg-user">▮ user — how &amp; where to run it (HOW / WHERE)</span></p>
 
 ## plan() as a menu {.inv .menu-slide}
 
@@ -1288,6 +1290,7 @@ Press **Run** — that's the `cli` handler on 10 slow sqrts, 4 workers. `tutoria
 
 ::: {.codewindow .r name="g.R"}
 ```r
+xs <- c(1, 2, 11, -3, 4)
 g <- function(x) {
   message("x = ", x)
   if (x < 0) stop("x must be non-negative: ", x)
@@ -1327,6 +1330,7 @@ Two rows, **the same transcript** — `|> futurize()` relays every message, warn
 ::: {.split-2}
 ::: {.codewindow .r name="relay.R"}
 ```r
+xs <- c(1, 2, 11, -3, 4)
 ## other tools: output muffled
 cl <- makePSOCKcluster(2)
 parLapply(cl, xs, g)
@@ -1477,25 +1481,6 @@ b_par <- boot::boot(data, statistic = fit_glm, R = 20e3) |> futurize()   # paral
 ```
 :::
 
-```{r}
-#| label: bootstrap-live
-#| echo: false
-library(boot); library(futurize); library(future)
-set.seed(42)
-data <- data.frame(y = rnorm(300), x1 = rnorm(300), x2 = rnorm(300),
-                   x3 = rnorm(300), x4 = rnorm(300))
-fit_glm <- function(data, i) coef(glm(y ~ x1 + x2 + x3 + x4, data = data[i, ]))[2]
-R <- 20e3
-set.seed(42)
-t_seq <- system.time(b_seq <- boot::boot(data, fit_glm, R = R))[["elapsed"]]
-plan(multisession, workers = 4)
-set.seed(42)
-t_par <- system.time(b_par <- boot::boot(data, fit_glm, R = R) |> futurize())[["elapsed"]]
-plan(sequential)
-sprintf("R = %.0f · sequential %.1f s · futurize() %.1f s (≈ %.1f×)", R, t_seq, t_par, t_seq / t_par)
-sprintf("resamples identical: %s", identical(b_seq$t, b_par$t))
-```
-
 <div class="prog-row">
 <div class="prog-sim" data-prog='{"tasks":20,"workers":1,"taskTime":0.43,"total":8.6}'>
 <div class="prog-head">sequential · R = 20e3</div>
@@ -1508,7 +1493,7 @@ sprintf("resamples identical: %s", identical(b_seq$t, b_par$t))
 <button type="button" class="prog-run">Run</button>
 </div>
 </div>
-<div class="prog-sim" data-prog='{"tasks":20,"workers":4,"taskTime":0.43,"total":2.5}'>
+<div class="prog-sim" data-prog='{"tasks":20,"workers":4,"taskTime":0.43,"total":2.1}'>
 <div class="prog-head">futurize() · R = 20e3</div>
 <div class="prog-bar"><div class="prog-fill"></div></div>
 <div class="prog-footer">
@@ -1522,7 +1507,7 @@ sprintf("resamples identical: %s", identical(b_seq$t, b_par$t))
 </div>
 
 ::: {.callout-desc .fragment}
-Sequential ≈ **8.6 s**, `futurize()` ≈ **2.5 s** — ≈ **3.4×** with 4 workers. Identical resamples: boot splits one seed's streams, so parallel changes *time*, not *answers*. At R = 100e3 on a bigger model the gap turns into hours.
+Sequential ≈ **8.6 s**, `futurize()` ≈ **2.1 s** — ≈ **4.1×** with 4 workers. Identical resamples: boot splits one seed's streams, so parallel changes *time*, not *answers*. At R = 100e3 on a bigger model the gap turns into hours.
 :::
 
 # Under the hood & the road ahead

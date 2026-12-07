@@ -2337,7 +2337,7 @@ $colors: (
    Dense slide: compact the codewindow and the trailing callout so the
    codewindow + msg-arc + callout fit above the footer line. */
 .reveal .slides section.inv.msg-slide > .codewindow {
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 .reveal .slides section.inv.msg-slide .codewindow pre,
 .reveal .slides section.inv.msg-slide .codewindow code {
@@ -2352,14 +2352,8 @@ $colors: (
 .reveal .slides section.inv .msg-arc {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 0.35em;
-}
-.reveal .slides section.inv .msg-arc {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 0.35em;
+  gap: 12px;
+  margin-top: 0.2em;
 }
 .reveal .slides section.inv .msg-panel .msg-cap {
   font-family: "Jura", sans-serif;
@@ -2367,17 +2361,17 @@ $colors: (
   font-weight: 600;
   letter-spacing: 0.02em;
   color: rgba($ink-light, 0.8);
-  margin-bottom: 0.4em;
+  margin-bottom: 0.2em;
 }
 .reveal .slides section.inv .msg-panel .msg-console {
   font-family: var(--bs-font-monospace);
   font-size: 0.68em;
-  line-height: 1.32;
+  line-height: 1.24;
   color: $ink-light;
   background: rgba($ink-dark, 0.35);
   border: 1px solid rgba($ink-light, 0.15);
   border-radius: 8px;
-  padding: 0.6em 0.8em;
+  padding: 0.35em 0.6em;
   margin: 0;
   white-space: pre-wrap;
 }
@@ -2811,6 +2805,35 @@ $colors: (
 }
 .reveal .slides section.inv .cw-roles .fragment:not(.visible) {
   display: none;
+}
+/* 5.1 roles: the two user plan() windows read amber ($review), the dev
+   res window reads green (lighten($draft)). The codewindow hook keeps the
+   class on the rebuilt wrapper; override Quarto's per-token syntax colors
+   so every token in a window inherits its role hue. */
+.reveal .slides section.inv .cw-roles .codewindow .sourceCode code,
+.reveal .slides section.inv .cw-roles .codewindow .sourceCode code span {
+  color: $ink-light;
+}
+.reveal .slides section.inv .cw-roles .codewindow.cw-dev .sourceCode code,
+.reveal .slides section.inv .cw-roles .codewindow.cw-dev .sourceCode code span {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv .cw-roles .codewindow.cw-user .sourceCode code,
+.reveal .slides section.inv .cw-roles .codewindow.cw-user .sourceCode code span {
+  color: $review;
+}
+/* Legend under the roles windows: what green (developer) and amber (user)
+   mean. Sits below the .cw-roles trio, above the callout. */
+.reveal .slides section.inv.promise-slide > .cw-legend {
+  margin: 0.35em 0 0;
+  font-size: 0.62em;
+  color: rgba($ink-light, 0.75);
+}
+.reveal .slides section.inv.promise-slide > .cw-legend .lg-dev {
+  color: lighten($draft, 18%);
+}
+.reveal .slides section.inv.promise-slide > .cw-legend .lg-user {
+  color: $review;
 }
 
 /* 5.2 "plan() as a menu": 7-row table + 3-line callout. The table keeps its
