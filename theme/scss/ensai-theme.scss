@@ -575,7 +575,7 @@ $colors: (
 /* Your-turn setup: a row of package hex logos with labels. */
 .reveal .slides section.inv .hex-row {
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: center;
   gap: 16px;
   margin-top: 0.25em;
@@ -603,8 +603,8 @@ $colors: (
 }
 /* Packages without an official hex: monospace rounded pill badge. */
 .reveal .slides section.inv .hex-row .hex.badge {
-  justify-content: flex-end;
-  padding-bottom: 2px;
+  justify-content: center;
+  padding: 0 2px;
 }
 .reveal .slides section.inv .pkg-badge {
   display: inline-block;
@@ -1315,6 +1315,7 @@ $colors: (
    amber on the dark canvas; on cream that needs a dark amber that still reads. */
 .reveal .slides section.light .cell-output pre {
   color: #A06A00;
+  background: rgba($ink-dark, 0.06);
 }
 .reveal .slides section.light .cell-output-display table { color: $ink-dark; }
 .reveal .slides section.light .cell-output-display th,
