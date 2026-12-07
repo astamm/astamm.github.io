@@ -1323,7 +1323,7 @@ cat('</div>\n')
 :::
 
 ::: {.callout-desc .fragment}
-Two real runs, printed as executed. Sequential stops at the error; `|> futurize()` **relays every message, warning, and error** — including the in-flight `x = 4` and the "Canceling all iterations" notice.
+Two real runs, printed as executed. Sequential stops at the error; `|> futurize()` **relays every condition as it happens** — with 4 workers, `x = 4` was already in flight when `-3` errored; the rest, canceled.
 :::
 
 ## Relayed, not swallowed {.inv}
@@ -1367,7 +1367,7 @@ cat('</div>\n')
 :::
 
 ::: {.callout-desc .fragment}
-Same `g()`, same `xs = c(1, 2, 11, -3, 4)` — two real runs, and the difference is *where the conditions land*. `parLapply` buffers everything and only surfaces the opaque node error; `|> futurize()` relays messages and warnings as they happen, then the error.
+Same `g()`, same `xs`, two real runs — the difference is *where the conditions land*. With only 2 workers, `x = 4` never started: still queued when `-3` errored, so cancellation removed it before it could print (in 9.1's 4-worker run it was already in flight). `parLapply` buffers everything and surfaces only the opaque node error; `|> futurize()` relays every condition, then the error.
 :::
 
 ## RNG that's reproducible {.inv .rng-slide}
