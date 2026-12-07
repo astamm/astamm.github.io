@@ -31,3 +31,10 @@ posts/*/index.html
 posts/*/index_files/
 talks/*/index.html
 mscsi/*/index.html
+
+# Quarto regenerates per-document hashed revealjs theme CSS into _freeze/
+# site_libs on every render of a themed deck. These are transient build
+# artifacts (same class as /site_libs/ above): the 12 pre-existing tracked
+# copies under _freeze/site_libs/revealjs/dist/theme/ stay tracked, but newly
+# generated ones are ignored so they never re-appear as untracked noise.
+/_freeze/site_libs/revealjs/dist/theme/quarto-*.css
