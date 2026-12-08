@@ -743,6 +743,40 @@ So a shared data frame sent to 8 mirai tasks is **8 × 131 bytes**, not 8 × 200
 Everything not shareable falls back to ordinary R semantics. `share()` is safe to call on anything.
 :::
 
+## Lazy, on demand {.inv}
+
+Sharers read **on demand**: a 100-column data frame becomes *one* region, and columns materialize only when touched:
+
+::: {.codewindow .r name="mori-lazy.R"}
+```r
+Xs <- share(X)                  # no copy now
+xs <- Xs[]                      # materializes on read
+shared_name(Xs)                 # "/mori_<id>" — the shared key
+map_shared("mori_<id>")         # any process on the machine
+```
+:::
+
+::: {.callout-desc .fragment}
+Nothing is copied at `share()` time; **reads** pay the price — and because the pages are shared, later reads by other processes are already warm.
+:::
+
+## Regions, garbage-collected {.inv}
+
+Shared regions are not raw leaks — they're owned and reclaimed:
+
+::: {.codewindow .r name="mori-gc.R"}
+```r
+## GC-managed regions
+#  Sharers are regular R objects; when the last one
+#  goes away, R's GC reclaims the shared segment.
+prune_shared()       # drop orphaned segments (crashed writers)
+```
+:::
+
+::: {.callout-desc .fragment}
+`prune_shared()` sweeps segments whose writer died without cleanup — the shared-memory analog of closing a file handle.
+:::
+
 # mizu: thread-speed parallel
 
 ## mizu {.inv}
@@ -776,6 +810,87 @@ Same shape as mirai — but the round trip drops from ~99.5 µs (mirai) to **~0.
 
 ::: {.callout-desc .fragment}
 Think of mizu as "the fastest possible R, inside one machine". For across machines you still want mirai daemons (SSH, HPC) or `future.batchtools` (Slurm).
+:::
+
+## Task pools & channels {.inv}
+
+A **pool** is the mizu worker fleet; a **channel** is a two-party pipe over shared memory:
+
+::: {.codewindow .r name="mizu-pool-channel.R"}
+```r
+p <- mizu_pool(n_workers = 4L)      # workers pull a shared queue
+mizu_pool_info(p)                   # live: tasks ok/err, deque
+
+## a channel is a one-shot rendezvous, zero-copy
+mizu_channel(expr, capacity = 16384L, slot_size = 256L)
+```
+:::
+
+::: {.callout-desc .fragment}
+Channels are the building block under `mizu_submit()` / `mizu_map()`: bounded slots, per-channel capacity, and optional spinning for latency-critical paths.
+:::
+
+## Parallel map, in place {.inv}
+
+`mizu_map()` mirrors `mirai_map()` but the elements travel zero-copy:
+
+::: {.codewindow .r name="mizu-map.R"}
+```r
+p <- mizu_pool(n_workers = 4L)
+mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1))
+#                        ^-- declares result type: plain int vector back
+
+## nesting works too
+mizu_map(mizu_current_pool(), 1:3, \(i) inner_f(i))
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: mizu-map-live
+#| echo: false
+#| results: asis
+library(mizu)
+p <- mizu_pool(n_workers = 4L)
+res <- mizu_collect(mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1)))
+mizu_pool_stop(p)
+out <- paste0("mizu_map(p, 1:5, \\(i) i * 2L, .template = integer(1))  →  ", paste(res, collapse = "  "))
+cat('<div class="msg-panel"><div class="msg-cap">live run</div><pre class="msg-console">', out, '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+`.template` is mizu's contract: it tells the channel the result layout up front, so collection is typed and allocation-free. Same seed, same streams — `mizu_map(..., .seed = 1L)` is reproducible across pools.
+:::
+
+## What "thread-speed" buys you {.inv}
+
+Published numbers (M4 Pro, mizu 0.1.0 release benchmarks):
+
+::: {.statgrid}
+::: {.stat .s-green}
+<p class="stat-num">0.8 µs</p>
+<p class="stat-cap">mizu trivial round trip — <b>126×</b> faster than mirai's 100.5 µs</p>
+:::
+
+::: {.stat .s-amber}
+<p class="stat-num">833k / s</p>
+<p class="stat-cap">pipelined tasks — mirai: 9.7k / s</p>
+:::
+
+::: {.stat .s-indigo}
+<p class="stat-num">400 µs</p>
+<p class="stat-cap">8 MB vector one direction — mirai: 18.4 ms</p>
+:::
+
+::: {.stat .s-green}
+<p class="stat-num">5.0 ms</p>
+<p class="stat-cap">2000-task <code>mizu_map</code> — mirai: 218 ms, 44×</p>
+:::
+:::
+
+::: {.callout-desc .fragment}
+Small tasks are where it shows: sub-microsecond round trips make *millions of tiny asks* feasible. Real workloads (release benchmarks A–D) speed up **6.7–8.1×** on mizu vs **1.4–6.4×** on mirai.
 :::
 
 # future.mirai & future.mizu: your code, new engines
