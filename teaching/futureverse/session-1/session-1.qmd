@@ -1249,7 +1249,7 @@ ys <- lapply(xs, slow_sqrt) |> progressify() |> futurize()
 :::
 
 ::: {.callout-desc .fragment}
-Try `handlers("tutorial", global = TRUE)` too — it keeps every update for copy-pasting into your notes: `[0s] 0% … [4s] 100%`. That's the **progressify exercise in Lab 1 → "Exercising the new pipes"**: watch the bar update on the lab's 4 chunks across 4 workers.
+Try `handlers("tutorial", global = TRUE)` too — it keeps every update for copy-pasting into your notes: `[0s] 0% … [4s] 100%`. That's the **progressify exercise in Lab 1 → "Exercising the new pipes"**: watch the bar update on the lab's 4 chunks across 4 workers. If a pipeline or library doesn't take the pipe, the manual **progressr** route is identical: put a `progressor()` inside the task — **Lab 2 → "Progress updates"** builds `slow_sum_all()` that way, then races 2 vs 4 workers watching the bar.
 :::
 
 ## The handlers menu {.inv .handlers-slide}
@@ -1370,6 +1370,24 @@ cat('</div>\n')
 Same `g()`, same `xs`, two real runs — the difference is *where the conditions land*. With only 2 workers, `x = 4` never started: still queued when `-3` errored, so cancellation removed it before it could print (in 9.1's 4-worker run it was already in flight). `parLapply` buffers everything and surfaces only the opaque node error; `|> futurize()` relays every condition, then the error.
 :::
 
+## Your turn: break it in parallel {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Time to make your own parallel code fail — the *good* way:
+
+::: {.codewindow .r name="break-it.R"}
+```r
+## Futureverse: same error, relayed where you expect it
+future_map_dbl(list("1.2", 42, 3.14), log)
+
+## parallel: NOT an error — silent nonsense
+mclapply(list("1.2", 42), log)   # no stop(), no warning
+```
+:::
+
+::: {.callout-desc .fragment}
+One side **relays the error**; the other **swallows it** and hands you a broken result you might never spot. Run the full comparison in **Lab 2 → "Errors and parallel processing"**: `future()`/`value()` twice, then `future_map_dbl()`, `mclapply()`, and `parLapply()`. **Lab 2 → "Warnings and parallel processing"** runs the same three-way race for warnings.
+:::
+
 ## RNG that's reproducible {.inv .rng-slide}
 
 In a parallel pipeline, **who draws the random numbers?**
@@ -1428,6 +1446,29 @@ Tasks are tiny, so per-trip overhead dominates. **Group elements** so each worke
 
 ::: {.callout-desc .fragment}
 Run both. **chunk.size = 1**: 8 trips in 2 waves — each trip pays ship + start overhead. **chunk.size = 2**: workers take 2 tasks per trip — 4 trips, 1 wave, one overhead saved per trip. Tune with `future.scheduling` / `future.chunk.size`. Uniform tasks → larger chunks; variable tasks → smaller chunks keep the pipe full.
+:::
+
+## Your turn: find the parallel bugs {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Two chunks of code that *look* parallel — and aren't:
+
+::: {.codewindow .r name="parallel-bugs.R"}
+```r
+## 1. assigning into a list inside map(): the write never leaves the worker
+ys <- list()
+purrr::map(seq_along(xs), function(ii) ys[[ii]] <- slow_sum(xs[[ii]]))
+ys   # still empty!
+
+## 2. tasks that depend on each other: still sequential, only slower
+for (ii in 2:length(xs)) {
+  y <- ys[[ii - 1]]                      # reads the *previous* result
+  ys[[ii]] <- slow_sum(x + y)            # cannot start until ii - 1 finished
+}
+```
+:::
+
+::: {.callout-desc .fragment}
+Parallelism needs **independent** tasks. Assignment inside `map()` mutates a copy that never leaves the worker; a loop that reads the previous row is a hidden dependency — no speedup, and often slower than the sequential original. Spot the same traps in **Lab 2 → "Things that are problematic"** and say why each fails.
 :::
 
 ## Objects that can't travel {.inv .tight .cant-travel-slide}
