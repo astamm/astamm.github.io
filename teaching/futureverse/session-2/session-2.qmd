@@ -893,6 +893,36 @@ Published numbers (M4 Pro, mizu 0.1.0 release benchmarks):
 Small tasks are where it shows: sub-microsecond round trips make *millions of tiny asks* feasible. Real workloads (release benchmarks A–D) speed up **6.7–8.1×** on mizu vs **1.4–6.4×** on mirai.
 :::
 
+## R ⇄ Python, over the same channel {.inv}
+
+The water metaphor made literal — a Python process on the *same* shared-memory pipe:
+
+::: {.codewindow .r name="mizu-py.R"}
+```r
+p <- mizu_pool(2L, launcher = mizu_py_launcher())   # python3 -m pymizu.child
+
+t <- mizu_submit_call(p, mizu_call("numpy.quantile",
+     faithful$eruptions, q = c(0.25, 0.5, 0.75)))
+mizu_collect(t)          # 2.16 4.00 4.45 — identical to R's quantile()
+
+m <- mizu_map(p, faithful$waiting[1:6],
+              mizu_call("numpy.log"), .template = numeric(1))
+mizu_collect(m)          # log(waiting) in Python, back in R
+```
+:::
+
+```{r}
+#| eval: false
+#| echo: false
+#| results: asis
+## pymizu is not installed in this environment; show the vignette example
+cat('<div class="msg-panel"><div class="msg-cap">from the Python-interop vignette — <code>numpy.quantile</code> vs R</div><pre class="msg-console">mizu_collect(t)   →  2.16 4.00 4.45\nquantile(...)    →  2.16 4.00 4.45    (R\047s own answer)</pre></div>')
+```
+
+::: {.callout-desc .fragment}
+`mizu_call("mod.fn", ...)` is language-neutral — data frames cross as `pymizu.Frame` and come back as `data.frame`. See the [interop vignette](https://mizu.r-lib.org/articles/interop.html).
+:::
+
 # future.mirai & future.mizu: your code, new engines
 
 ## future.mirai {.inv}
