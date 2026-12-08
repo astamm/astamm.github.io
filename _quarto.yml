@@ -301,9 +301,9 @@ website:
                 - text: "slides"
                   href: teaching/futureverse/session-1/session-1-view.html
                 - text: "lab 1 · Futureverse 1"
-                  href: teaching/futureverse/session-1/lab-1-futureverse-1-source.html
+                  href: teaching/futureverse/session-1/lab-1-futureverse-1.html
                 - text: "lab 2 · Futureverse 2"
-                  href: teaching/futureverse/session-1/lab-2-futureverse-2-source.html
+                  href: teaching/futureverse/session-1/lab-2-futureverse-2.html
             - text: "2 · mirai, mori & mizu: async and shared memory"
               contents:
                 - text: "slides"

@@ -1,23 +1,10 @@
 ---
-title: "lab 1 · Futureverse 1 (Qmd) — source"
+title: "Lab 1 · Futureverse 1"
 format: html
 toc: false
 sidebar: futureverse
 ---
 
-This page shows the source file of the lab below. Use the button to download it as a
-plain file and run it in your own workspace.
+<meta http-equiv="refresh" content="0; url=lab-1-futureverse-1.html">
 
-[Download source (Qmd)](_labs/lab-1-futureverse-1.qmd){.btn .btn-primary}
-
-```{r, echo=FALSE, results="asis"}
-src <- "_labs/lab-1-futureverse-1.qmd"
-txt <- readLines(src, warn = FALSE)
-esc <- function(x) {
-  x <- gsub("&", "&amp;", x, fixed = TRUE)
-  x <- gsub("<", "&lt;", x, fixed = TRUE)
-  x <- gsub(">", "&gt;", x, fixed = TRUE)
-  x
-}
-cat(paste0('<pre class="source-view"><code>', paste(esc(txt), collapse = "\n"), '</code></pre>'))
-```
+This page has moved to [Lab 1 · Futureverse 1](lab-1-futureverse-1.html).

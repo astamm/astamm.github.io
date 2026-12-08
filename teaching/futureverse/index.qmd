@@ -78,7 +78,7 @@ subjects <- data.frame(
     "Functional iteration with **`{purrr}`**; modelling workflows with **`{tidymodels}`** (fit, resample, tune); **`purrr::in_parallel()`** — built-in parallelism over `{mirai}`, no extra framework; **`tune::parallel_over`** — `\"resamples\"` vs `\"everything\"`, and when each wins."
   ),
   lab = c(
-    "[lab 1](session-1/_labs/lab-1-futureverse-1.qmd) · [lab 2](session-1/_labs/lab-2-futureverse-2.qmd)",
+    "[lab 1](session-1/lab-1-futureverse-1.html) · [lab 2](session-1/lab-2-futureverse-2.html)",
     "[lab 1](session-2/_labs/lab-1-mirai-mori.qmd)",
     "[lab 1](session-3/_labs/lab-1-parallel-pipelines.qmd)"
   )
@@ -106,7 +106,7 @@ By the end of this course you will be able to:
 Everything you need for the labs is downloadable from this page; no need to
 clone a course repository.
 
-- **Session labs**: see the lab column in [Subjects Covered](#subjects-covered), where each lab links its `.qmd` source.
+- **Session labs**: see the lab column in [Subjects Covered](#subjects-covered), where each lab links to its rendered page (with a *Download source* button for the `.qmd`).
 - **[Futureverse FAQ](faq/futureverse-faq.html)**: the full course FAQ on parallel computing, errors and marshalling, adapted from the original futureverse course.
 - **[Hausdorff distance case study](casestudy/hausdorff_dist.html)**: an Rcpp + future case study on distance-matrix computation (with data and [solutions](casestudy/hausdorff_dist_solutions.html)).
 - **Shared data**: the case-study data files ship with the case study page and are also listed in its *Downloads* section.

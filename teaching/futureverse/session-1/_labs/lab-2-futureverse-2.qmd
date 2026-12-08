@@ -364,6 +364,83 @@ parallel_map_dbl <- function(.x, .f) {
 
 
 
+### Race the apply/map/foreach family
+
+You now have the same idea in four syntaxes: `lapply()` (base), `map()`
+(purrr), `foreach()` (`%do%`/`%dopar%`), and the Futureverse wrappers
+[**future.apply**]. The slides claim they are "all the same function in
+different clothes". Time to check that claim.
+
+**Task `{r} task()`:**
+
+Run the four parallel versions below on `1:100` (so `slow_sum()` touches
+100 × 0.1 s = 10 s of work sequentially) and compare wall times:
+
+```{r}
+#| eval: false
+library(future.apply)
+library(furrr)
+library(foreach)
+library(doFuture)
+
+plan(multisession, workers = 4)
+
+xs <- list(1:25, 26:50, 51:75, 76:100)
+
+## future.apply
+t_fa <- system.time({ y <- future_lapply(xs, slow_sum) })
+
+## furrr
+t_fu <- system.time({ y <- future_map_dbl(xs, slow_sum) })
+
+## foreach + doFuture
+t_fe <- system.time({
+  y <- foreach(x = xs, .combine = c) %dofuture% slow_sum(x)
+})
+
+t_seq <- system.time({ y <- lapply(xs, slow_sum) })
+
+rbind(sequential = t_seq, future.apply = t_fa, furrr = t_fu, foreach = t_fe)
+```
+
+1. How close are `future.apply`, `furrr` and `foreach` to each other on
+   4 workers? Which has the lowest startup overhead?
+2. Which result object do you get from each — list, double, or named
+   vector? Does `unlist()`/`.combine` hide that difference?
+3. (Optional) The slides' "waves" picture: 4 chunks on 4 workers is one
+   wave. Re-run with `xs <- as.list(1:100)` (100 tiny tasks) and watch
+   the overhead dominate — `future_lapply()` with `future.scheduling`
+   default is chunked, but the per-task relay still costs something.
+   Compare against **furrr**'s default. Where does the speedup go?
+
+
+**Task `{r} task()`:**
+
+Now do the same with the one-pipe pair and compare — this is the bench
+the slides point you to:
+
+```{r}
+#| eval: false
+library(progressify)
+
+t_pipe <- system.time({
+  y <- lapply(xs, slow_sum) |> progressify() |> futurize() |> unlist() |> sum()
+})
+
+t_pipe
+```
+
+1. How does the `|> futurize()` time compare with `future_lapply()` —
+   same transpiled call, same speed?
+2. Yet again: what does `futurize(eval = FALSE)` print for
+   `lapply(xs, slow_sum)`? Is the transpiler targeting **future.apply**,
+   **furrr**, or something else?
+3. Add `handlers("cli", global = TRUE)` and re-run. Now watch the bar —
+   the `progressify()` pipe tracks the same tasks the manual
+   `progressor()` version in the "Progress updates" section did.
+
+
+
 ### Things that are problematic
 
 **Task `{r} task()`:**

@@ -115,7 +115,7 @@ Keep your answer: **every wall you just named has a name in this course.**
 - futures + `plan()`, apply/map idioms
 - the *one-pipe trick*: `futurize()` + `progressify()`
 - errors, RNG, and when parallelising does *not* help
-- two labs: [Lab 1](_labs/lab-1-futureverse-1.qmd) & [Lab 2](_labs/lab-2-futureverse-2.qmd)
+- two labs: [Lab 1](lab-1-futureverse-1.html) & [Lab 2](lab-2-futureverse-2.html)
 :::
 ::: {.course-box .c-amber}
 [Session 2 · mirai, mori & mizu]{.course-h .h-amber}
@@ -1074,7 +1074,7 @@ parallel_map <- function(xs, f, ...) {
 </div>
 
 ::: {.callout-desc .fragment}
-**1.5 s** = 10 tasks ÷ 4 workers → **3 waves** of 0.5 s (last wave leaves 3 workers idle); sequential is 10 × 0.5 = **5 s**. `future_lapply`, `future_map`, `%dofuture%`, `mirai_map` — this same function in different clothes. Open **Lab 2** to race them.
+**1.5 s** = 10 tasks ÷ 4 workers → **3 waves** of 0.5 s (last wave leaves 3 workers idle); sequential is 10 × 0.5 = **5 s**. Race `future_lapply`, `future_map`, `%dofuture%`, `mirai_map` in **Lab 2** → "Recap from Lab 1", "Parallel versions of purrr::map()", "Race the apply/map/foreach family".
 :::
 
 # futuristic one-pipe: futurize()
@@ -1141,7 +1141,7 @@ system.time({ ys <- lapply(1:8, slow_sqrt) |> futurize() })  # → animated time
 </div>
 
 ::: {.callout-desc .fragment}
-The developer's contract: `|> futurize()` is all it takes — no `future_` rename, no `%dopar%`. Compare with your baseline: on 4 workers, ~8 slow sqrts should land near 1 s. Open **Lab 1 → "Exercising the new pipes"** and race 2/4/6/8 workers.
+The developer's contract: `|> futurize()` is all it takes — no `future_` rename, no `%dopar%`. Compare with your baseline: on 4 workers, ~8 slow sqrts should land near 1 s. Open **Lab 1 → "Exercising the new pipes"** and race 2/4/6/8 workers (that lab uses 4 chunks & 0.1 s sleeps, so expect ~2.5× at 4 workers).
 :::
 
 ## Under the hood: a transpiler {.inv}
@@ -1249,7 +1249,7 @@ ys <- lapply(xs, slow_sqrt) |> progressify() |> futurize()
 :::
 
 ::: {.callout-desc .fragment}
-Try `handlers("tutorial", global = TRUE)` too — it keeps every update for copy-pasting into your notes: `[0s] 0% … [4s] 100%`. That's the **progressify exercise in Lab 1 → "Exercising the new pipes"**: watch the bar update on 8 tasks, 4 workers.
+Try `handlers("tutorial", global = TRUE)` too — it keeps every update for copy-pasting into your notes: `[0s] 0% … [4s] 100%`. That's the **progressify exercise in Lab 1 → "Exercising the new pipes"**: watch the bar update on the lab's 4 chunks across 4 workers.
 :::
 
 ## The handlers menu {.inv .handlers-slide}
@@ -1547,7 +1547,7 @@ Take-home cheat sheet (also in the lab and the FAQ):
 :::
 
 ::: {.callout-desc .fragment}
-Next, the labs: **Lab 1** builds `parallel_map()`, watches `futurize()` transpile, and races 2/4/6/8 workers with `progressify` running; **Lab 2** benches `future.apply` vs `furrr` vs `foreach`. Then in Session 2, we ask *"how does this actually move data?"* — and meet mirai, mori and mizu.
+Next, the labs: **Lab 1** builds `parallel_lapply()`, watches `futurize()` transpile, and races 2/4/6/8 workers with `progressify` running; **Lab 2** builds `parallel_map()`, benches `future.apply` vs `furrr` vs `foreach`, and replays errors/warnings/progress. Then in Session 2, we ask *"how does this actually move data?"* — and meet mirai, mori and mizu.
 
 *Hex logos: future, futureverse © Henrik Bengtsson (Apache License 2.0); furrr © Davis Vaughan (MIT); futurize, progressify (Apache License 2.0).*
 :::
