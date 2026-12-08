@@ -191,7 +191,7 @@ Four functions — that's the whole core API. The daemons *dial in* to your sess
 
 ## mirai ⇄ future: a mapping {.inv}
 
-Same ideas, two vocabularies — learn one, the other is a table lookup:
+Same ideas, two vocabularies:
 
 | Futureverse | mirai | Meaning |
 |---|---|---|
@@ -203,40 +203,61 @@ Same ideas, two vocabularies — learn one, the other is a table lookup:
 | `plan(sequential)` | `daemons(0)` | shut workers down |
 
 ::: {.callout-desc .fragment}
-`%<-%` (future-assignment) sugar has no mirai equivalent — mirai is deliberately explicit: a task is a `mirai()` object you collect with `[]`.
+`%<-%` sugar has no mirai equivalent — mirai is explicit: a task is a `mirai()` you collect with `[]`.
 :::
 
-## The architecture, drawn {.inv}
+## Where the work waits {.inv}
 
-<div class="tile-stage">
-<div class="tile-panel">
-<div class="tile-cue">host · your R session</div>
-<div class="tile-grid" style="grid-template-columns: repeat(1, 1fr);">
-<div class="tile-row"><div class="tile" style="background:#2E7D6B">R</div></div>
-</div>
-<div class="tile-cue" style="margin-top:6px;">listens at a URL, dispatcher thread</div>
-</div>
-<div class="tile-arrow"><span class="cap">daemons dial in</span>↔</div>
-<div class="tile-panel">
-<div class="tile-cue">4 daemons · background R processes</div>
-<div class="tile-grid" style="grid-template-columns: repeat(4, 1fr);">
-<div class="tile-row">
-<div class="tile" style="background:#4A5899">d1</div>
-<div class="tile" style="background:#4A5899">d2</div>
-<div class="tile" style="background:#4A5899">d3</div>
-<div class="tile" style="background:#4A5899">d4</div>
-</div>
-</div>
-</div>
+The **dispatcher** is the mirai difference: mirai *dispatch(es)* tasks to a free daemon instead of letting each task open its own socket. One core orchestrates, the rest compute:
+
+<div class="dispatch-stage">
+<svg viewBox="0 0 920 150">
+<line x1="170" y1="40"  x2="300" y2="105" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="300" y1="105" x2="170" y2="120" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="390" y1="105" x2="300" y2="60"  stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="390" y1="105" x2="300" y2="90"  stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="390" y1="105" x2="300" y2="120" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="390" y1="105" x2="300" y2="150" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
+
+<rect x="130" y="20" width="80" height="120" rx="12" fill="rgba(46,125,107,0.15)" stroke="#2E7D6B" stroke-width="2"/>
+<text x="170" y="60" fill="#2E7D6B" font-family="monospace" font-size="13" text-anchor="middle">host</text>
+<text x="170" y="82" fill="#2E7D6B" font-family="monospace" font-size="13" text-anchor="middle">R session</text>
+<text x="170" y="120" fill="rgba(46,125,107,0.85)" font-family="sans-serif" font-size="12" text-anchor="middle">your console</text>
+
+<circle class="dispatch-ring" cx="300" cy="105" r="38" fill="none" stroke="#4A5899" stroke-width="2.5" opacity="0"/>
+<circle class="dispatch-ring" cx="300" cy="105" r="38" fill="none" stroke="#4A5899" stroke-width="2.5" opacity="0" style="animation-delay:.5s"/>
+<circle class="dispatch-ring" cx="300" cy="105" r="38" fill="none" stroke="#4A5899" stroke-width="2.5" opacity="0" style="animation-delay:1s"/>
+<rect x="330" y="80" width="140" height="50" rx="25" fill="rgba(74,88,153,0.25)" stroke="#4A5899" stroke-width="2"/>
+<text x="400" y="103" fill="#AAB3C5" font-family="monospace" font-size="14" text-anchor="middle">dispatcher</text>
+<text x="400" y="122" fill="rgba(170,179,197,0.8)" font-family="sans-serif" font-size="11" text-anchor="middle">schedules, cancels, bounds</text>
+
+<circle class="dispatch-busy" cx="662" cy="60" r="30" fill="rgba(46,125,107,0.35)" opacity="0"/>
+<rect x="600" y="12" width="150" height="96" rx="12" fill="rgba(170,179,197,0.08)" stroke="rgba(170,179,197,0.4)" stroke-width="1.5"/>
+<circle cx="662" cy="60" r="24" fill="none" stroke="#AAB3C5" stroke-width="2"/>
+<text x="662" y="65" fill="#AAB3C5" font-family="monospace" font-size="15" text-anchor="middle">d1</text>
+<circle cx="738" cy="60" r="24" fill="none" stroke="#AAB3C5" stroke-width="2"/>
+<text x="738" y="65" fill="#AAB3C5" font-family="monospace" font-size="15" text-anchor="middle">d2</text>
+
+<rect x="600" y="118" width="150" height="22" rx="6" fill="rgba(170,179,197,0.35)"/>
+<text x="675" y="133" fill="#121212" font-family="sans-serif" font-size="11" text-anchor="middle">daemons via sockets</text>
+
+<circle class="dispatch-pkt h2d" cx="120" cy="40" r="8" fill="#86d9c4" style="--dx:190px"/>
+<circle class="dispatch-pkt d2w" cx="300" cy="105" r="8" fill="#B9C0CA" style="--dx:380px"/>
+<circle class="dispatch-pkt w2h" cx="700" cy="85" r="8" fill="#9aa7d0" style="--dx:-530px"/>
+
+<text x="120" y="150" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="13" text-anchor="middle">task = tiny message</text>
+<text x="400" y="150" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="13" text-anchor="middle">one core routes (dispatch)</text>
+<text x="712" y="150" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="13" text-anchor="middle">daemon cores compute</text>
+</svg>
 </div>
 
 ::: {.callout-desc .fragment}
-Unlike `plan(multisession)`'s R-level socket machinery, mirai's **dispatcher thread** schedules work, cancels, bounds queues — and the messaging round trip is **~64–94 µs** (microseconds, not milliseconds).
+Unlike `plan(multisession)`'s R-level socket choreography, mirai's **dispatcher thread** does all the bookkeeping — schedules work, cancels, bounds queues — so your tasks never fight over who owns a socket. Latency to match, next slide.
 :::
 
 ## Low latency, from the world that needs it {.inv}
 
-The numbers that made the ecosystem notice:
+A hello-world round trip on a laptop — measured on `daemons(4)`:
 
 ::: {.codewindow .r name="latency.R"}
 ```r
@@ -248,42 +269,26 @@ bench::mark(
 :::
 
 ::: {.callout-desc .fragment}
-Why does this matter? Because every tiny task pays the round trip. Sub-millisecond latency is what makes *"tasks too small to parallelize"* suddenly parallelizable — the exact wall from Session 1.
+That's **microseconds, not milliseconds**. Every tiny task pays the round trip, so sub-millisecond latency is what makes *"tasks too small to parallelize"* suddenly parallelizable — the exact wall from Session 1.
 :::
 
 ## Async: launch, don't wait {.inv}
 
 The core loop of mirai — start work, keep the handle, collect later:
 
-::: {.codewindow .r name="async.R"}
-```r
-daemons(4)                        # 4 background R processes
-m <- mirai({Sys.sleep(0.5); 6 * 7}) # returns immediately
-unresolved(m)                     # TRUE — still running
-m[]                               # block until done: 42
-daemons(0)                        # shut down
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="async.R"}
 ```{r}
 #| label: feat-async
-#| echo: false
-#| results: asis
-daemons(4)
-m <- mirai({Sys.sleep(0.4); 6 * 7})
-t0 <- Sys.time()
-u <- unresolved(m)
-dt_sched <- as.numeric(Sys.time() - t0) * 1000
-v <- m[]
-daemons(0)
-out <- paste0(
-  "unresolved(m)      ", u, "\n",
-  "mirai() returned in ", format(round(dt_sched, 1)), " ms\n",
-  "m[]               ", v
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — <code>daemons(4)</code> → <code>mirai(expr)</code> → <code>m[]</code></div><pre class="msg-console">', out, '</pre></div>')
+#| echo: true
+#| output-location: column
+daemons(4)                           # 4 background R processes
+m <- mirai({Sys.sleep(0.5); 6 * 7})  # returns immediately
+unresolved(m)                        # TRUE — still running
+m[]                                  # block until done: 42
+daemons(0)                           # shut down
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -294,30 +299,20 @@ cat('<div class="msg-panel"><div class="msg-cap">live run — <code>daemons(4)</
 
 The Session-1 map, re-plumbed — same idea, native mirai:
 
-::: {.codewindow .r name="collect.R"}
-```r
-daemons(4)
-m <- mirai_map(1:100, \(x) x * 2)  # one task per element
-m[]                                 # collect all: 2 4 6 ... 200
-mirai_map(1:100, \(x) x * 2, .flat = TRUE)[]
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="collect.R"}
 ```{r}
 #| label: feat-collect
-#| echo: false
-#| results: asis
+#| echo: true
+#| output-location: column
 daemons(4)
-res <- mirai_map(1:10, \(x) x * 2)[]
-flat <- mirai_map(1:10, \(x) x * 2, .flat = TRUE)[]
-daemons(0)
-out <- c(
-  paste0("m[]        ", paste(head(res, 3), collapse = ", "), " …  (list of 10)"),
-  paste0(".flat=TRUE ", length(flat), "    ", paste(head(flat, 5), collapse = ", "), " …")
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — <code>mirai_map(1:10, \\(x) x * 2)</code></div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+res <- mirai_map(1:100, \(x) x * 2)[]   # list: one entry per element
+length(res)                             # 100
+flat <- mirai_map(1:100, \(x) x * 2)[.flat]   # collected as a vector
+flat[1:10]                              # 2 4 6 ... 20
+daemons(0)                              # shut down
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -326,78 +321,43 @@ cat('<div class="msg-panel"><div class="msg-cap">live run — <code>mirai_map(1:
 
 ## Promises: act when the result arrives {.inv}
 
-`mirai()` objects already are *promises* — attach callbacks with **promises** / **later**, no blocking:
+A **promise** is a placeholder for a value that isn't there yet. You register *what to do* when it arrives — the callback fires on its own, without you polling:
 
-::: {.codewindow .r name="promises.R"}
-```r
-library(promises); library(later)
-m <- mirai({ Sys.sleep(0.5); "hello" })
-promises::then(m, \(x) env$res <- x)   # fire when ready
-mirai({ Sys.sleep(0.5); "piped" }) %...>% { got <<- c(got, .) }
-later::run_now()         # run due callbacks — no polling
-env$res                  # "hello"
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="promises.R"}
 ```{r}
 #| label: feat-promises
-#| echo: false
-#| results: asis
-suppressMessages({library(promises); library(later)})
-env <- new.env(parent = emptyenv()); env$res <- NULL
-got <- character()
-t0 <- Sys.time()
-m <- mirai({ Sys.sleep(0.6); "hello" })
-promises::then(m, \(x) env$res <- x)
-mirai({ Sys.sleep(0.6); "piped" }) %...>% { got <<- c(got, .) }
-repeat { later::run_now(); if (!is.null(env$res) && length(got) == 1) break; Sys.sleep(0.02) }
-dt <- as.numeric(Sys.time() - t0)
-out <- c(
-  paste0("then() fired at ", format(round(dt, 2)), " s → ", env$res),
-  paste0("%...>%          → ", got)
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — callbacks fire without polling</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+#| echo: true
+#| output-location: column
+library(promises); library(later)
+m <- mirai({ Sys.sleep(0.6); "hello" })   # a promise: not done yet
+promises::then(m, \(x) cat("got:", x))    # fire callback when ready
+later::run_now()                          # run due callbacks now
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
-This is what makes mirai **event-driven**: the UI doesn't block, Shiny binds `then()` to sessions, and pipelines compose. `%...>%` pipes the resolved value into a callback taking `.`
+`then(m, f)` runs `f(x)` the moment `m[]` *would* return — no blocking, no `while` loop. `later::run_now()` is the "check the due callbacks" step: needed because this is a plain R script (Shiny/`mirai` itself call it for you automatically).
 :::
 
 ## Cancellation & timeouts: bound every task {.inv}
 
 Work that can't finish shouldn't hold you hostage — mirai can stop or time it out:
 
-::: {.codewindow .r name="cancel.R"}
-```r
-m <- mirai({ Sys.sleep(2); 42 }, .timeout = 100)  # ms
-m[]        # errorValue/try-error: "Timed out"
-
-m2 <- mirai({ Sys.sleep(2); 42 })   # queued, not yet running
-stop_mirai(m2)                      # cancel it
-m2[]       # errorValue
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="cancel.R"}
 ```{r}
 #| label: feat-cancel
-#| echo: false
-#| results: asis
-t0 <- Sys.time()
-m <- mirai({ Sys.sleep(2); 42 }, .timeout = 120)
-tm <- m[]
-dt <- as.numeric(Sys.time() - t0)
-m2 <- mirai({ Sys.sleep(2); 42 })
-invisible(stop_mirai(m2))
-cancelled <- is_error_value(m2[])
-out <- c(
-  paste0(".timeout=120 → returned in ", format(round(dt, 2)), " s, is_error_value = ", is_error_value(tm)),
-  paste0("stop_mirai()   → is_error_value = ", cancelled)
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — bound and cancelled tasks surface as <code>errorValue</code></div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+#| echo: true
+#| output-location: column
+m <- mirai({ Sys.sleep(2); 42 }, .timeout = 120)  # ms
+m[]            # errorValue/try-error: "Timed out"
+m2 <- mirai({ Sys.sleep(2); 42 })   # queued, not yet running
+stop_mirai(m2)                      # cancel it
+m2[]           # errorValue
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -408,27 +368,17 @@ A timeout turns a hung task into a **value you can inspect** — `is_error_value
 
 Memory caps turn an out-of-memory crash into a *slowdown*:
 
-::: {.codewindow .r name="backpressure.R"}
-```r
-daemons(4, memory = 1)          # 1 GB cap on in-flight results
-status()$memory                 # used / peak / capacity (GB)
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="backpressure.R"}
 ```{r}
 #| label: feat-backpressure
-#| echo: false
-#| results: asis
-daemons(4, memory = 1)
-st <- status()$memory
+#| echo: true
+#| output-location: column
+daemons(4, memory = 1)          # 1 GB cap on in-flight results
+status()$memory                 # used / peak / capacity (GB)
 daemons(0)
-out <- c(
-  paste0("daemons(4, memory = 1) → capacity = ", st[["capacity"]], " GB"),
-  paste0("used = ", st[["used"]], " GB · peak = ", st[["peak"]], " GB")
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — <code>status()$memory</code> right after launch</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -439,28 +389,17 @@ The dispatcher **pauses scheduling** when in-flight results near the cap instead
 
 Every object crossing process boundaries gets *serialized* — and that copy is the real cost:
 
-::: {.codewindow .r name="serial.R"}
-```r
+::: {.codewindow}
+::: {.editor .r name="serial.R"}
+```{r}
+#| label: feat-serial
+#| echo: true
+#| output-location: column
 x <- runif(1e6)                  # 8 MB
 object.size(x)                   # 8,000,048 B
 length(serialize(x, NULL))       # ≈ 8,000,151 B — a full copy
 ```
 :::
-
-::: {.msg-arc}
-```{r}
-#| label: feat-serial
-#| echo: false
-#| results: asis
-x <- runif(1e6)
-sz <- object.size(x)
-sr <- length(serialize(x, NULL))
-out <- c(
-  paste0("object.size(x)          ", format(sz, units = "auto")),
-  paste0("serialize(x, NULL)      ", format(structure(sr, class = "object_size"), units = "auto"), "  (a full copy, every time)")
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — the per-message tax</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
-```
 :::
 
 ::: {.callout-desc .fragment}
@@ -471,34 +410,20 @@ cat('<div class="msg-panel"><div class="msg-cap">live run — the per-message ta
 
 L'Ecuyer-CMRG streams, exactly like Session 1's `futurize(seed = TRUE)` — a seeded daemon fleet gives *identical* re-runs:
 
-::: {.codewindow .r name="seed.R"}
-```r
+::: {.codewindow}
+::: {.editor .r name="seed.R"}
+```{r}
+#| label: feat-seed
+#| echo: true
+#| output-location: column
 daemons(2, seed = 1L)
 r1 <- mirai(runif(5))[]
 daemons(0); daemons(2, seed = 1L)   # relaunch same seed
 r2 <- mirai(runif(5))[]
 identical(r1, r2)                    # TRUE
+daemons(0)
 ```
 :::
-
-::: {.msg-arc}
-```{r}
-#| label: feat-seed
-#| echo: false
-#| results: asis
-daemons(2, seed = 1L)
-r1 <- mirai(runif(5))[]
-daemons(0)
-daemons(2, seed = 1L)
-r2 <- mirai(runif(5))[]
-daemons(0)
-out <- c(
-  paste0("run 1   ", paste(round(r1, 4), collapse = "  ")),
-  paste0("run 2   ", paste(round(r2, 4), collapse = "  ")),
-  paste0("identical  ", identical(r1, r2))
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — <code>daemons(2, seed = 1L)</code>, twice</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
-```
 :::
 
 ::: {.callout-desc .fragment}
@@ -509,31 +434,20 @@ Reproducible *run-to-run*; each task draws its own stream.
 
 `status()` shows what's queued, connected, resident — no external tooling:
 
-::: {.codewindow .r name="status.R"}
-```r
-daemons(4)
-status()        # connections, daemons, mirai (pending), memory
-info()          # per-connection stats
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="status.R"}
 ```{r}
 #| label: feat-status
-#| echo: false
-#| results: asis
-daemons(4)
-st <- status()
-invisible(mirai({ Sys.sleep(1); 42 }))
-Sys.sleep(0.3)
-st2 <- status()
-daemons(0)
-out <- c(
-  paste0("idle   → connections ", st$connections, " · pending ", st$mirai),
-  paste0("1 task → pending ", st2$mirai)
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — <code>status()</code></div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+#| echo: true
+#| output-location: column
+daemons(4)                          # 4 background R processes
+st_idle <- status()                 # 0 awaiting / 0 executing
+m <- mirai({ Sys.sleep(1); 42 })    # one task in flight
+st_busy <- status()                 # pending goes 0 -> 1
+str(st_idle[c("connections", "mirai")])   # compact view
+daemons(0)                          # shut down
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -544,30 +458,19 @@ cat('<div class="msg-panel"><div class="msg-cap">live run — <code>status()</co
 
 Launch independent worker pools and route tasks by name — compute profiles keep workloads apart:
 
-::: {.codewindow .r name="profiles.R"}
-```r
-daemons(2, .compute = "p_a")   # one fleet
-daemons(2, .compute = "p_b")   # another, independent
-mirai({ 6 * 7 }, .compute = "p_a")[]   # 42 on p_a
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="profiles.R"}
 ```{r}
 #| label: feat-profiles
-#| echo: false
-#| results: asis
-daemons(2, .compute = "p_a")
-daemons(2, .compute = "p_b")
-va <- mirai({ 6 * 7 }, .compute = "p_a")[]
-vb <- mirai({ 6 * 7 }, .compute = "p_b")[]
-daemons(0)
-out <- c(
-  paste0("p_a → ", va),
-  paste0("p_b → ", vb)
-)
-cat('<div class="msg-panel"><div class="msg-cap">live run — two compute profiles, both answer</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+#| echo: true
+#| output-location: column
+daemons(2, .compute = "p_a")            # one fleet
+daemons(2, .compute = "p_b")            # another, independent
+mirai({ 6 * 7 }, .compute = "p_a")[]    # 42, routed to p_a
+mirai({ 6 * 7 }, .compute = "p_b")[]    # 42, routed to p_b
+daemons(0)                              # shut down
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -578,25 +481,17 @@ Use cases: a **fast** 2-`nproc` fleet for small tasks + a **slow** big fleet for
 
 `parallel` code runs on mirai without a rewrite — the cluster type *is* the engine:
 
-::: {.codewindow .r name="cluster.R"}
-```r
+::: {.codewindow}
+::: {.editor .r name="cluster.R"}
+```{r}
+#| label: feat-cluster
+#| echo: true
+#| output-location: column
 cl <- parallel::makeCluster(2, type = "MIRAI")   # a mirai fleet
 parallel::parLapply(cl, 1:4, \(i) i^2)           # 1 4 9 16
 parallel::stopCluster(cl)
 ```
 :::
-
-::: {.msg-arc}
-```{r}
-#| label: feat-cluster
-#| echo: false
-#| results: asis
-cl <- parallel::makeCluster(2, type = "MIRAI")
-res <- parallel::parLapply(cl, 1:4, \(i) i^2)
-parallel::stopCluster(cl)
-out <- paste0("parLapply(cl, 1:4, \\(i) i^2)  →  ", paste(unlist(res), collapse = "  "))
-cat('<div class="msg-panel"><div class="msg-cap">live run — base R parallel on a mirai cluster</div><pre class="msg-console">', out, '</pre></div>')
-```
 :::
 
 ::: {.callout-desc .fragment}
@@ -662,16 +557,13 @@ Watch what happens at 32 workers: **200 MB → 6.4 GB**. The analysis may be *CP
 ```r
 library(mori)
 
-X <- rnorm(1e7)                      # 80 MB
-Xs <- share(X)                       # one write to shared memory
-
-shared_name(Xs)                      # "mori_<id>" — the key
-# workers map the SAME pages via map_shared(name)
+X <- rnorm(1e7); Xs <- share(X)      # 80 MB -> one write to shared memory
+shared_name(Xs)                      # "mori_<id>" — workers map the key
 ```
 :::
 
 ::: {.callout-desc .fragment}
-`share()` is lazy: nothing is copied until a worker actually reads; the wrapper is garbage-collected with your session, and stays valid across processes on the same machine.
+`share()` is lazy — nothing is copied until a worker actually reads; the wrapper is garbage-collected with your session and stays valid across processes on the same machine.
 :::
 
 ## The 8 × 200 MB problem, solved {.inv}
@@ -814,20 +706,22 @@ Think of mizu as "the fastest possible R, inside one machine". For across machin
 
 ## Task pools & channels {.inv}
 
-A **pool** is the mizu worker fleet; a **channel** is a two-party pipe over shared memory:
+A **pool** is the mizu worker fleet; a **channel** is the single-producer/single-consumer (SPSC) pipe between two parties over shared memory:
 
 ::: {.codewindow .r name="mizu-pool-channel.R"}
 ```r
 p <- mizu_pool(n_workers = 4L)      # workers pull a shared queue
 mizu_pool_info(p)                   # live: tasks ok/err, deque
 
-## a channel is a one-shot rendezvous, zero-copy
+## a channel is a persistent SPSC pipe: one lock-free ring per
+## direction, zero-copy. capacity = slots per ring (power of two);
+## slot_size = bytes per slot (power of two; spills to an arena).
 mizu_channel(expr, capacity = 16384L, slot_size = 256L)
 ```
 :::
 
 ::: {.callout-desc .fragment}
-Channels are the building block under `mizu_submit()` / `mizu_map()`: bounded slots, per-channel capacity, and optional spinning for latency-critical paths.
+Channels are the building block under `mizu_submit()` / `mizu_map()`: bounded slots, per-channel capacity, and optional spinning (`spin = TRUE`) for latency-critical paths.
 :::
 
 ## Parallel map, in place {.inv}
@@ -1007,5 +901,5 @@ Take-home for the lab:
 :::
 
 ::: {.callout-desc .fragment}
-In the lab you'll benchmark **mirai vs mizu** latency, time a shared- vs copied-data bootstrap, and run the same `|> futurize()` over multisession, mirai_multisession and (locally) mizu_multisession. Then Session 3 brings this engine into `{purrr}` and `{tidymodels}` data-science pipelines.
+In the lab: benchmark **mirai vs mizu** latency, time a shared- vs copied-data bootstrap, re-run `|> futurize()` on all three engines. Session 3 brings it into `{purrr}` and `{tidymodels}` pipelines.
 :::
