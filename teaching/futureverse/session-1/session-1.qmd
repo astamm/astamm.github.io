@@ -988,7 +988,7 @@ slow_sqrt <- function(x) { Sys.sleep(0.5); sqrt(x) }
 </div>
 
 ::: {.callout-desc}
-Open **Lab 1** — its opening exercises build `tic()`/`toc()` and `slow_sum()`, the timing toolkit you'll reuse all class long. **Lab 1 → "Create many parallel tasks via a for loop"** then has you fire `future()`s and collect them with `value()` — time that version with the same `tic()`/`toc()`. Keep these two numbers; a later Your turn races them.
+Open **Lab 1** — its opening exercises build `tic()`/`toc()` and `slow_sum()`, the timing toolkit you'll reuse all class long. **Lab 1 → "Simple parallel tasks"** times futures on simple tasks under a `plan()`; **Lab 1 → "Create many parallel tasks via a for loop"** then fires `future()`s and collects them with `value()` — time that version with the same `tic()`/`toc()`. Keep these two numbers; a later Your turn races them.
 :::
 
 # Apply the same function over and over
