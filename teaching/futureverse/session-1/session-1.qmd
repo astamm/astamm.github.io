@@ -1189,7 +1189,7 @@ Same for `map` → `future_map`, `boot` → `makeClusterFuture` + `boot(parallel
 
 ## Futures can be resolved anywhere {.inv}
 
-The same `|> futurize()` line, five backends:
+The same `|> futurize()` line, seven backends:
 
 ::: {.codewindow .r name="anywhere.R"}
 ```r
