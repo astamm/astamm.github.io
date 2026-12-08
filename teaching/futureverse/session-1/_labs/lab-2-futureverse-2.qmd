@@ -856,18 +856,11 @@ _Retry with four parallel workers. Then go back to sequential
 processing._
 
 
-### Recap with `futurize()` and `progressify()`
-
-Everything you just did with `future_map_dbl()` and `%dofuture%` can be
-replaced by the one-pipe pair from the slides — `futurize()` for the
-parallelism, `progressify()` for the progress. The point of this
-recap is to see them as *one idea*: same futures, same globals, same
-RNG handling, just different syntax.
-
 **Task `{r} task()`:**
 
-Take your `slow_sum_all()` utility from the previous section and rewrite
-it with the new pipes:
+Compare the manual `progressor()` route you just used with the
+one-pipe pair from the slides — `progressify()` for the progress
+bar, `futurize()` for the parallelism:
 
 ```{r}
 #| eval: false
@@ -882,11 +875,9 @@ y <- lapply(xs, slow_sum) |> progressify() |> futurize() |> unlist() |> sum()
 y
 ```
 
-1. What is `futurize(eval = FALSE)` for this call? Which package does
-   the transpiler target — `future.apply`, `furrr`, or something else?
-2. Compare the progress bar here with the manual `progressor()` version
+1. Compare the progress bar here with the manual `progressor()` version
    in `slow_sum_all()`. When would you keep the manual version?
-3. (Optional) Race `furrr::future_map_dbl(xs, slow_sum)` against the
+2. (Optional) Race `furrr::future_map_dbl(xs, slow_sum)` against the
    `|> futurize()` pipe on 4 workers. Same call shape, same speed?
 
 
