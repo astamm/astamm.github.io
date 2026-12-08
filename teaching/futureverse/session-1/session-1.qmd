@@ -988,7 +988,7 @@ slow_sqrt <- function(x) { Sys.sleep(0.5); sqrt(x) }
 </div>
 
 ::: {.callout-desc}
-Open **Lab 1** — its opening exercises build `tic()`/`toc()` and `slow_sum()`, the timing toolkit you'll reuse all class long. **Lab 1 → "Simple parallel tasks"** times futures on simple tasks under a `plan()`; **Lab 1 → "Create many parallel tasks via a for loop"** then fires `future()`s and collects them with `value()` — time that version with the same `tic()`/`toc()`. Keep these two numbers; a later Your turn races them.
+Open **Lab 1** — its opening exercises build `tic()`/`toc()` and `slow_sum()`, the timing toolkit you'll reuse all class long. **Lab 1 → "Simple parallel tasks"** times futures on simple tasks under a `plan()`; **Lab 1 → "Create many parallel tasks via a for loop"** then fires `future()`s and collects them with `value()` — time that version with the same `tic()`/`toc()`. Keep these two numbers; **Your turn 7.2** races them.
 :::
 
 # Apply the same function over and over
@@ -1141,7 +1141,7 @@ system.time({ ys <- lapply(1:8, slow_sqrt) |> futurize() })  # → animated time
 </div>
 
 ::: {.callout-desc .fragment}
-The developer's contract: `|> futurize()` is all it takes — no `future_` rename, no `%dopar%`. Compare with your baseline: on 4 workers, ~8 slow sqrts should land near 1 s. Open **Lab 1 → "Exercising the new pipes"** and race 2/4/6/8 workers (that lab uses 4 chunks & 0.1 s sleeps, so expect ~2.5× at 4 workers).
+The developer's contract: `|> futurize()` is all it takes — no `future_` rename, no `%dopar%`. Compare with your **5.6 baseline** (8 slow sqrts, sequential ≈ 4 s): on 4 workers, `|> futurize()` should land near 1 s. Open **Lab 1 → "Exercising the new pipes"** and race 2/4/6/8 workers (that lab uses 4 chunks & 0.1 s sleeps, so expect ~2.5× at 4 workers).
 :::
 
 ## Under the hood: a transpiler {.inv}
@@ -1588,7 +1588,7 @@ Take-home cheat sheet (also in the lab and the FAQ):
 :::
 
 ::: {.callout-desc .fragment}
-Next, the labs: **Lab 1** builds `parallel_lapply()`, watches `futurize()` transpile, and races 2/4/6/8 workers with `progressify` running; **Lab 2** builds `parallel_map()`, benches `future.apply` vs `furrr` vs `foreach`, and replays errors/warnings/progress. Then in Session 2, we ask *"how does this actually move data?"* — and meet mirai, mori and mizu.
+Next, the labs: **Lab 1** builds `parallel_lapply()`, watches `futurize()` transpile, and races 2/4/6/8 workers with `progressify` running; **Lab 2** builds `parallel_map()`, benches `future.apply` vs `furrr` vs `foreach`, and replays errors/warnings/progress. Your **5.6** numbers are the ones **7.2** races. Then in Session 2, we ask *"how does this actually move data?"* — and meet mirai, mori and mizu.
 
 *Hex logos: future, futureverse © Henrik Bengtsson (Apache License 2.0); furrr © Davis Vaughan (MIT); futurize, progressify (Apache License 2.0).*
 :::
