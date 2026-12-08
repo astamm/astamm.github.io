@@ -40,6 +40,17 @@ format:
 library(future)
 library(mirai)
 plan(sequential)
+
+# capture a call's output lines in the order they are produced, for live demo panels
+cnd_capture <- function(expr) {
+  ev <- character()
+  withCallingHandlers(
+    tryCatch(expr, error = function(e) { ev <<- c(ev, paste0("Error: ", conditionMessage(e))); NULL }),
+    message = function(m) { ev <<- c(ev, sub("\n$", "", conditionMessage(m))); invokeRestart("muffleMessage") },
+    warning = function(w) { ev <<- c(ev, paste0("Warning: ", conditionMessage(w))); invokeRestart("muffleWarning") }
+  )
+  ev
+}
 ```
 
 # Before the slides: how does data actually flow?
@@ -66,6 +77,82 @@ We'll collect your guesses on the board — the answers are `{mirai}`, `{mori}` 
 </div>
 </div>
 </div>
+
+## Three packages, one family {.inv}
+
+The class brainstorm has three answers — one package each:
+
+::: {.hex-row}
+<div class="hex"><img src="images/hex-mirai.svg" alt="mirai hex logo"><span class="hex-cap">mirai</span></div>
+<div class="hex"><img src="images/hex-mori.svg" alt="mori hex logo"><span class="hex-cap">mori</span></div>
+<div class="hex"><img src="images/hex-mizu.svg" alt="mizu hex logo"><span class="hex-cap">mizu</span></div>
+:::
+
+::: {.qgrid .qgrid-3}
+::: {.qbox .q-green}
+**mirai** — *transport.* Launch a task, collect later; hub-and-spoke across machines.
+:::
+
+::: {.qbox .q-amber}
+**mori** — *data.* One write into shared memory; every local process maps the same pages.
+:::
+
+::: {.qbox .q-indigo}
+**mizu** — *speed.* Tasks, not just data, travel through shared memory; R ⇄ Python.
+:::
+:::
+
+::: {.callout-desc .fragment}
+Three packages, three layers of one answer to the brainstorm: **transport** (mirai), **data** (mori), **speed** (mizu). Same machine → mori + mizu; across machines → mirai.
+:::
+
+## What do the names mean? {.inv}
+
+All three are Japanese — the family tells a story:
+
+::: {.qgrid}
+::: {.qbox .q-green}
+**mirai** — 未来, *"future"*. An async task is a promise of a future value; Charlie Gao's first major package, built to give R true async. *Transport layer.*
+:::
+
+::: {.qbox .q-amber}
+**mori** — 森, *"forest"*. A forest is a shared ecosystem of many trees — one object, many processes reading the same pages. *Data layer — not a backend.*
+:::
+
+::: {.qbox .q-indigo}
+**mizu** — 水, *"water"*. > "Data flows between processes and takes the shape of whichever language receives it." — [C. Gao, mizu release post](https://opensource.posit.co/blog/2026-11-05_mizu-0-1-0/)
+:::
+:::
+
+::: {.callout-desc .fragment}
+Read the three together: **future** *(mirai)* → **forest** *(mori)* → **water** *(mizu)*.
+:::
+
+## Formal definitions {.inv}
+
+Four words you'll hear all session — defined once, then used freely:
+
+::: {.ladder-grid}
+::: {.ladder-item}
+**Serialization** — turning an R object into bytes to send somewhere: `serialize(x, NULL)` + attributes, ALTREP everything. *Every rendezvous pays it — unless shared memory skips it.*
+:::
+
+::: {.ladder-item}
+**Socket** — an OS-level endpoint two processes connect over (TCP or IPC). mirai's daemons dial in over sockets. *The round trip: serialize → socket → deserialize.*
+:::
+
+::: {.ladder-item}
+**Channel** — a one-way pipe between exactly two parties over shared memory: producer writes, consumer reads, **zero copies**, lock-free. *mizu's building block.*
+:::
+
+::: {.ladder-item}
+**Pool** — a persistent set of workers that pull tasks off a shared queue. mirai: `daemons(n)` + dispatcher. mizu: `mizu_pool(n_workers)` + work-stealing. *The thing your tasks run on.*
+:::
+:::
+
+::: {.callout-desc .fragment}
+Ladder logic: *serialization* is the cost, *sockets* are how mirai pays it, *channels* are how mizu avoids it, and a *pool* is where either engine runs your code. Keep this slide in mind during the benchmarks.
+:::
 
 ## This session at a glance {.inv}
 
@@ -164,24 +251,356 @@ bench::mark(
 Why does this matter? Because every tiny task pays the round trip. Sub-millisecond latency is what makes *"tasks too small to parallelize"* suddenly parallelizable — the exact wall from Session 1.
 :::
 
-## RNG and cancellation {.inv}
+## Async: launch, don't wait {.inv}
 
-Parallel R works because it's reproducible *and* stoppable:
+The core loop of mirai — start work, keep the handle, collect later:
 
-::: {.codewindow .r name="mirai-features.R"}
+::: {.codewindow .r name="async.R"}
 ```r
-daemons(4, seed = 1L)     # L'Ecuyer-CMRG: reproducible streams
+daemons(4)                        # 4 background R processes
+m <- mirai({Sys.sleep(0.5); 6 * 7}) # returns immediately
+unresolved(m)                     # TRUE — still running
+m[]                               # block until done: 42
+daemons(0)                        # shut down
+```
+:::
 
-m <- mirai(runif(10))     # deterministic on re-run
-stop_mirai(m)             # cancel a queued task
-
-## bounded queues & backpressure
-daemons(4, memory = 2)    # pause scheduling at 2 GB in-flight
+::: {.msg-arc}
+```{r}
+#| label: feat-async
+#| echo: false
+#| results: asis
+daemons(4)
+m <- mirai({Sys.sleep(0.4); 6 * 7})
+t0 <- Sys.time()
+u <- unresolved(m)
+dt_sched <- as.numeric(Sys.time() - t0) * 1000
+v <- m[]
+daemons(0)
+out <- paste0(
+  "unresolved(m)      ", u, "\n",
+  "mirai() returned in ", format(round(dt_sched, 1)), " ms\n",
+  "m[]               ", v
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — <code>daemons(4)</code> → <code>mirai(expr)</code> → <code>m[]</code></div><pre class="msg-console">', out, '</pre></div>')
 ```
 :::
 
 ::: {.callout-desc .fragment}
-`daemons(seed=…)` behaves like Session 1's `futurize(seed = TRUE)` — same RNG family, same guarantee.
+`mirai()` is **non-blocking by design**: it returns in microseconds while the task runs elsewhere — collect with `m[]` only when you actually need the result.
+:::
+
+## Collection: `mirai_map()` {.inv}
+
+The Session-1 map, re-plumbed — same idea, native mirai:
+
+::: {.codewindow .r name="collect.R"}
+```r
+daemons(4)
+m <- mirai_map(1:100, \(x) x * 2)  # one task per element
+m[]                                 # collect all: 2 4 6 ... 200
+mirai_map(1:100, \(x) x * 2, .flat = TRUE)[]
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-collect
+#| echo: false
+#| results: asis
+daemons(4)
+res <- mirai_map(1:10, \(x) x * 2)[]
+flat <- mirai_map(1:10, \(x) x * 2, .flat = TRUE)[]
+daemons(0)
+out <- c(
+  paste0("m[]        ", paste(head(res, 3), collapse = ", "), " …  (list of 10)"),
+  paste0(".flat=TRUE ", length(flat), "    ", paste(head(flat, 5), collapse = ", "), " …")
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — <code>mirai_map(1:10, \\(x) x * 2)</code></div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+`mirai_map()` is the workhorse: elementwise parallel map with an optional `.flat` unwrap. Errors surface at their element position instead of aborting the whole collect.
+:::
+
+## Promises: act when the result arrives {.inv}
+
+`mirai()` objects already are *promises* — attach callbacks with **promises** / **later**, no blocking:
+
+::: {.codewindow .r name="promises.R"}
+```r
+library(promises); library(later)
+m <- mirai({ Sys.sleep(0.5); "hello" })
+promises::then(m, \(x) env$res <- x)   # fire when ready
+mirai({ Sys.sleep(0.5); "piped" }) %...>% { got <<- c(got, .) }
+later::run_now()         # run due callbacks — no polling
+env$res                  # "hello"
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-promises
+#| echo: false
+#| results: asis
+suppressMessages({library(promises); library(later)})
+env <- new.env(parent = emptyenv()); env$res <- NULL
+got <- character()
+t0 <- Sys.time()
+m <- mirai({ Sys.sleep(0.6); "hello" })
+promises::then(m, \(x) env$res <- x)
+mirai({ Sys.sleep(0.6); "piped" }) %...>% { got <<- c(got, .) }
+repeat { later::run_now(); if (!is.null(env$res) && length(got) == 1) break; Sys.sleep(0.02) }
+dt <- as.numeric(Sys.time() - t0)
+out <- c(
+  paste0("then() fired at ", format(round(dt, 2)), " s → ", env$res),
+  paste0("%...>%          → ", got)
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — callbacks fire without polling</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+This is what makes mirai **event-driven**: the UI doesn't block, Shiny binds `then()` to sessions, and pipelines compose. `%...>%` pipes the resolved value into a callback taking `.`
+:::
+
+## Cancellation & timeouts: bound every task {.inv}
+
+Work that can't finish shouldn't hold you hostage — mirai can stop or time it out:
+
+::: {.codewindow .r name="cancel.R"}
+```r
+m <- mirai({ Sys.sleep(2); 42 }, .timeout = 100)  # ms
+m[]        # errorValue/try-error: "Timed out"
+
+m2 <- mirai({ Sys.sleep(2); 42 })   # queued, not yet running
+stop_mirai(m2)                      # cancel it
+m2[]       # errorValue
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-cancel
+#| echo: false
+#| results: asis
+t0 <- Sys.time()
+m <- mirai({ Sys.sleep(2); 42 }, .timeout = 120)
+tm <- m[]
+dt <- as.numeric(Sys.time() - t0)
+m2 <- mirai({ Sys.sleep(2); 42 })
+invisible(stop_mirai(m2))
+cancelled <- is_error_value(m2[])
+out <- c(
+  paste0(".timeout=120 → returned in ", format(round(dt, 2)), " s, is_error_value = ", is_error_value(tm)),
+  paste0("stop_mirai()   → is_error_value = ", cancelled)
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — bound and cancelled tasks surface as <code>errorValue</code></div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+A timeout turns a hung task into a **value you can inspect** — `is_error_value()` — rather than an unkillable process. Cancellation works on tasks still queued; running tasks finish but their result is dropped.
+:::
+
+## Backpressure: don't break the pipe {.inv}
+
+Memory caps turn an out-of-memory crash into a *slowdown*:
+
+::: {.codewindow .r name="backpressure.R"}
+```r
+daemons(4, memory = 1)          # 1 GB cap on in-flight results
+status()$memory                 # used / peak / capacity (GB)
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-backpressure
+#| echo: false
+#| results: asis
+daemons(4, memory = 1)
+st <- status()$memory
+daemons(0)
+out <- c(
+  paste0("daemons(4, memory = 1) → capacity = ", st[["capacity"]], " GB"),
+  paste0("used = ", st[["used"]], " GB · peak = ", st[["peak"]], " GB")
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — <code>status()$memory</code> right after launch</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+The dispatcher **pauses scheduling** when in-flight results near the cap instead of ballooning RAM. Same idea as a bounded queue — backpressure is how mirai stays alive under a burst of heavy tasks.
+:::
+
+## Serialization: the tax on every byte {.inv}
+
+Every object crossing process boundaries gets *serialized* — and that copy is the real cost:
+
+::: {.codewindow .r name="serial.R"}
+```r
+x <- runif(1e6)                  # 8 MB
+object.size(x)                   # 8,000,048 B
+length(serialize(x, NULL))       # ≈ 8,000,151 B — a full copy
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-serial
+#| echo: false
+#| results: asis
+x <- runif(1e6)
+sz <- object.size(x)
+sr <- length(serialize(x, NULL))
+out <- c(
+  paste0("object.size(x)          ", format(sz, units = "auto")),
+  paste0("serialize(x, NULL)      ", format(structure(sr, class = "object_size"), units = "auto"), "  (a full copy, every time)")
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — the per-message tax</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+**mirai** lets you plug in faster formats (`serial_config()`, e.g. `qs2` for data frames) and ships thread-safe serialization of its own — but the bytes still move. The memory-wall section next: how **mori** deletes the copy entirely.
+:::
+
+## Reproducibility: the same random numbers every time {.inv}
+
+L'Ecuyer-CMRG streams, exactly like Session 1's `futurize(seed = TRUE)` — a seeded daemon fleet gives *identical* re-runs:
+
+::: {.codewindow .r name="seed.R"}
+```r
+daemons(2, seed = 1L)
+r1 <- mirai(runif(5))[]
+daemons(0); daemons(2, seed = 1L)   # relaunch same seed
+r2 <- mirai(runif(5))[]
+identical(r1, r2)                    # TRUE
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-seed
+#| echo: false
+#| results: asis
+daemons(2, seed = 1L)
+r1 <- mirai(runif(5))[]
+daemons(0)
+daemons(2, seed = 1L)
+r2 <- mirai(runif(5))[]
+daemons(0)
+out <- c(
+  paste0("run 1   ", paste(round(r1, 4), collapse = "  ")),
+  paste0("run 2   ", paste(round(r2, 4), collapse = "  ")),
+  paste0("identical  ", identical(r1, r2))
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — <code>daemons(2, seed = 1L)</code>, twice</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+Reproducible *run-to-run*; each task draws its own stream.
+:::
+
+## Observability: see inside the fleet {.inv}
+
+`status()` shows what's queued, connected, resident — no external tooling:
+
+::: {.codewindow .r name="status.R"}
+```r
+daemons(4)
+status()        # connections, daemons, mirai (pending), memory
+info()          # per-connection stats
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-status
+#| echo: false
+#| results: asis
+daemons(4)
+st <- status()
+invisible(mirai({ Sys.sleep(1); 42 }))
+Sys.sleep(0.3)
+st2 <- status()
+daemons(0)
+out <- c(
+  paste0("idle   → connections ", st$connections, " · pending ", st$mirai),
+  paste0("1 task → pending ", st2$mirai)
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — <code>status()</code></div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+`status()` answers *"is it stuck or just working?"* — `info()` drills into per-connection counters.
+:::
+
+## Compute profiles: one session, many fleets {.inv}
+
+Launch independent worker pools and route tasks by name — compute profiles keep workloads apart:
+
+::: {.codewindow .r name="profiles.R"}
+```r
+daemons(2, .compute = "p_a")   # one fleet
+daemons(2, .compute = "p_b")   # another, independent
+mirai({ 6 * 7 }, .compute = "p_a")[]   # 42 on p_a
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-profiles
+#| echo: false
+#| results: asis
+daemons(2, .compute = "p_a")
+daemons(2, .compute = "p_b")
+va <- mirai({ 6 * 7 }, .compute = "p_a")[]
+vb <- mirai({ 6 * 7 }, .compute = "p_b")[]
+daemons(0)
+out <- c(
+  paste0("p_a → ", va),
+  paste0("p_b → ", vb)
+)
+cat('<div class="msg-panel"><div class="msg-cap">live run — two compute profiles, both answer</div><pre class="msg-console">', paste(out, collapse = "\n"), '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+Use cases: a **fast** 2-`nproc` fleet for small tasks + a **slow** big fleet for heavy ones; or a private fleet for an app's background work. Every profile keeps its own daemons, queue, and settings.
+:::
+
+## Drop-in: base R parallel, on mirai {.inv}
+
+`parallel` code runs on mirai without a rewrite — the cluster type *is* the engine:
+
+::: {.codewindow .r name="cluster.R"}
+```r
+cl <- parallel::makeCluster(2, type = "MIRAI")   # a mirai fleet
+parallel::parLapply(cl, 1:4, \(i) i^2)           # 1 4 9 16
+parallel::stopCluster(cl)
+```
+:::
+
+::: {.msg-arc}
+```{r}
+#| label: feat-cluster
+#| echo: false
+#| results: asis
+cl <- parallel::makeCluster(2, type = "MIRAI")
+res <- parallel::parLapply(cl, 1:4, \(i) i^2)
+parallel::stopCluster(cl)
+out <- paste0("parLapply(cl, 1:4, \\(i) i^2)  →  ", paste(unlist(res), collapse = "  "))
+cat('<div class="msg-panel"><div class="msg-cap">live run — base R parallel on a mirai cluster</div><pre class="msg-console">', out, '</pre></div>')
+```
+:::
+
+::: {.callout-desc .fragment}
+Any `parallel`-based code (`parLapply`, `parSapply`, …) upgrades to mirai's speed and dispatcher by just swapping `type = "MIRAI"`. The futureverse bridge (`future.mirai`) does the same for Session-1 code — next section.
 :::
 
 # The memory wall
