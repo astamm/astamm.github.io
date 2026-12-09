@@ -221,6 +221,28 @@ mtcars |> map_dbl(in_parallel(\(x) mean(x, trim = 0.1)))  # ✅ the lambda wins
 The lambda exists so your **arguments** become part of the shipped function instead of colliding with the dependency `...`. The same "self-contained function" idea — a function that carries everything it needs — is the whole story of **Slide 3.4**, and of `{carrier}` itself.
 :::
 
+## Your turn: drive the map {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Same map, two engines — time them:
+
+::: {.codewindow .r name="drive-map-yourturn.R"}
+```r
+slow_dbl <- function(x) { Sys.sleep(0.1); x * 2 }
+
+t_seq <- system.time(ys  <- 1:12 |> map_dbl(slow_dbl))
+
+daemons(4)
+t_par <- system.time(ys2 <- 1:12 |> map_dbl(in_parallel(slow_dbl)))
+daemons(0)
+
+t_seq; t_par          # compare
+```
+:::
+
+::: {.callout-desc .fragment}
+Sequential vs 4 daemons — how much faster? Now try 2 and 8. Open **Lab 1 → Part 1: "`in_parallel()` basics"**, Tasks 1–3, and fill in the worker-count table (then Task 4 shows what happens when each iteration is tiny).
+:::
+
 ## Same results, different engine {.inv}
 
 Both calls return the identical vector — the parallelism is an implementation detail:
@@ -283,6 +305,28 @@ map(1:3, in_parallel(\(x) vctrs::vec_init(integer(), x)))
 This is the opposite of future's *automatic* global export (Session 1). Verbose? A little. But it also removes the risk of **accidentally shipping a 10 GB object** to every worker — the exact memory wall from Session 2.
 :::
 
+## Your turn: self-contained functions {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Make the dependency explicit — and namespace the rest:
+
+::: {.codewindow .r name="self-contained-yourturn.R"}
+```r
+daemons(2)
+my_data <- c(1, 2, 3)
+
+# ❌ my_data lives on YOUR machine, not on the daemons
+map_dbl(1:3, in_parallel(\(x) mean(my_data)))
+
+# ✅ ship it: in_parallel(.f, my_data = my_data)
+map_dbl(1:3, in_parallel(\(x) mean(my_data), my_data = my_data))
+daemons(0)
+```
+:::
+
+::: {.callout-desc .fragment}
+Run the `❌` version and read the error — then fix it. Open **Lab 1 → Part 2: "self-contained functions"**, Tasks 5–6, and answer Q4: why insist on explicit deps instead of searching the global environment like future?
+:::
+
 ## The rule of thumb {.inv}
 
 When does `in_parallel()` pay off? From the purrr 1.1.0 announcement:
@@ -296,6 +340,32 @@ When does `in_parallel()` pay off? From the purrr 1.1.0 announcement:
 
 ::: {.callout-desc .fragment}
 Test, don't assume: if your per-iteration cost is *below* ~100 µs, keep it sequential. The overhead you save is real — Session 1's "trap of tiny tasks" applies to purrr too.
+:::
+
+## Your turn: bootstrap in parallel {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Real data-science loop — 500 bootstrap resamples of a mean:
+
+::: {.codewindow .r name="bootstrap-yourturn.R"}
+```r
+set.seed(501); x <- rnorm(200)
+idx <- replicate(500, sample.int(200, replace = TRUE), simplify = FALSE)
+
+t_seq <- system.time(
+  b_seq <- map_dbl(idx, \(i) mean(x[i])))
+
+daemons(4)
+t_par <- system.time(
+  b_par <- map_dbl(idx,
+                   in_parallel(\(i) mean(x[i]), x = x)))
+daemons(0)
+
+t_seq; t_par; sd(b_seq)     # parallel speedup + bootstrap SE
+```
+:::
+
+::: {.callout-desc .fragment}
+Note the `x = x` — the data must travel with the function. Open **Lab 1 → Part 3: "a bootstrap in parallel"**, Task 7–Q5: compute `sd(b_seq)` and check it against `sd(x)/sqrt(200)`.
 :::
 
 ## furrr vs in_parallel {.inv}
@@ -567,6 +637,30 @@ tune_grid(wf, folds, grid = 10,
 
 ::: {.callout-desc .fragment}
 Inside, tune checks `mirai::status()` — if daemons are connected it schedules via mirai, else via future's `plan()`. Same `tune_grid()` call, either engine — which is why the course's two sessions both plug in here.
+:::
+
+## Your turn: tune in parallel {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Time a tuning run under each strategy — then make the recipe expensive:
+
+::: {.codewindow .r name="tune-yourturn.R"}
+```r
+df <- mtcars |> dplyr::select(mpg, wt, hp, qsec, am)
+rec <- recipe(mpg ~ ., data = df)
+spec <- linear_reg(penalty = tune()) |> set_engine("glmnet")
+wf <- workflow() |> add_recipe(rec) |> add_model(spec)
+folds <- vfold_cv(df, v = 5)
+
+plan(multisession, workers = 4)            # or: daemons(4)
+t <- system.time(res <- wf |> tune_grid(
+  folds, grid = 10,
+  control = control_grid(parallel_over = "everything")))
+plan(sequential); t; show_best(res, "rmse")
+```
+:::
+
+::: {.callout-desc .fragment}
+Compare to `parallel_over = "resamples"` (the default), then add `step_pca(all_predictors(), threshold = 0.99)` to the recipe and re-run — which strategy wins now? Open **Lab 1 → Part 4: "`tune_grid()` and `parallel_over`"**, Tasks 8–9 and Q6–Q7.
 :::
 
 # Choosing, and the takeaway
