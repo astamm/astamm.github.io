@@ -267,11 +267,8 @@ The Session-1 map, re-plumbed — same idea, native mirai:
 
 ::: {.codewindow}
 ::: {.editor .r name="collect.R"}
-```{r}
+```{aligned}
 #| label: feat-collect
-#| echo: true
-#| output-location: column
-#| results: hold
 daemons(4)
 res <- mirai_map(1:100, \(x) x * 2)[]   # list: one entry per element
 length(res)                             # 100
@@ -292,11 +289,8 @@ A **promise** is a placeholder for a value that isn't there yet. You register *w
 
 ::: {.codewindow}
 ::: {.editor .r name="promises.R"}
-```{r}
+```{aligned}
 #| label: feat-promises
-#| echo: true
-#| output-location: column
-#| results: hold
 library(promises); library(later)
 m <- mirai({ Sys.sleep(0.6); "hello" })   # a promise: not done yet
 promises::then(m, \(x) cat("got:", x))    # fire callback when ready
@@ -315,11 +309,8 @@ Work that can't finish shouldn't hold you hostage — mirai can stop or time it 
 
 ::: {.codewindow}
 ::: {.editor .r name="cancel.R"}
-```{r}
+```{aligned}
 #| label: feat-cancel
-#| echo: true
-#| output-location: column
-#| results: hold
 m <- mirai({ Sys.sleep(2); 42 }, .timeout = 120)  # ms
 m[]            # errorValue/try-error: "Timed out"
 m2 <- mirai({ Sys.sleep(2); 42 })   # queued, not yet running
@@ -339,11 +330,8 @@ Memory caps turn an out-of-memory crash into a *slowdown*:
 
 ::: {.codewindow}
 ::: {.editor .r name="backpressure.R"}
-```{r}
+```{aligned}
 #| label: feat-backpressure
-#| echo: true
-#| output-location: column
-#| results: hold
 daemons(4, memory = 1)          # 1 GB cap on in-flight results
 status()$memory                 # used / peak / capacity (GB)
 daemons(0)
@@ -361,11 +349,8 @@ Every object crossing process boundaries gets *serialized* — and that copy is 
 
 ::: {.codewindow}
 ::: {.editor .r name="serial.R"}
-```{r}
+```{aligned}
 #| label: feat-serial
-#| echo: true
-#| output-location: column
-#| results: hold
 x <- runif(1e6)                  # 8 MB
 object.size(x)                   # 8,000,048 B
 length(serialize(x, NULL))       # ≈ 8,000,151 B — a full copy
@@ -383,11 +368,8 @@ L'Ecuyer-CMRG streams, exactly like Session 1's `futurize(seed = TRUE)` — a se
 
 ::: {.codewindow}
 ::: {.editor .r name="seed.R"}
-```{r}
+```{aligned}
 #| label: feat-seed
-#| echo: true
-#| output-location: column
-#| results: hold
 daemons(2, seed = 1L)
 r1 <- mirai(runif(5))[]
 daemons(0); daemons(2, seed = 1L)   # relaunch same seed
@@ -408,11 +390,8 @@ Reproducible *run-to-run*; each task draws its own stream.
 
 ::: {.codewindow}
 ::: {.editor .r name="status.R"}
-```{r}
+```{aligned}
 #| label: feat-status
-#| echo: true
-#| output-location: column
-#| results: hold
 daemons(4)                          # 4 background R processes
 st_idle <- status()                 # 0 awaiting / 0 executing
 m <- mirai({ Sys.sleep(1); 42 })    # one task in flight
@@ -433,11 +412,8 @@ Launch independent worker pools and route tasks by name — compute profiles kee
 
 ::: {.codewindow}
 ::: {.editor .r name="profiles.R"}
-```{r}
+```{aligned}
 #| label: feat-profiles
-#| echo: true
-#| output-location: column
-#| results: hold
 daemons(2, .compute = "p_a")            # one fleet
 daemons(2, .compute = "p_b")            # another, independent
 mirai({ 6 * 7 }, .compute = "p_a")[]    # 42, routed to p_a
@@ -457,11 +433,8 @@ Use cases: a **fast** 2-`nproc` fleet for small tasks + a **slow** big fleet for
 
 ::: {.codewindow}
 ::: {.editor .r name="cluster.R"}
-```{r}
+```{aligned}
 #| label: feat-cluster
-#| echo: true
-#| output-location: column
-#| results: hold
 cl <- parallel::makeCluster(2, type = "MIRAI")   # a mirai fleet
 parallel::parLapply(cl, 1:4, \(i) i^2)           # 1 4 9 16
 parallel::stopCluster(cl)
@@ -705,11 +678,8 @@ Channels are the building block under `mizu_submit()` / `mizu_map()`: bounded sl
 
 ::: {.codewindow}
 ::: {.editor .r name="mizu-map.R"}
-```{r}
+```{aligned}
 #| label: feat-mizu-map
-#| echo: true
-#| output-location: column
-#| results: hold
 library(mizu)
 p <- mizu_pool(n_workers = 4L)
 res <- mizu_collect(mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1)))
