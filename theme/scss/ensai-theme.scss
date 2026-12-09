@@ -1636,6 +1636,11 @@ $colors: (
 .reveal .slides section#mirai-future-a-mapping > table {
   margin-bottom: 1.4em;
 }
+/* 3.7 "furrr vs in_parallel": the 5-row table ends with only ~10px before the
+   closing callout; give the table real breathing room below. */
+.reveal .slides section#furrr-vs-in_parallel > table {
+  margin-bottom: 1.4em;
+}
 
 /* {gt} tables ignore the generic .cell-output-display rule above: gt ships
    its own inline <style> in the output, which out-specifies the theme and

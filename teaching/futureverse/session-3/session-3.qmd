@@ -78,6 +78,52 @@ Collect guesses on the board: which steps of a typical analysis *should* run in 
 The promise of the session: **parallelism is a feature of the tools, not a rewrite of your analysis.** By the end you'll know which knob to turn, and when.
 :::
 
+## Tidyverse, one path to parallel {.inv}
+
+The tidyverse is a toolbox for the whole pipeline — read, wrangle, model, communicate. Most of its functions are *vectorized* and sequential by design. But there's exactly one seam where the tidyverse **iterates**:
+
+::: {.qgrid}
+::: {.qbox .q-green}
+**`{purrr}` is that seam.** Every "repeat this for each X" — each group, column, fold, or grid value — is a `map()` call. Since purrr 1.1.0, the *built-in* parallelization of the tidyverse goes through a single adverb: **`in_parallel()`**.
+:::
+
+::: {.qbox .q-amber}
+**In tidymodels the same seam sits at the end of the pipeline.** Fitting is declarative; only the *tuning* step — fit every candidate × every fold — is a loop, and that's where tidymodels parallelizes (`parallel_over`).
+:::
+:::
+
+::: {.callout-desc .fragment}
+One rule to remember: **in the tidyverse, parallelism enters where iteration enters — and iteration enters through `purrr`.** Not through dplyr, not through ggplot2, not through a new syntax.
+:::
+
+## The toolkit at a glance {.inv}
+
+Two families of packages — and the parallelism lives exactly where they iterate:
+
+::: {.hex-row .hex-row-lone}
+<div class="hex"><img src="images/hex-purrr.png" alt="purrr hex logo"><span class="hex-cap">purrr</span></div>
+<div class="hex"><img src="images/hex-tidymodels.png" alt="tidymodels hex logo"><span class="hex-cap">tidymodels</span></div>
+<div class="hex"><img src="images/hex-tune.png" alt="tune hex logo"><span class="hex-cap">tune</span></div>
+:::
+
+::: {.qgrid .qgrid-3}
+::: {.qbox .q-green}
+**purrr** — the iteration toolkit. `map()` and friends make "repeat for each X" a one-liner; `in_parallel()` runs the same code on mirai (Session 2).
+:::
+
+::: {.qbox .q-amber}
+**tidymodels** — modeling as a workflow. `rsample` splits & resamples, `recipes` preprocesses, `parsnip` specifies, `workflows` glues, `tune` tunes.
+:::
+
+::: {.qbox .q-indigo}
+**tune** — the loop. `tune_grid()` fits every candidate × every fold; `parallel_over` is the knob that controls where that loop parallelizes.
+:::
+:::
+
+::: {.callout-desc .fragment}
+Same rule of thumb as Sessions 1–2: **the parallelism lives in the loop, and the engine behind it is whatever sits underneath** — mirai for purrr, future *or* mirai for tune.
+:::
+
 # purrr: iteration without for loops
 
 ## Stop writing for loops {.inv}
@@ -102,7 +148,7 @@ mtcars |> map_dbl(mean)
 `map()` keeps the loop structure (iterate, apply, collect) but removes the bookkeeping: no pre-allocated list, no index arithmetic, no manual naming.
 :::
 
-## The map() family {.inv}
+## The map() family {.inv .tight}
 
 One idea — "apply this function to each element" — many output types:
 
@@ -120,19 +166,18 @@ One idea — "apply this function to each element" — many output types:
 mtcars |> map_dbl(mean)                # mean of each column
 map2_dbl(1:3, 4:6, \(x, y) x + y)      # 5 7 9
 pmap_dbl(list(a = 1:3, b = 4:6), \(a, b) a * b)
-imap_chr(c(a = "x", b = "y"), \(val, nm) paste(nm, val))
 ```
 :::
 
 ::: {.callout-desc .fragment}
-Every one of these has a parallel counterpart in one step — that's the pivot of this session.
+Every variant has a parallel twin — the pivot of this session. **`map()` → wrap `.f` in `in_parallel()`; the loop shape never changes.**
 :::
 
 # In parallel: the in_parallel() adverb
 
-## The adverb {.inv}
+## The adverb {.inv .tight}
 
-`in_parallel()` is a **purrr adverb**: it takes a function and returns a version that runs in parallel. The engine is `{mirai}` — the async framework from Session 2.
+`in_parallel()` is a **purrr adverb**: it takes a function and returns a version that runs in parallel. The engine is `{mirai}` (Session 2), and `{carrier}` serializes your function so it can travel to the daemons.
 
 ::: {.codewindow .r name="in-parallel.R"}
 ```r
@@ -152,7 +197,28 @@ daemons(0)                              # clean up
 :::
 
 ::: {.callout-desc .fragment}
-Two one-word changes: `daemons(6)` up front and `in_parallel()` around the function. The map itself is untouched. (You'll be prompted to install `{mirai}` and `{carrier}` on first use.)
+Two one-word changes: `daemons(6)` up front, `in_parallel()` around the function. The map itself is untouched.
+:::
+
+## Why the lambda? {.inv}
+
+You could write `in_parallel(mean)` and it works for plain, argument-free calls:
+
+::: {.codewindow .r name="in-parallel-lambda.R"}
+```r
+mtcars |> map_dbl(in_parallel(mean))          # ✅ works, no args needed
+
+# ❌ in_parallel(mean, trim = 0.1) errors:
+#    "Can't declare data via `...` when `.f` is a namespaced function."
+#    in_parallel() passes everything after .f to carrier::crate(), which
+#    interprets them as *dependencies to bundle* — not arguments to mean().
+
+mtcars |> map_dbl(in_parallel(\(x) mean(x, trim = 0.1)))  # ✅ the lambda wins
+```
+:::
+
+::: {.callout-desc .fragment}
+The lambda exists so your **arguments** become part of the shipped function instead of colliding with the dependency `...`. The same "self-contained function" idea — a function that carries everything it needs — is the whole story of **Slide 3.4**, and of `{carrier}` itself.
 :::
 
 ## Same results, different engine {.inv}
@@ -245,10 +311,10 @@ Both do "parallel map" — they plug into different engines with different trade
 | Ecosystem | full futureverse | purrr + mirai |
 
 ::: {.callout-desc .fragment}
-purrr deliberately chose mirai over future — its authors note the designs "differ at a fundamental level" and credit Henrik's futureverse for pushing the whole ecosystem forward. Use `future_map()` when you want future's automatic globals and backends; use `in_parallel()` when you want minimal overhead.
+purrr chose **mirai over future** — the authors note the designs "differ at a fundamental level", and credit Henrik's futureverse for pushing the ecosystem forward. Rough guide: **`future_map()`** when you want future's automatic globals/backends; **`in_parallel()`** when you want minimal overhead.
 :::
 
-## To the cluster {.inv}
+## To the cluster {.inv .tight}
 
 Because mirai daemons can *dial in* over TCP, the same `in_parallel()` syntax reaches an HPC cluster:
 
@@ -257,15 +323,11 @@ Because mirai daemons can *dial in* over TCP, the same `in_parallel()` syntax re
 library(mirai)
 
 # Launch 100 daemons through the Slurm scheduler (SSH + sbatch)
-daemons(
-  n = 100,
-  url = host_url(),
-  remote = cluster_config(command = "sbatch")
-)
+daemons(n = 100, url = host_url(),
+        remote = cluster_config(command = "sbatch"))
 
 # Your purrr code is unchanged
-results <- big_dataset |>
-  split(big_dataset$group) |>
+big_dataset |> split(big_dataset$group) |>
   map(in_parallel(\(df) complex_analysis(df),
                   complex_analysis = complex_analysis))
 
@@ -275,6 +337,40 @@ daemons(0)
 
 ::: {.callout-desc .fragment}
 Same adverb, same map, distributed daemons — the "write once, run anywhere" promise from Session 1, now inside purrr.
+:::
+
+## Live demo: 100 daemons on the cluster {.inv .tight}
+
+This is *showable* — all you need is a Slurm login node (even a laptop with `ssh`). Run this **on the login node**; one call submits the jobs, the daemons dial back, and the map runs distributed:
+
+::: {.split-2}
+::: {.codewindow .r name="cluster-demo.R"}
+```r
+library(mirai)
+
+# login node: 4 sbatch jobs, daemons phone home
+daemons(n = 4, url = host_url(),
+        remote = cluster_config(command = "sbatch"))
+
+daemons()                 # verify dial-in
+df |> split(df$g) |> map(in_parallel(f, f = f))   # same map
+daemons(0)
+```
+:::
+
+::: {.codewindow .r name="cluster-demo-manual.R"}
+```r
+# No auto-submit? mirai can print the commands
+# to run by hand instead:
+launch_remote(2, remote = remote_config())   # prints
+#> Rscript -e "mirai::daemon('tcp://172.28.22.31:12345')"
+# → paste into an interactive node (or sbatch it)
+```
+:::
+:::
+
+::: {.callout-desc .fragment}
+**(5 min live):** left = what you type; `daemons()` verifies the dial-in; the map runs unchanged. No auto-submit? `launch_remote()` prints the commands. [mirai docs](https://mirai.r-lib.org/articles/mirai.html#remote-daemons)
 :::
 
 # tidymodels: modeling as a loop
