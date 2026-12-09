@@ -810,6 +810,22 @@ res <- lapply(xs, fit) |> futurize()
 Advantages: mirai's optimized queueing, TLS, and **>125 workers** — mirai does not use R connections, so the base-R 125-connection ceiling disappears.
 :::
 
+## Your turn: same futures, new engines {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Your Session-1 code, unchanged — only the `plan()` line moves:
+
+::: {.codewindow .r name="engines-yourturn.R"}
+```r
+plan(multisession, workers = 4)                       # Session 1
+plan(future.mirai::mirai_multisession, workers = 4)   # same code, mirai
+res <- lapply(xs, fit) |> futurize()                  # identical
+```
+:::
+
+::: {.callout-desc .fragment}
+`future.mirai` is a Futureverse **backend** — so the whole Session-1 `futurize()` pipeline runs over mirai daemons with optimized queueing, TLS, and no 125-connection ceiling. Run the *same* `future_lapply()` under `multisession` vs `mirai_multisession` and compare — Open **Lab 1 → Part 5: "same futures, new engines"**, Task 10.
+:::
+
 ## mirai_cluster: remote & HPC {.inv}
 
 ::: {.codewindow .r name="mirai-cluster.R"}
