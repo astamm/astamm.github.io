@@ -590,11 +590,11 @@ $colors: (
 .reveal .slides section.inv .refs-list.refs-compact li {
   margin: 0.14em 0;
 }
-/* Session-3 References: the reader's next-step links, so bump them above the
-   compact default (reuse the session-2 "which engine" scale) — the list is
-   short enough that the credit line and canvas still fit. */
+/* Session-3 References: the reader's next-step links — 0.90em is the largest
+   size at which every citation still fits on one line (0.91em wraps one and
+   the credit line meets the footer band). */
 .reveal .slides section.inv#references .refs-list.refs-compact ul {
-  font-size: 0.88em !important;
+  font-size: 0.90em !important;
   line-height: 1.4;
 }
 .reveal .slides section.inv#references .refs-list.refs-compact li {
@@ -746,6 +746,20 @@ $colors: (
 .reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone .hex img,
 .reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone .hex img {
   width: 44px;
+}
+/* The absolute hex strip (top 78px, right 5%) overlaps the slides' intro
+   paragraph, which runs full-width right up to x=1200 under the logos. Wrap
+   the intro short of the strip per slide: 4.1's five logos are the widest
+   band (left edge ~x932), 4.3's three sit mid (~x1052), 4.2's single logo the
+   narrowest (~x1172). */
+.reveal .slides section#modeling-as-a-loop > p {
+  margin-right: 26%;
+}
+.reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > p {
+  margin-right: 15%;
+}
+.reveal .slides section#one-split-then-loop-over-resamples > p {
+  margin-right: 9%;
 }
 .reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone .hex-cap,
 .reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone .hex-cap,
@@ -1725,16 +1739,17 @@ $colors: (
   margin-bottom: 0.25em;
 }
 /* The base .spread + .callout-desc margin (0.9em) pushes 3.8/4.6/5.1's closing
-   note toward the 700px edge, but the taller list box already provides the
-   gap. 3.8 and 4.6 sit fine at 0.3em; 5.1 (with its section folio header
-   above) needs the callout pulled up to ~2 lines above the footer — exact
-   plumb line set per slide. */
+   note toward the 700px edge, but the 69% list box already provides the gap.
+   Pull the closing note up past the old positive plumb line: 3.8/4.6 were at
+   0.3em (bottom 683 — too close to the footer), 5.1 at 0.9em (bottom 639). A
+   shared ~1.1em lift (3.8/4.6 -> -0.8em, 5.1 -> -0.2em) clears the footer band
+   with real margin; the spread's flex-shrink absorbs the reclaimed space. */
 .reveal .slides section#the-rule-of-thumb > .callout-desc,
 .reveal .slides section#how-the-numbers-shake-out > .callout-desc {
-  margin-top: 0.3em;
+  margin-top: -1.4em;
 }
 .reveal .slides section#the-three-knob-summary > .callout-desc {
-  margin-top: 0.9em;
+  margin-top: -0.8em;
 }
 
 /* {gt} tables ignore the generic .cell-output-display rule above: gt ships
@@ -3174,14 +3189,11 @@ $colors: (
   margin: 0;
 }
 
-/* 5.1 "the three-knob summary" (session 3): the spread ends ~26px above the
-   closing callout; the wider 1.6em margin (plus the 0.3em from the numbered-
-   list block above) pushes the callout to the canvas edge, and with the
-   section header it does not fit. Prioritize the callout: pull the list box
-   in via the smaller margin (folio head above the list already clears it),
-   so the callout pulls up to ~2 lines above the footer band. */
+/* 5.1 "the three-knob summary" (session 3): the closing callout still sat at
+   bottom 639 under the 0.9em margin; pull it up alongside 3.8/4.6 (same ~1.1em
+   lift) so it clears the footer band by a comfortable margin. */
 .reveal .slides section#the-three-knob-summary > .callout-desc {
-  margin-top: 0.9em;
+  margin-top: -0.8em;
 }
 
 /* 5.5 "Serialized": intro + why-bytes line + 4-line codewindow + dense
