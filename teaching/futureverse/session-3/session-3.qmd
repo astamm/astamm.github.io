@@ -75,7 +75,7 @@ Collect guesses on the board: which steps of a typical analysis *should* run in 
 :::
 
 ::: {.callout-desc .fragment}
-The promise of the session: **parallelism is a feature of the tools, not a rewrite of your analysis.** By the end you'll know which knob to turn, and when.
+The promise: **parallelism is a feature of the tools, not a rewrite of your analysis.** You'll know which knob to turn, and when.
 :::
 
 ## Tidyverse, one path to parallel {.inv}
@@ -197,7 +197,7 @@ daemons(0)                              # clean up
 :::
 
 ::: {.callout-desc .fragment}
-Two one-word changes: `daemons(6)` up front, `in_parallel()` around the function. The map itself is untouched.
+Two one-word changes: `daemons(6)` up front, `in_parallel()` around the function — the `map_dbl()` call itself is untouched, only `.f` gets wrapped.
 :::
 
 ## Why the lambda? {.inv}
@@ -266,7 +266,7 @@ The point isn't that `mean()` needs parallelizing — it's that **the same synta
 
 ::: {.codewindow .r name="in-parallel-family.R"}
 ```r
-daemons(6, output = TRUE)
+daemons(6, output = TRUE)   # relay cat()/print() back from the daemons
 
 1:4 |> map_int(in_parallel(\(x) x^2))
 1:4 |> map_chr(in_parallel(\(x) paste("Number", x)))
@@ -297,7 +297,7 @@ map(1:3, in_parallel(\(x) mean(my_data)))
 map(1:3, in_parallel(\(x) mean(my_data), my_data = my_data))
 
 # ✅ namespace package calls, or library() inside
-map(1:3, in_parallel(\(x) vctrs::vec_init(integer(), x)))
+map(1:3, in_parallel(\(x) stats::rnorm(x)))
 ```
 :::
 
@@ -370,7 +370,7 @@ Note the `x = x` — the data must travel with the function. Open **Lab 1 → Pa
 
 ## furrr vs in_parallel {.inv}
 
-Both do "parallel map" — they plug into different engines with different trade-offs:
+Both do **parallel map** — different engines, different trade-offs:
 
 | | `furrr::future_map()` | `purrr::in_parallel()` |
 |---|---|---|
@@ -447,15 +447,23 @@ launch_remote(2, remote = remote_config())   # prints
 
 ## Modeling as a loop {.inv}
 
-Same job as a scikit-learn pipeline — tidymodels just names the pieces differently:
+Same job as a scikit-learn pipeline — tidymodels just names the pieces differently; the estimator becomes parsnip + `fit()`, and `last_fit()` grades it on the hold-out set:
+
+::: {.hex-row .hex-row-lone}
+<div class="hex"><img src="images/hex-parsnip.png" alt="parsnip hex logo"><span class="hex-cap">parsnip</span></div>
+<div class="hex"><img src="images/hex-recipes.png" alt="recipes hex logo"><span class="hex-cap">recipes</span></div>
+<div class="hex"><img src="images/hex-workflows.png" alt="workflows hex logo"><span class="hex-cap">workflows</span></div>
+<div class="hex"><img src="images/hex-rsample.png" alt="rsample hex logo"><span class="hex-cap">rsample</span></div>
+<div class="hex"><img src="images/hex-tune.png" alt="tune hex logo"><span class="hex-cap">tune</span></div>
+:::
 
 | sklearn | tidymodels | job |
 |---|---|---|
 | `train_test_split()` | `initial_split()` (rsample) | carve out a validation set |
 | `ColumnTransformer` / `Pipeline` | recipe + workflow | preprocessing as a pipeline |
-| estimator (`.fit()`) | parsnip spec + `set_engine()` | pick the model + engine |
+| estimator (`.fit()`) | parsnip spec + `set_engine()` → `fit()` | pick the model + engine, then fit |
 | `GridSearchCV` | `tune_grid()` | search hyperparameters |
-| `.predict()` | `predict()` | score new data |
+| `.predict()` / `.score()` | `predict()` / `last_fit()` | score new data, grade the hold-out |
 
 ::: {.callout-desc .fragment}
 Same job, different vocabulary — and the parallelism you know from `GridSearchCV` lives in `tune_grid()`, the one step that is a loop.
@@ -463,7 +471,11 @@ Same job, different vocabulary — and the parallelism you know from `GridSearch
 
 ## One split, then loop over resamples {.inv}
 
-`initial_split()` once — then `vfold_cv()` makes the folds that `tune_grid()` iterates:
+`initial_split()` once — then `vfold_cv()` (both from **`{rsample}`**, the resampling package) makes the folds that `tune_grid()` iterates:
+
+::: {.hex-row .hex-row-lone}
+<div class="hex"><img src="images/hex-rsample.png" alt="rsample hex logo"><span class="hex-cap">rsample</span></div>
+:::
 
 ::: {.codewindow .r name="rsample-split.R"}
 ```r
@@ -488,12 +500,18 @@ The `splits` column is a list of row indices — the **resamples** are what `tun
 
 ## Spec vs recipe: two pipelines, one workflow {.inv}
 
-sklearn mixes the two; tidymodels keeps **preprocessing** and **model/engine** as separate objects that a workflow combines:
+sklearn mixes the two; tidymodels keeps **preprocessing** — `{recipes}` — and **model/engine** — `{parsnip}` — as separate objects that a workflow combines:
+
+::: {.hex-row .hex-row-lone}
+<div class="hex"><img src="images/hex-recipes.png" alt="recipes hex logo"><span class="hex-cap">recipes</span></div>
+<div class="hex"><img src="images/hex-parsnip.png" alt="parsnip hex logo"><span class="hex-cap">parsnip</span></div>
+<div class="hex"><img src="images/hex-workflows.png" alt="workflows hex logo"><span class="hex-cap">workflows</span></div>
+:::
 
 ::: {.split-2}
 ::: {.codewindow .r name="recipe.R"}
 ```r
-# what happens to the data
+# {recipes}: what happens to the data
 recipe(mpg ~ ., data = train) |>
   step_normalize(all_numeric_predictors()) |>
   step_dummy(all_nominal_predictors())
@@ -502,8 +520,8 @@ recipe(mpg ~ ., data = train) |>
 
 ::: {.codewindow .r name="spec.R"}
 ```r
-# what model runs, on which engine
-linear_reg(penalty = 0.1) |>
+# {parsnip}: what model runs, on which engine
+linear_reg(penalty = tune()) |>     # ← tune() marks it for the grid
   set_engine("glmnet")
 
 # or: random forest via ranger
@@ -541,11 +559,11 @@ The trade-off is preprocessing: "resamples" does it once per resample; "everythi
 
 ## The two strategies, side by side {.inv}
 
-With 5 folds × 7 configurations — the same 35 fits, two ways of slicing them:
+With 5 folds × 7 configurations — the same 35 fits, two ways of slicing them. Left: `parallel_over = "resamples"` (5 parallel lanes, one per fold). Right: `parallel_over = "everything"` (all 35 tasks flattened, up to 35 workers):
 
 <div class="tile-stage">
 <div class="tile-panel">
-<div class="tile-cue">parallel_over = "resamples"</div>
+<div class="tile-cue">parallel_over = "resamples" · 5 lanes</div>
 <div class="tile-grid">
 <div class="tile-row">
 <div class="tile tile-lane" style="background:#2E7D6B">fold 1 · 7 configs</div>
@@ -566,7 +584,7 @@ With 5 folds × 7 configurations — the same 35 fits, two ways of slicing them:
 </div>
 <div class="tile-arrow fragment" data-fragment-index="1"><span class="cap">5 lanes → 5 workers</span>→</div>
 <div class="tile-panel fragment" data-fragment-index="1">
-<div class="tile-cue">parallel_over = "everything" · 35 tasks</div>
+<div class="tile-cue">parallel_over = "everything" · 35 tasks, one flat list</div>
 <div class="tile-grid tile-grid-sm">
 <div class="tile-row">
 <div class="tile" style="background:#2E7D6B">f1c1</div><div class="tile" style="background:#4A5899">f1c2</div><div class="tile" style="background:#E8A33D">f1c3</div><div class="tile" style="background:#8B94A0">f1c4</div><div class="tile" style="background:#6C7A89">f1c5</div><div class="tile" style="background:#2E7D6B">f1c6</div><div class="tile" style="background:#4A5899">f1c7</div>
