@@ -785,10 +785,10 @@ Limits: local only; ≤ 64 workers; shared-memory size caps (e.g. Docker's 64 MB
 ## Which engine when? {.inv}
 
 ::: {.spread .spread-md .spread-evenly}
-1. **[Small tasks, one machine]{.green}** — `mirai` directly (or `future.mirai` to keep futures).
-2. **[Big shared data, one machine]{.amber}** — add `{mori}` (`share()`) into any backend.
-3. **[Fastest possible, one machine]{.indigo}** — `{mizu}` (and, soon, `future.mizu`).
-4. **[Many machines / HPC]{.indigo}** — mirai daemons (SSH), `future.batchtools` (Slurm), or `cluster`.
+1. **[Small tasks, one machine]{.green} — start here:** `mirai` directly (or `future.mirai` to keep futures) makes *any* small task async — sub-millisecond.
+2. **[Fastest possible, one machine]{.indigo} — next level:** `{mizu}` — thread-speed over shared memory, ~126× faster round trips, and seamless **R ⇄ Python** over the same channel.
+3. **[Big shared data, one machine]{.amber}:** add `{mori}` (`share()`) into any backend.
+4. **[Many machines / HPC]{.indigo} — why mirai still matters:** mizu's shared memory is **one machine only**; mirai daemons (SSH), `future.batchtools` (Slurm), or `cluster` for the fleet.
 :::
 
 ::: {.callout-desc .fragment}
