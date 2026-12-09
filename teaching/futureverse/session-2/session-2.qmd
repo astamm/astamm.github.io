@@ -208,14 +208,14 @@ Same ideas, two vocabularies:
 
 ## Where the work waits {.inv}
 
-The **dispatcher** is the mirai difference: mirai *dispatch(es)* tasks to a free daemon instead of letting each task open its own socket. One core orchestrates, the rest compute:
+The **dispatcher** is the mirai difference. Left, `plan(multisession)`: every task opens its own socket — your console is the switchboard, juggling handshakes. Right, mirai: one **dispatcher thread** owns the routing, so daemons just compute:
 
 <div class="dispatch-stage">
-<img src="images/dispatcher.svg" width="920" alt="A task relays from the host R session to the dispatcher, which routes it to a free daemon core; the result returns along the lower rail.">
+<img src="images/dispatcher.svg" width="920" alt="Comparison: plan(multisession) juggles a separate socket per worker from the main R thread; mirai's dispatcher thread routes tasks to whichever daemon is free.">
 </div>
 
 ::: {.callout-desc .fragment}
-Unlike `plan(multisession)`'s R-level socket choreography, mirai's **dispatcher thread** does all the bookkeeping — schedules work, cancels, bounds queues — so your tasks never fight over who owns a socket. Latency to match, next slide.
+Your console never touches a socket — the **dispatcher thread** schedules, bounds queues and cancels, while daemon cores do nothing but compute. That's the whole point: one core orchestrates, the rest are *free to work*.
 :::
 
 ## Low latency, from the world that needs it {.inv}
