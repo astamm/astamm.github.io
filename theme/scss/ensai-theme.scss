@@ -760,6 +760,18 @@ $colors: (
   width: 640px;
   height: auto;
 }
+/* Copy-fan animation (3.1): one 200 MB object sends an amber copy to each of
+   8 workers in turn while a RAM meter fills to 1.6 GB. SMIL inside the SVG;
+   this rule only sizes it. */
+.copy-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.copy-stage img {
+  width: 700px;
+  height: auto;
+}
 
 /* ---------------- 4-rung hardware ladder (slide "laptop → HPC") --------- */
 /* One image card per rung in a row; each card wraps its caption + picture

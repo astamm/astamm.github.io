@@ -462,21 +462,8 @@ res <- future_lapply(patients, fit_model)   # shipped once PER worker
 ```
 :::
 
-<div class="tile-stage">
-<div class="tile-panel">
-<div class="tile-cue">your 200 MB object</div>
-<div class="tile-grid" style="grid-template-columns: repeat(1,1fr);"><div class="tile-row"><div class="tile" style="background:#2E7D6B">200MB</div></div></div>
-</div>
-<div class="tile-arrow fragment" data-fragment-index="1"><span class="cap">× 8 workers</span>→</div>
-<div class="tile-panel fragment" data-fragment-index="1">
-<div class="tile-cue">1.6 GB in RAM</div>
-<div class="tile-grid" style="grid-template-columns: repeat(8,1fr);">
-<div class="tile-row">
-<div class="tile" style="background:#4A5899">w1</div><div class="tile" style="background:#4A5899">w2</div><div class="tile" style="background:#4A5899">w3</div><div class="tile" style="background:#4A5899">w4</div>
-<div class="tile" style="background:#4A5899">w5</div><div class="tile" style="background:#4A5899">w6</div><div class="tile" style="background:#4A5899">w7</div><div class="tile" style="background:#4A5899">w8</div>
-</div>
-</div>
-</div>
+<div class="copy-stage">
+<img src="images/copy-panic.svg" width="840" alt="A 200 MB object sends one amber copy to each of 8 workers in turn; a RAM meter fills to 1.6 GB as the copies land.">
 </div>
 
 ::: {.callout-desc .fragment}
