@@ -650,6 +650,22 @@ $colors: (
   color: rgba($ink-light, 0.85);
   line-height: 1.15;
 }
+/* Logo-only hex row (names live in the artwork): larger, caption hidden,
+   breathing room below before the next block. */
+.reveal .slides section.inv .hex-row.hex-row-lone {
+  margin-top: 0.4em;
+  margin-bottom: 1.1em;
+}
+.reveal .slides section.inv .hex-row.hex-row-lone .hex {
+  width: 140px;
+  gap: 0;
+}
+.reveal .slides section.inv .hex-row.hex-row-lone .hex img {
+  width: 120px;
+}
+.reveal .slides section.inv .hex-row.hex-row-lone .hex .hex-cap {
+  display: none;
+}
 /* Packages without an official hex: monospace rounded pill badge. */
 .reveal .slides section.inv .hex-row .hex.badge {
   justify-content: center;

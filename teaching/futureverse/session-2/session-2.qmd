@@ -83,7 +83,7 @@ We'll collect your guesses on the board — the answers are `{mirai}`, `{mori}` 
 
 The class brainstorm has three answers — one package each:
 
-::: {.hex-row}
+::: {.hex-row .hex-row-lone}
 <div class="hex"><img src="images/hex-mirai.svg" alt="mirai hex logo"><span class="hex-cap">mirai</span></div>
 <div class="hex"><img src="images/hex-mori.svg" alt="mori hex logo"><span class="hex-cap">mori</span></div>
 <div class="hex"><img src="images/hex-mizu.svg" alt="mizu hex logo"><span class="hex-cap">mizu</span></div>
