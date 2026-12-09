@@ -625,22 +625,21 @@ Think of mizu as "the fastest possible R, inside one machine". For across machin
 
 ## Task pools & channels {.inv}
 
-A **pool** is the mizu worker fleet; a **channel** is the single-producer/single-consumer (SPSC) pipe between two parties over shared memory:
+A **pool** is the mizu worker fleet: `n_workers` persistent processes that pull tasks off one shared queue. A **channel** is the same idea at a smaller scale — a pipe between two processes:
 
 ::: {.codewindow .r name="mizu-pool-channel.R"}
 ```r
-p <- mizu_pool(n_workers = 4L)      # workers pull a shared queue
+p <- mizu_pool(n_workers = 4L)      # 4 workers pull a shared queue
 mizu_pool_info(p)                   # live: tasks ok/err, deque
 
-## a channel is a persistent SPSC pipe: one lock-free ring per
-## direction, zero-copy. capacity = slots per ring (power of two);
-## slot_size = bytes per slot (power of two; spills to an arena).
-mizu_channel(expr, capacity = 16384L, slot_size = 256L)
+## a channel is a postbox between two processes over shared memory:
+## bounded slots, so nobody backs up the pipe.
+mizu_channel(expr)
 ```
 :::
 
 ::: {.callout-desc .fragment}
-Channels are the building block under `mizu_submit()` / `mizu_map()`: bounded slots, per-channel capacity, and optional spinning (`spin = TRUE`) for latency-critical paths.
+Channels are the plumbing under `mizu_submit()` / `mizu_map()`: tasks travel as queued messages instead of serialized bytes, and `spin = TRUE` lets a waiting reader busy-wait instead of sleeping — for latency-critical paths.
 :::
 
 ## Parallel map, in place {.inv}
