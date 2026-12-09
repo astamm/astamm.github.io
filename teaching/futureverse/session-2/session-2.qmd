@@ -296,6 +296,23 @@ daemons(0)                              # shut down
 `mirai_map()` is the workhorse: elementwise parallel map with an optional `.flat` unwrap. Errors surface at their element position instead of aborting the whole collect.
 :::
 
+## Your turn: map in parallel {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+The Session-1 map, re-plumbed — keep the same function, swap the engine:
+
+::: {.codewindow .r name="map-yourturn.R"}
+```r
+daemons(4)
+res <- mirai_map(1:100, \(x) x * 2)[]    # list: one entry per element
+flat <- mirai_map(1:100, \(x) x * 2)[.flat]  # vector, unwrapped
+daemons(0)
+```
+:::
+
+::: {.callout-desc .fragment}
+`mirai_map()` is the **workhorse**: elementwise parallel map, optional `.flat` unwrap, and errors surface at their element position instead of aborting the whole collect. Now time it: sequential `lapply()` vs `mirai_map()` over `1:12`, then flatten and add progress — Open **Lab 1 → Part 2: "`mirai_map()`"**, Tasks 3 & 4.
+:::
+
 ## Promises: act when the result arrives {.inv}
 
 A **promise** is a placeholder for a value that isn't there yet. You register *what to do* when it arrives — the callback fires on its own, without you polling:
