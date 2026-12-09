@@ -111,7 +111,7 @@ Three packages, three layers of one answer to the brainstorm: **transport** (mir
 
 All three are Japanese — the family tells a story:
 
-::: {.qgrid}
+::: {.qgrid .qgrid-3}
 ::: {.qbox .q-green}
 **mirai** — 未来, *"future"*. An async task is a promise of a future value; Charlie Gao's first major package, built to give R true async. *Transport layer.*
 :::
