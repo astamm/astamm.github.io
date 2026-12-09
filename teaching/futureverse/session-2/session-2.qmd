@@ -187,6 +187,24 @@ daemons(0)            # shut down
 Four functions — that's the whole core API. The daemons *dial in* to your session and pull work; the host never manages sockets by hand.
 :::
 
+## Your turn: drive the core loop {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Four functions — run them once and they become second nature:
+
+::: {.codewindow .r name="core-loop-yourturn.R"}
+```r
+daemons(4)            # launch 4 background R processes
+m <- mirai({ 6 * 7 }) # fire a task — returns immediately
+unresolved(m)         # still running? (non-blocking)
+m[]                   # block until done: 42
+daemons(0)            # shut down
+```
+:::
+
+::: {.callout-desc .fragment}
+That's the **whole core API**: launch daemons, fire `mirai()`s, hold the handles, collect with `[]`, clean up with `daemons(0)`. Now submit **several** tasks at once and collect them all — Open **Lab 1 → Part 1: "the mirai core loop"**, Task 1. (`mirai()` returns *immediately*; the work happens on the daemons while your console moves on.)
+:::
+
 ## mirai ⇄ future: a mapping {.inv}
 
 Same ideas, two vocabularies:
