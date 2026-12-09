@@ -225,19 +225,17 @@ A hello-world round trip on a laptop — measured on `daemons(4)`:
 
 ::: {.codewindow .r name="latency.R"}
 ```r
-bench::mark(
-  mirai("hello world")[]
-)
+bench::mark(mirai("hello world")[])
 # median ≈ 64–94 µs per round trip
 ```
 :::
 
 <div class="stack-stage">
-<img src="images/nanonext-stack.svg" width="640" alt="A task packet crosses from the host R session through nanonext, the R binding for NNG, to a daemon core and back — the whole trip happens at C speed.">
+<img src="images/nanonext-stack.svg" width="640" alt="A task packet crosses from the mirai host session through nanonext, R's binding for the NNG C messaging library, to a daemon core and back — the whole trip happens at C speed.">
 </div>
 
 ::: {.callout-desc .fragment}
-**Microseconds, not milliseconds** — because the trip never passes through R. **{nanonext}**, an R binding for **NNG** (ZeroMQ's successor), runs sockets, handshakes and serialization at C speed. *"Tasks too small to parallelize"* suddenly aren't — the wall from Session 1 falls.
+**Microseconds, not milliseconds** — because the trip never passes through R. **NNG** is a small C *messaging library*: the sockets two processes connect over, handshakes built in. **{nanonext}** binds it to R, so sockets, handshakes and serialization run at C speed. *"Tasks too small to parallelize"* suddenly aren't — the wall from Session 1 falls.
 :::
 
 ## Async: launch, don't wait {.inv}
