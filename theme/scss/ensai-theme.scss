@@ -542,6 +542,16 @@ $colors: (
 .reveal .slides section.inv .refs-list a:hover {
   color: #c9ede2;
 }
+/* Denser citations for decks whose reference list runs long (session-2
+   References): same per-line layout, slightly smaller so the trailing
+   callout stays on the 700px canvas. */
+.reveal .slides section.inv .refs-list.refs-compact ul {
+  font-size: 0.72em;
+  line-height: 1.35;
+}
+.reveal .slides section.inv .refs-list.refs-compact li {
+  margin: 0.14em 0;
+}
 
 /* Three-across variant of the qgrid (3.4 niceties row): narrower cards so the
    caption text steps down a notch to keep each card to ~2 lines. */
@@ -727,65 +737,18 @@ $colors: (
 }
 
 /* ---------------- mirai dispatcher animation (session-2 2.3) ------------ */
-/* One hero SVG: your R session -> dispatcher core -> 4 daemon cores, with a
-   task packet looping host -> dispatcher -> a free daemon core -> back (all
-   geometry in viewBox units; hop distances are per-element via --dx). The
-   dispatcher rings pulse continuously to signal it is the at-work scheduler;
-   a glow behind the target core marks the "computing" dwell. */
+/* One hero SVG (images/dispatcher.svg): your R session -> dispatcher core ->
+   daemon cores, with a task packet looping host -> dispatcher -> a free daemon
+   core -> back. The whole animation is SMIL inside the SVG (animateMotion
+   along named rail paths plus opacity windows); this rule only sizes it. */
 .dispatch-stage {
   display: flex;
   justify-content: center;
   margin-top: 14px;
 }
-.dispatch-stage svg {
+.dispatch-stage img {
   width: 920px;
   height: auto;
-}
-.reveal .dispatch-pkt {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes dispatch-host2d {
-  0%, 8%  { opacity: 0; }
-  14%     { opacity: 1; }
-  40%, 100% { opacity: 0; transform: translate(var(--dx), 0); }
-}
-@keyframes dispatch-d2w {
-  0%, 38% { opacity: 0; }
-  46%     { opacity: 1; }
-  70%, 100% { opacity: 0; transform: translate(var(--dx), 0); }
-}
-@keyframes dispatch-w2h {
-  0%, 58% { opacity: 0; }
-  66%     { opacity: 1; }
-  92%, 100% { opacity: 0; transform: translate(var(--dx), 0); }
-}
-.reveal .dispatch-pkt.h2d { animation: dispatch-host2d 4s ease-in-out infinite; }
-.reveal .dispatch-pkt.d2w { animation: dispatch-d2w 4s ease-in-out infinite; }
-.reveal .dispatch-pkt.w2h { animation: dispatch-w2host 4s ease-in-out infinite; }
-@keyframes dispatch-w2host {
-  0%, 58% { opacity: 0; }
-  66%     { opacity: 1; }
-  92%, 100% { opacity: 0; transform: translate(var(--dx), 0); }
-}
-@keyframes dispatch-ring {
-  0%   { opacity: 0.9; transform: scale(0.55); }
-  100% { opacity: 0; transform: scale(1.35); }
-}
-.reveal .dispatch-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dispatch-ring 1.6s ease-out infinite;
-}
-@keyframes dispatch-busy {
-  0%, 45% { opacity: 0; }
-  55%, 70% { opacity: 0.85; }
-  75%, 100% { opacity: 0; }
-}
-.reveal .dispatch-busy {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dispatch-busy 4s ease-in-out infinite;
 }
 
 /* ---------------- 4-rung hardware ladder (slide "laptop → HPC") --------- */
@@ -1550,13 +1513,13 @@ $colors: (
    base font, so a short mapping table can still eat ~500px and push a
    trailing callout past the footer band. Compact rows only for these. */
 .reveal .slides section.inv > table {
-  font-size: 0.62em;
-  line-height: 1.25;
-  margin: 0.4em 0;
+  font-size: 0.72em;
+  line-height: 1.3;
+  margin: 0.45em 0;
 }
 .reveal .slides section.inv > table th,
 .reveal .slides section.inv > table td {
-  padding: 0.18em 0.5em;
+  padding: 0.22em 0.6em;
 }
 
 /* {gt} tables ignore the generic .cell-output-display rule above: gt ships

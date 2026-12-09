@@ -211,44 +211,7 @@ Same ideas, two vocabularies:
 The **dispatcher** is the mirai difference: mirai *dispatch(es)* tasks to a free daemon instead of letting each task open its own socket. One core orchestrates, the rest compute:
 
 <div class="dispatch-stage">
-<svg viewBox="0 0 920 150">
-<line x1="170" y1="40"  x2="300" y2="105" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
-<line x1="300" y1="105" x2="170" y2="120" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
-<line x1="390" y1="105" x2="300" y2="60"  stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
-<line x1="390" y1="105" x2="300" y2="90"  stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
-<line x1="390" y1="105" x2="300" y2="120" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
-<line x1="390" y1="105" x2="300" y2="150" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="4 4"/>
-
-<rect x="130" y="20" width="80" height="120" rx="12" fill="rgba(46,125,107,0.15)" stroke="#2E7D6B" stroke-width="2"/>
-<text x="170" y="60" fill="#2E7D6B" font-family="monospace" font-size="13" text-anchor="middle">host</text>
-<text x="170" y="82" fill="#2E7D6B" font-family="monospace" font-size="13" text-anchor="middle">R session</text>
-<text x="170" y="120" fill="rgba(46,125,107,0.85)" font-family="sans-serif" font-size="12" text-anchor="middle">your console</text>
-
-<circle class="dispatch-ring" cx="300" cy="105" r="38" fill="none" stroke="#4A5899" stroke-width="2.5" opacity="0"/>
-<circle class="dispatch-ring" cx="300" cy="105" r="38" fill="none" stroke="#4A5899" stroke-width="2.5" opacity="0" style="animation-delay:.5s"/>
-<circle class="dispatch-ring" cx="300" cy="105" r="38" fill="none" stroke="#4A5899" stroke-width="2.5" opacity="0" style="animation-delay:1s"/>
-<rect x="330" y="80" width="140" height="50" rx="25" fill="rgba(74,88,153,0.25)" stroke="#4A5899" stroke-width="2"/>
-<text x="400" y="103" fill="#AAB3C5" font-family="monospace" font-size="14" text-anchor="middle">dispatcher</text>
-<text x="400" y="122" fill="rgba(170,179,197,0.8)" font-family="sans-serif" font-size="11" text-anchor="middle">schedules, cancels, bounds</text>
-
-<circle class="dispatch-busy" cx="662" cy="60" r="30" fill="rgba(46,125,107,0.35)" opacity="0"/>
-<rect x="600" y="12" width="150" height="96" rx="12" fill="rgba(170,179,197,0.08)" stroke="rgba(170,179,197,0.4)" stroke-width="1.5"/>
-<circle cx="662" cy="60" r="24" fill="none" stroke="#AAB3C5" stroke-width="2"/>
-<text x="662" y="65" fill="#AAB3C5" font-family="monospace" font-size="15" text-anchor="middle">d1</text>
-<circle cx="738" cy="60" r="24" fill="none" stroke="#AAB3C5" stroke-width="2"/>
-<text x="738" y="65" fill="#AAB3C5" font-family="monospace" font-size="15" text-anchor="middle">d2</text>
-
-<rect x="600" y="118" width="150" height="22" rx="6" fill="rgba(170,179,197,0.35)"/>
-<text x="675" y="133" fill="#121212" font-family="sans-serif" font-size="11" text-anchor="middle">daemons via sockets</text>
-
-<circle class="dispatch-pkt h2d" cx="120" cy="40" r="8" fill="#86d9c4" style="--dx:190px"/>
-<circle class="dispatch-pkt d2w" cx="300" cy="105" r="8" fill="#B9C0CA" style="--dx:380px"/>
-<circle class="dispatch-pkt w2h" cx="700" cy="85" r="8" fill="#9aa7d0" style="--dx:-530px"/>
-
-<text x="120" y="150" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="13" text-anchor="middle">task = tiny message</text>
-<text x="400" y="150" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="13" text-anchor="middle">one core routes (dispatch)</text>
-<text x="712" y="150" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="13" text-anchor="middle">daemon cores compute</text>
-</svg>
+<img src="images/dispatcher.svg" width="920" alt="A task relays from the host R session to the dispatcher, which routes it to a free daemon core; the result returns along the lower rail.">
 </div>
 
 ::: {.callout-desc .fragment}
@@ -282,6 +245,7 @@ The core loop of mirai — start work, keep the handle, collect later:
 #| label: feat-async
 #| echo: true
 #| output-location: column
+#| results: hold
 daemons(4)                           # 4 background R processes
 m <- mirai({Sys.sleep(0.5); 6 * 7})  # returns immediately
 unresolved(m)                        # TRUE — still running
@@ -305,6 +269,7 @@ The Session-1 map, re-plumbed — same idea, native mirai:
 #| label: feat-collect
 #| echo: true
 #| output-location: column
+#| results: hold
 daemons(4)
 res <- mirai_map(1:100, \(x) x * 2)[]   # list: one entry per element
 length(res)                             # 100
@@ -329,6 +294,7 @@ A **promise** is a placeholder for a value that isn't there yet. You register *w
 #| label: feat-promises
 #| echo: true
 #| output-location: column
+#| results: hold
 library(promises); library(later)
 m <- mirai({ Sys.sleep(0.6); "hello" })   # a promise: not done yet
 promises::then(m, \(x) cat("got:", x))    # fire callback when ready
@@ -351,6 +317,7 @@ Work that can't finish shouldn't hold you hostage — mirai can stop or time it 
 #| label: feat-cancel
 #| echo: true
 #| output-location: column
+#| results: hold
 m <- mirai({ Sys.sleep(2); 42 }, .timeout = 120)  # ms
 m[]            # errorValue/try-error: "Timed out"
 m2 <- mirai({ Sys.sleep(2); 42 })   # queued, not yet running
@@ -374,6 +341,7 @@ Memory caps turn an out-of-memory crash into a *slowdown*:
 #| label: feat-backpressure
 #| echo: true
 #| output-location: column
+#| results: hold
 daemons(4, memory = 1)          # 1 GB cap on in-flight results
 status()$memory                 # used / peak / capacity (GB)
 daemons(0)
@@ -395,6 +363,7 @@ Every object crossing process boundaries gets *serialized* — and that copy is 
 #| label: feat-serial
 #| echo: true
 #| output-location: column
+#| results: hold
 x <- runif(1e6)                  # 8 MB
 object.size(x)                   # 8,000,048 B
 length(serialize(x, NULL))       # ≈ 8,000,151 B — a full copy
@@ -416,6 +385,7 @@ L'Ecuyer-CMRG streams, exactly like Session 1's `futurize(seed = TRUE)` — a se
 #| label: feat-seed
 #| echo: true
 #| output-location: column
+#| results: hold
 daemons(2, seed = 1L)
 r1 <- mirai(runif(5))[]
 daemons(0); daemons(2, seed = 1L)   # relaunch same seed
@@ -440,6 +410,7 @@ Reproducible *run-to-run*; each task draws its own stream.
 #| label: feat-status
 #| echo: true
 #| output-location: column
+#| results: hold
 daemons(4)                          # 4 background R processes
 st_idle <- status()                 # 0 awaiting / 0 executing
 m <- mirai({ Sys.sleep(1); 42 })    # one task in flight
@@ -464,6 +435,7 @@ Launch independent worker pools and route tasks by name — compute profiles kee
 #| label: feat-profiles
 #| echo: true
 #| output-location: column
+#| results: hold
 daemons(2, .compute = "p_a")            # one fleet
 daemons(2, .compute = "p_b")            # another, independent
 mirai({ 6 * 7 }, .compute = "p_a")[]    # 42, routed to p_a
@@ -487,6 +459,7 @@ Use cases: a **fast** 2-`nproc` fleet for small tasks + a **slow** big fleet for
 #| label: feat-cluster
 #| echo: true
 #| output-location: column
+#| results: hold
 cl <- parallel::makeCluster(2, type = "MIRAI")   # a mirai fleet
 parallel::parLapply(cl, 1:4, \(i) i^2)           # 1 4 9 16
 parallel::stopCluster(cl)
@@ -728,29 +701,20 @@ Channels are the building block under `mizu_submit()` / `mizu_map()`: bounded sl
 
 `mizu_map()` mirrors `mirai_map()` but the elements travel zero-copy:
 
-::: {.codewindow .r name="mizu-map.R"}
-```r
-p <- mizu_pool(n_workers = 4L)
-mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1))
-#                        ^-- declares result type: plain int vector back
-
-## nesting works too
-mizu_map(mizu_current_pool(), 1:3, \(i) inner_f(i))
-```
-:::
-
-::: {.msg-arc}
+::: {.codewindow}
+::: {.editor .r name="mizu-map.R"}
 ```{r}
-#| label: mizu-map-live
-#| echo: false
-#| results: asis
+#| label: feat-mizu-map
+#| echo: true
+#| output-location: column
+#| results: hold
 library(mizu)
 p <- mizu_pool(n_workers = 4L)
 res <- mizu_collect(mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1)))
+res                              # 2 4 6 8 10 — typed by .template
 mizu_pool_stop(p)
-out <- paste0("mizu_map(p, 1:5, \\(i) i * 2L, .template = integer(1))  →  ", paste(res, collapse = "  "))
-cat('<div class="msg-panel"><div class="msg-cap">live run</div><pre class="msg-console">', out, '</pre></div>')
 ```
+:::
 :::
 
 ::: {.callout-desc .fragment}
@@ -902,4 +866,21 @@ Take-home for the lab:
 
 ::: {.callout-desc .fragment}
 In the lab: benchmark **mirai vs mizu** latency, time a shared- vs copied-data bootstrap, re-run `|> futurize()` on all three engines. Session 3 brings it into `{purrr}` and `{tidymodels}` pipelines.
+:::
+
+## References {.inv .unnumbered}
+
+::: {.refs-list .refs-compact}
+- Gao, C. (2026). **mirai: Minimalist Async Evaluation Framework for R.** R package version 2.7.4. [https://mirai.r-lib.org](https://mirai.r-lib.org)
+- Gao, C. (2026). **nanonext: Lightweight Toolkit for Messaging, Concurrency and the Web.** R package version 1.10.4. [https://doi.org/10.32614/CRAN.package.nanonext](https://doi.org/10.32614/CRAN.package.nanonext)
+- Gao, C. (2026). **mori: Shared Memory for R Objects.** R package version 0.2.2. [https://doi.org/10.32614/CRAN.package.mori](https://doi.org/10.32614/CRAN.package.mori)
+- Gao, C. (2026). **mizu: Thread-Speed Async and Parallel R over Shared Memory.** R package version 0.1.1. [https://doi.org/10.32614/CRAN.package.mizu](https://doi.org/10.32614/CRAN.package.mizu)
+- Gao, C. (2026). **mizu 0.1.0 release post.** Posit Open Source. [https://opensource.posit.co/blog/2026-11-05_mizu-0-1-0/](https://opensource.posit.co/blog/2026-11-05_mizu-0-1-0/)
+- Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*, 13(2), 208–227. [https://doi.org/10.32614/RJ-2021-048](https://doi.org/10.32614/RJ-2021-048)
+- future.mirai — [https://future.mirai.futureverse.org](https://future.mirai.futureverse.org)
+- future{,apply,furrr,progressr} (Session 1) — [https://www.futureverse.org](https://www.futureverse.org)
+:::
+
+::: {.callout-desc .fragment}
+Package versions as installed for this session. mori/mizu are fast-moving: pin the versions from your own lab environment.
 :::
