@@ -817,11 +817,12 @@ In the lab: benchmark **mirai vs mizu** latency, time a shared- vs copied-data b
 - Gao, C. (2026). **nanonext: Lightweight Toolkit for Messaging, Concurrency and the Web.** R package version 1.10.4. [https://doi.org/10.32614/CRAN.package.nanonext](https://doi.org/10.32614/CRAN.package.nanonext)
 - Gao, C. (2026). **mori: Shared Memory for R Objects.** R package version 0.2.2. [https://doi.org/10.32614/CRAN.package.mori](https://doi.org/10.32614/CRAN.package.mori)
 - Gao, C. (2026). **mizu: Thread-Speed Async and Parallel R over Shared Memory.** R package version 0.1.1. [https://doi.org/10.32614/CRAN.package.mizu](https://doi.org/10.32614/CRAN.package.mizu)
-- Gao, C. (2026). **mizu 0.1.0 release post.** Posit Open Source. [https://opensource.posit.co/blog/2026-11-05_mizu-0-1-0/](https://opensource.posit.co/blog/2026-11-05_mizu-0-1-0/)
 - Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*, 13(2), 208–227. [https://doi.org/10.32614/RJ-2021-048](https://doi.org/10.32614/RJ-2021-048)
 - future.mirai — [https://future.mirai.futureverse.org](https://future.mirai.futureverse.org)
 - future{,apply,furrr,progressr} (Session 1) — [https://www.futureverse.org](https://www.futureverse.org)
 :::
+
+<p class="refs-credit">Hex logo designs: mirai / mori / mizu package artwork, © Charlie Gao (MIT).</p>
 
 ::: {.callout-desc .fragment}
 Package versions as installed for this session. mori/mizu are fast-moving: pin the versions from your own lab environment.

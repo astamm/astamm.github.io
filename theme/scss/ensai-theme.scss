@@ -552,6 +552,17 @@ $colors: (
 .reveal .slides section.inv .refs-list.refs-compact li {
   margin: 0.14em 0;
 }
+/* Credit line under the compact refs (session-2 References): attributes the
+   hex logos (mirai/mori/mizu package artwork) without competing with the refs. */
+.reveal .slides section.inv .refs-credit {
+  margin: 0.5em 0 0;
+  font-size: 0.6em;
+  color: rgba($ink-light, 0.62);
+  line-height: 1.35;
+}
+.reveal .slides section.inv .refs-list.refs-compact + .callout-desc {
+  margin-top: 0.9em;
+}
 
 /* Three-across variant of the qgrid (3.4 niceties row): narrower cards so the
    caption text steps down a notch to keep each card to ~2 lines. */
