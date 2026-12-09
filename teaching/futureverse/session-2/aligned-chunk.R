@@ -69,6 +69,11 @@ render_aligned <- function(code) {
   for (b in blocks) {
     src_lines <- strsplit(b$src, "\n", fixed = TRUE)[[1]]
     out_txt <- paste(b$out, collapse = "\n")
+    # R pads the vector-index marker to align it under wider indices, so a
+    # multi-element print starts with a leading space (" [1]  2  4 ..." vs
+    # "[1] 100"). The outputs share one flush-left column; strip that printer
+    # pad so the visible "[1]" markers line up across lines on the slide.
+    out_txt <- gsub("(?m)^ \\[([0-9]+)\\]", "[\\1]", out_txt, perl = TRUE)
     n <- max(length(src_lines), 1L)
     for (i in seq_len(n)) {
       s <- src_lines[i]

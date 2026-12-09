@@ -218,6 +218,21 @@ $colors: (
 .spread-around { justify-content: space-around; }
 .spread-cap { color: $ink-light; font-size: 0.45em; opacity: 0.9; }
 .spread-cap.cap-above { margin-bottom: 0.75em; }
+/* .spread-md: medium-density list inside a .spread (session 2 7.1 "which
+   engine", session 3 rule-of-thumb / benchmark lists). The ol otherwise
+   inherits the slide's 28.9px base font and outgrows the 56%-capped spread
+   box, spilling into a trailing callout. Compact the list so it fits. */
+.reveal .slides section.inv .spread-md ol {
+  font-size: 0.72em;
+  line-height: 1.32;
+  margin: 0;
+}
+.reveal .slides section.inv .spread-md li {
+  margin: 0 0 0.4em;
+}
+.reveal .slides section.inv .spread-md li:last-child {
+  margin-bottom: 0.3em;
+}
 /* ---------------- Session-arc stepper ("where you are") --------------- */
 /* A compact 3-session course-arc indicator for the map slides. Each step is
    an accent-coloured pill; the .current step is filled + bold, past steps are
@@ -1594,6 +1609,13 @@ $colors: (
 .reveal .slides section.inv > table th,
 .reveal .slides section.inv > table td {
   padding: 0.22em 0.6em;
+}
+/* 2.2 "mirai ⇄ future: a mapping" — the six-row table ends at ~408.8 with only
+   9px before the closing callout; give the table real breathing room below.
+   Scoped to this slide's section id so other markdown tables (session 3) keep
+   their current gap. */
+.reveal .slides section#mirai-future-a-mapping > table {
+  margin-bottom: 1.4em;
 }
 
 /* {gt} tables ignore the generic .cell-output-display rule above: gt ships
