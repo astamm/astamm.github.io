@@ -553,6 +553,25 @@ obj_size(Xs)          # 200.00 MB  →  824 B
 System time collapses — the kernel stopped memcpy-ing gigabytes. Near-zero user/system CPU: the workers *read in place*.
 :::
 
+## Your turn: share the big object {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+One write, many readers — zero copies:
+
+::: {.codewindow .r name="share-yourturn.R"}
+```r
+library(mori)
+
+Xs <- share(X)          # 200 MB → ~1 KB handle
+obj_size(Xs)            # the shared handle, not the data
+
+mirai_map(1:8, \(i) boot_mean(Xs))[]   # 8 workers, same pages
+```
+:::
+
+::: {.callout-desc .fragment}
+The handle is a **tiny reference** — `obj_size()` collapses (200 MB → ~1 KB) because the 200 MB live once, in shared memory, read *in place* by every worker. Send `big` as-is vs shared and compare RAM; then benchmark the shared vs copied bootstrap — Open **Lab 1 → Part 3: "the memory wall"**, Tasks 5–7.
+:::
+
 ## How shares travel {.inv}
 
 Shared objects serialize as **tiny references**, not copies:
