@@ -121,7 +121,7 @@ Two families of packages — and the parallelism lives exactly where they iterat
 :::
 
 ::: {.callout-desc .fragment}
-Same rule of thumb as Sessions 1–2: **the parallelism lives in the loop, and the engine behind it is whatever sits underneath** — mirai for purrr, future *or* mirai for tune.
+Same rule of thumb as Sessions 1–2: **the parallelism lives in the loop** — mirai for purrr, future *or* mirai for tune.
 :::
 
 # purrr: iteration without for loops
