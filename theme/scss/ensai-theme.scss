@@ -750,6 +750,16 @@ $colors: (
   width: 920px;
   height: auto;
 }
+/* Stack strip (2.4): compact horizontal transport layers. */
+.stack-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+.stack-stage img {
+  width: 640px;
+  height: auto;
+}
 
 /* ---------------- 4-rung hardware ladder (slide "laptop → HPC") --------- */
 /* One image card per rung in a row; each card wraps its caption + picture
