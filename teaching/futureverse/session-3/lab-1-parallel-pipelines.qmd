@@ -1,0 +1,15 @@
+---
+title: "Lab 1 · parallel pipelines"
+format: html
+toc: false
+sidebar: futureverse
+---
+
+Work through the lab directly on this page, or download the source to run it in
+your own workspace.
+
+[Download source (Qmd)](_labs/lab-1-parallel-pipelines.qmd){.btn .btn-primary}
+
+```{r}
+#| child: "_labs/lab-1-parallel-pipelines.qmd"
+```
