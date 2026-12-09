@@ -598,3 +598,18 @@ Take-home for the lab:
 Three sessions, one thread: **futures are the abstraction, mirai is the engine, and the tools you already use are where the parallelism shows up.** Start with `plan()`, add `in_parallel()` where the iterations are small, and let tune worry about the rest.
 :::
 
+## References {.inv .unnumbered}
+
+::: {.refs-list .refs-compact}
+- **purrr 1.1.0 announcement** — native `in_parallel()` adverb. [https://www.tidyverse.org/blog/2025/08/purrr-1-1-0/](https://www.tidyverse.org/blog/2025/08/purrr-1-1-0/)
+- Gao, C. (2026). **mirai: Minimalist Async Evaluation Framework for R.** R package version 2.7.4. [https://mirai.r-lib.org](https://mirai.r-lib.org)
+- **mirai remote daemons** (HPC via SSH/sbatch) — [https://mirai.r-lib.org/articles/mirai.html#remote-daemons](https://mirai.r-lib.org/articles/mirai.html#remote-daemons)
+- **tidymodels** — model, workflow & tune documentation. [https://www.tidymodels.org](https://www.tidymodels.org)
+- Kuhn, M. & Silge, J. (2022). **Tidy Modeling with R.** [https://www.tmwr.org](https://www.tmwr.org)
+- **tune: parallel_over** control — [https://tune.tidymodels.org/reference/control_grid.html](https://tune.tidymodels.org/reference/control_grid.html)
+- Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*, 13(2), 208–227. [https://doi.org/10.32614/RJ-2021-048](https://doi.org/10.32614/RJ-2021-048)
+- future{,apply,furrr,progressr} (Session 1) — [https://www.futureverse.org](https://www.futureverse.org)
+:::
+
+<p class="refs-credit">Hex logo designs: purrr, tidymodels, tune, recipes, parsnip, workflows, rsample package artwork, © RStudio / Posit PBC (MIT).</p>
+
