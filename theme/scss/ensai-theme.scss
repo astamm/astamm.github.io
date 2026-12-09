@@ -3071,6 +3071,12 @@ $colors: (
   margin: 0;
 }
 
+/* 5.1 "the three-knob summary" (session 3): the spread ends ~26px above the
+   closing callout; give it more breathing room. */
+.reveal .slides section#the-three-knob-summary > .callout-desc {
+  margin-top: 1.6em;
+}
+
 /* 5.5 "Serialized": intro + why-bytes line + 4-line codewindow + dense
    callout. Compact to keep the callout above the footer band. */
 .reveal .slides section.inv.serialize-slide > .codewindow {
