@@ -1644,6 +1644,38 @@ $colors: (
   color: $review;
   white-space: pre-wrap;
 }
+/* Aligned transcripts (2.5+): the `aligned` knitr engine emits one grid row
+   per source line, with that line's console output in the right cell. Code
+   inherits the window's brand-token colors via .codewindow code span.*; the
+   output cell uses the console-output hue ($review) like a real cell. */
+.reveal .al-chunk {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.reveal .al-chunk .al-row {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 1.6em;
+  align-items: baseline;
+}
+.reveal .al-chunk .al-src pre,
+.reveal .al-chunk .al-out pre {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  white-space: pre-wrap;
+}
+.reveal .al-chunk .al-src code {
+  color: $ink-light;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: inherit;
+  line-height: inherit;
+}
+.reveal .al-chunk .al-out pre {
+  color: $review;
+}
 
 /* ---------------- Rendered qmd-report cards ---------------------------- */
 /* Slide 4.2 of RR session 1 shows a real rendered report (the output of

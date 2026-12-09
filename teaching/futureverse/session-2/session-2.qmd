@@ -40,6 +40,7 @@ format:
 library(future)
 library(mirai)
 plan(sequential)
+source("aligned-chunk.R")
 
 # capture a call's output lines in the order they are produced, for live demo panels
 cnd_capture <- function(expr) {
@@ -245,11 +246,8 @@ The core loop of mirai — start work, keep the handle, collect later:
 
 ::: {.codewindow}
 ::: {.editor .r name="async.R"}
-```{r}
+```{aligned}
 #| label: feat-async
-#| echo: true
-#| output-location: column
-#| results: hold
 daemons(4)                           # 4 background R processes
 m <- mirai({Sys.sleep(0.5); 6 * 7})  # returns immediately
 unresolved(m)                        # TRUE — still running
