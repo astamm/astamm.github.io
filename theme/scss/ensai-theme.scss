@@ -594,7 +594,7 @@ $colors: (
    compact default (reuse the session-2 "which engine" scale) — the list is
    short enough that the credit line and canvas still fit. */
 .reveal .slides section.inv#references .refs-list.refs-compact ul {
-  font-size: 0.82em !important;
+  font-size: 0.88em !important;
   line-height: 1.4;
 }
 .reveal .slides section.inv#references .refs-list.refs-compact li {
@@ -723,16 +723,17 @@ $colors: (
 /* Session-3 table + callout slides that open with a hex-row (4.1 "modeling
    as a loop", 4.2 "one split", 4.3 "spec vs recipe"): the lone hex row's
    tall margins + 120px imgs eat ~350px of the 700px canvas and push the
-   trailing callout off-slide. Float the row out of flow — absolute, top
-   right — so the hexes stay as identity markers without consuming layout
-   height on these dense table slides. (Captions are hidden; the artwork
-   carries the names.) */
+   trailing callout off-slide. Shrink the hexes down to a discrete strip
+   (header-height + a little) and edge them to the right, so the tables keep
+   the full canvas width; the hexes act as identity markers that no longer
+   consume layout height. (Captions are hidden; the artwork carries the
+   names.) */
 .reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone,
 .reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone,
 .reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone {
   position: absolute;
-  top: 100px;
-  right: 6%;
+  top: 78px;
+  right: 5%;
   margin: 0;
   z-index: 2;
 }
@@ -744,18 +745,12 @@ $colors: (
 .reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone .hex img,
 .reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone .hex img,
 .reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone .hex img {
-  width: 60px;
+  width: 44px;
 }
 .reveal .slides section#modeling-as-a-loop > .hex-row.hex-row-lone .hex-cap,
 .reveal .slides section#one-split-then-loop-over-resamples > .hex-row.hex-row-lone .hex-cap,
 .reveal .slides section#spec-vs-recipe-two-pipelines-one-workflow > .hex-row.hex-row-lone .hex-cap {
   display: none;
-}
-/* Content below the floated hex row must clear it — give the table /
-   codewindow a right inset so the hexes never overlap it on narrow wraps. */
-.reveal .slides section#modeling-as-a-loop > table,
-.reveal .slides section#one-split-then-loop-over-resamples > .codewindow {
-  margin-right: 260px;
 }
 /* Packages without an official hex: monospace rounded pill badge. */
 .reveal .slides section.inv .hex-row .hex.badge {
@@ -1689,14 +1684,17 @@ $colors: (
    size and tighten the callout so the pair still fits the 700px canvas. */
 .reveal .slides section#furrr-vs-in_parallel > table {
   font-size: 0.9em;
-  margin: 0.3em 0 1.05em;
+  margin: 0.3em 0 0.9em;
 }
 .reveal .slides section#furrr-vs-in_parallel > table td,
 .reveal .slides section#furrr-vs-in_parallel > table th {
-  padding: 0.22em 0.6em;
+  padding: 0.18em 0.6em;
 }
+/* The callout is 3 lines at the base size; the fixed 0.55em cap loses real
+   legibility on the 1280px canvas, so drop it — the base 0.9em size still
+   fits the 4-line allowance and the 700px canvas. */
 .reveal .slides section#furrr-vs-in_parallel > .callout-desc {
-  font-size: 0.55em;
+  margin-top: 0.4em;
 }
 
 /* Session-3 numbered lists (3.8 rule of thumb, 4.6 benchmark numbers, 5.1
@@ -1727,12 +1725,16 @@ $colors: (
   margin-bottom: 0.25em;
 }
 /* The base .spread + .callout-desc margin (0.9em) pushes 3.8/4.6/5.1's closing
-   note to the exact 700px edge; the taller list box already provides the gap,
-   so tighten it on these slides. */
+   note toward the 700px edge, but the taller list box already provides the
+   gap. 3.8 and 4.6 sit fine at 0.3em; 5.1 (with its section folio header
+   above) needs the callout pulled up to ~2 lines above the footer — exact
+   plumb line set per slide. */
 .reveal .slides section#the-rule-of-thumb > .callout-desc,
-.reveal .slides section#how-the-numbers-shake-out > .callout-desc,
-.reveal .slides section#the-three-knob-summary > .callout-desc {
+.reveal .slides section#how-the-numbers-shake-out > .callout-desc {
   margin-top: 0.3em;
+}
+.reveal .slides section#the-three-knob-summary > .callout-desc {
+  margin-top: 0.9em;
 }
 
 /* {gt} tables ignore the generic .cell-output-display rule above: gt ships
@@ -3173,9 +3175,13 @@ $colors: (
 }
 
 /* 5.1 "the three-knob summary" (session 3): the spread ends ~26px above the
-   closing callout; give it more breathing room. */
+   closing callout; the wider 1.6em margin (plus the 0.3em from the numbered-
+   list block above) pushes the callout to the canvas edge, and with the
+   section header it does not fit. Prioritize the callout: pull the list box
+   in via the smaller margin (folio head above the list already clears it),
+   so the callout pulls up to ~2 lines above the footer band. */
 .reveal .slides section#the-three-knob-summary > .callout-desc {
-  margin-top: 1.6em;
+  margin-top: 0.9em;
 }
 
 /* 5.5 "Serialized": intro + why-bytes line + 4-line codewindow + dense

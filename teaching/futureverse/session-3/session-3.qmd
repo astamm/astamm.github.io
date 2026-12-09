@@ -370,7 +370,7 @@ Note the `x = x` — the data must travel with the function. Open **Lab 1 → Pa
 
 ## furrr vs in_parallel {.inv}
 
-Both do **parallel map** — different engines, different trade-offs:
+Two parallel maps, two engines:
 
 | | `furrr::future_map()` | `purrr::in_parallel()` |
 |---|---|---|
@@ -381,7 +381,7 @@ Both do **parallel map** — different engines, different trade-offs:
 | Ecosystem | full futureverse | purrr + mirai |
 
 ::: {.callout-desc .fragment}
-purrr chose **mirai over future** — the authors note the designs "differ at a fundamental level", and credit Henrik's futureverse for pushing the ecosystem forward. Rough guide: **`future_map()`** when you want future's automatic globals/backends; **`in_parallel()`** when you want minimal overhead.
+purrr chose **mirai over future** — the designs "differ at a fundamental level". Rough guide: **`future_map()`** when you want future's automatic globals/backends; **`in_parallel()`** when you want minimal overhead.
 :::
 
 ## To the cluster {.inv .tight}
