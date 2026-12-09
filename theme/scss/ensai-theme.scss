@@ -1701,16 +1701,19 @@ $colors: (
 /* Aligned transcripts (2.5+): the `aligned` knitr engine emits one grid row
    per source line, with that line's console output in the right cell. Code
    inherits the window's brand-token colors via .codewindow code span.*; the
-   output cell uses the console-output hue ($review) like a real cell. */
+   output cell uses the console-output hue ($review) like a real cell. The
+   chunk itself is the grid so every output starts at the SAME left edge (a
+   fixed code column), like a real console transcript. */
 .reveal .al-chunk {
-  font-size: 16px;
-  line-height: 1.5;
-}
-.reveal .al-chunk .al-row {
   display: grid;
   grid-template-columns: max-content 1fr;
   column-gap: 1.6em;
   align-items: baseline;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.reveal .al-chunk .al-row {
+  display: contents;
 }
 .reveal .al-chunk .al-src pre,
 .reveal .al-chunk .al-out pre {

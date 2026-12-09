@@ -248,8 +248,8 @@ The core loop of mirai — start work, keep the handle, collect later:
 #| label: feat-async
 daemons(4)                           # 4 background R processes
 m <- mirai({Sys.sleep(0.5); 6 * 7})  # returns immediately
-unresolved(m)                        # TRUE — still running
-m[]                                  # block until done: 42
+unresolved(m)                        # still running
+m[]                                  # block until done
 daemons(0)                           # shut down
 ```
 :::
@@ -271,7 +271,7 @@ daemons(4)
 res <- mirai_map(1:100, \(x) x * 2)[]   # list: one entry per element
 length(res)                             # 100
 flat <- mirai_map(1:100, \(x) x * 2)[.flat]   # collected as a vector
-flat[1:10]                              # 2 4 6 ... 20
+flat[1:10]                              # first ten
 daemons(0)                              # shut down
 ```
 :::
@@ -310,7 +310,7 @@ Work that can't finish shouldn't hold you hostage — mirai can stop or time it 
 ```{aligned}
 #| label: feat-cancel
 m <- mirai({ Sys.sleep(2); 42 }, .timeout = 120)  # ms
-m[]            # errorValue/try-error: "Timed out"
+m[]            # errorValue: "Timed out"
 m2 <- mirai({ Sys.sleep(2); 42 })   # queued, not yet running
 stop_mirai(m2)                      # cancel it
 m2[]           # errorValue
@@ -372,7 +372,7 @@ daemons(2, seed = 1L)
 r1 <- mirai(runif(5))[]
 daemons(0); daemons(2, seed = 1L)   # relaunch same seed
 r2 <- mirai(runif(5))[]
-identical(r1, r2)                    # TRUE
+identical(r1, r2)                    # identical re-run
 daemons(0)
 ```
 :::
@@ -414,8 +414,8 @@ Launch independent worker pools and route tasks by name — compute profiles kee
 #| label: feat-profiles
 daemons(2, .compute = "p_a")            # one fleet
 daemons(2, .compute = "p_b")            # another, independent
-mirai({ 6 * 7 }, .compute = "p_a")[]    # 42, routed to p_a
-mirai({ 6 * 7 }, .compute = "p_b")[]    # 42, routed to p_b
+mirai({ 6 * 7 }, .compute = "p_a")[]    # routed to p_a
+mirai({ 6 * 7 }, .compute = "p_b")[]    # routed to p_b
 daemons(0)                              # shut down
 ```
 :::
@@ -434,7 +434,7 @@ Use cases: a **fast** 2-`nproc` fleet for small tasks + a **slow** big fleet for
 ```{aligned}
 #| label: feat-cluster
 cl <- parallel::makeCluster(2, type = "MIRAI")   # a mirai fleet
-parallel::parLapply(cl, 1:4, \(i) i^2)           # 1 4 9 16
+parallel::parSapply(cl, 1:4, \(i) i^2)           # squares
 parallel::stopCluster(cl)
 ```
 :::
@@ -651,7 +651,7 @@ Channels are the plumbing under `mizu_submit()` / `mizu_map()`: tasks travel as 
 library(mizu)
 p <- mizu_pool(n_workers = 4L)
 res <- mizu_collect(mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1)))
-res                              # 2 4 6 8 10 — typed by .template
+res                              # typed by .template
 mizu_pool_stop(p)
 ```
 :::

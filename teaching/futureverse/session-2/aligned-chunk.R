@@ -69,11 +69,13 @@ render_aligned <- function(code) {
   for (b in blocks) {
     src_lines <- strsplit(b$src, "\n", fixed = TRUE)[[1]]
     out_txt <- paste(b$out, collapse = "\n")
-    out_lines <- if (nzchar(out_txt)) strsplit(out_txt, "\n", fixed = TRUE)[[1]] else character()
-    n <- max(length(src_lines), length(out_lines), 1L)
+    n <- max(length(src_lines), 1L)
     for (i in seq_len(n)) {
-      s <- if (i <= length(src_lines)) src_lines[i] else ""
-      o <- if (i <= length(out_lines)) out_lines[i] else ""
+      s <- src_lines[i]
+      # the whole output block rides on the statement's last source line so
+      # multi-line console output stays one coherent cell (one grid row per
+      # source line, not per output line)
+      o <- if (i == n) out_txt else ""
       shtml <- if (nzchar(s)) hl_line(s) else ""
       ohtml <- if (nzchar(o)) htmltools::htmlEscape(o) else ""
       rows <- c(rows, sprintf(
