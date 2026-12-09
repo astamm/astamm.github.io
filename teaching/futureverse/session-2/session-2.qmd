@@ -503,24 +503,8 @@ shared_name(Xs)                      # "mori_<id>" — workers map the key
 
 ## The 8 × 200 MB problem, solved {.inv}
 
-<div class="tile-stage">
-<div class="tile-panel">
-<div class="tile-cue">without mori</div>
-<div class="tile-grid" style="grid-template-columns: repeat(8,1fr);">
-<div class="tile-row">
-<div class="tile" style="background:#4A5899">1.6GB</div>
-</div>
-</div>
-</div>
-<div class="tile-arrow"><span class="cap">share()</span>→</div>
-<div class="tile-panel">
-<div class="tile-cue">with mori · one write, 8 readers</div>
-<div class="tile-grid" style="grid-template-columns: repeat(8,1fr);">
-<div class="tile-row">
-<div class="tile" style="background:#2E7D6B">200MB</div>
-</div>
-</div>
-</div>
+<div class="share-stage">
+<img src="images/share-once.svg" width="860" alt="Without mori, 8 workers each copy the 200 MB object into 1.6 GB of RAM; with mori, one shared 200 MB segment is read in place by 8 workers and system CPU stays near zero.">
 </div>
 
 ::: {.codewindow .r name="mori-results.R"}

@@ -1,0 +1,74 @@
+<svg viewBox="0 0 920 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Without mori, 8 workers each copy the 200 MB object into 1.6 GB of RAM; with mori, one shared 200 MB segment is read in place by 8 workers and system CPU stays near zero.">
+  <defs>
+    <marker id="so-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="rgba(134,217,196,0.9)"/>
+    </marker>
+  </defs>
+
+  <!-- LEFT: without mori -->
+  <text x="235" y="20" fill="rgba(255,255,255,0.9)" font-family="sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">without mori</text>
+  <rect x="70" y="32" width="150" height="46" rx="10" fill="rgba(74,88,153,0.18)" stroke="#4A5899" stroke-width="2"/>
+  <text x="145" y="58" fill="#AAB3C5" font-family="monospace" font-size="12.5" text-anchor="middle">8 workers</text>
+  <!-- copies stack -->
+  <rect x="242" y="58" width="120" height="20" rx="6" fill="rgba(74,88,153,0.35)" stroke="#4A5899" stroke-width="1"/>
+  <rect x="242" y="53" width="120" height="20" rx="6" fill="rgba(74,88,153,0.5)" stroke="#4A5899" stroke-width="1"/>
+  <rect x="242" y="48" width="120" height="20" rx="6" fill="rgba(74,88,153,0.7)" stroke="#4A5899" stroke-width="1"/>
+  <text x="302" y="45" fill="#AAB3C5" font-family="monospace" font-size="11.5" text-anchor="middle">1.6 GB</text>
+  <text x="302" y="73" fill="rgba(170,179,197,0.65)" font-family="sans-serif" font-size="10" text-anchor="middle">8 copies in RAM</text>
+  <text x="145" y="98" fill="rgba(255,183,77,0.9)" font-family="sans-serif" font-size="11.5" text-anchor="middle">system CPU: 12.89 s</text>
+
+  <!-- share arrow -->
+  <text x="415" y="80" fill="#86D9C4" font-family="monospace" font-size="13.5" font-weight="600" text-anchor="middle">share()</text>
+  <path d="M400,88 L430,88" fill="none" stroke="rgba(134,217,196,0.9)" stroke-width="2.5" marker-end="url(#so-arrow)"/>
+
+  <!-- RIGHT: with mori -->
+  <text x="695" y="20" fill="rgba(255,255,255,0.9)" font-family="sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">with mori · one write, 8 readers</text>
+  <rect x="560" y="32" width="270" height="46" rx="10" fill="rgba(46,125,107,0.18)" stroke="#2E7D6B" stroke-width="2"/>
+  <text x="695" y="50" fill="#86D9C4" font-family="monospace" font-size="13.5" font-weight="600" text-anchor="middle">200 MB</text>
+  <text x="695" y="68" fill="rgba(134,217,196,0.75)" font-family="sans-serif" font-size="10.5" text-anchor="middle">shared segment · written once</text>
+  <!-- read pulses fanned to reader dots below -->
+  <g stroke="rgba(134,217,196,0.35)" stroke-width="1.5" stroke-dasharray="3 4">
+    <line id="sp1" x1="575" y1="78" x2="520" y2="112"/><line id="sp2" x1="610" y1="78" x2="585" y2="112"/>
+    <line id="sp3" x1="645" y1="78" x2="650" y2="112"/><line id="sp4" x1="680" y1="78" x2="715" y2="112"/>
+    <line id="sp5" x1="715" y1="78" x2="780" y2="112"/><line id="sp6" x1="750" y1="78" x2="845" y2="112"/>
+    <line id="sp7" x1="785" y1="78" x2="910" y2="112"/>
+  </g>
+  <!-- read pulses: a green dot travels down each fan line, staggered -->
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp1"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="0.3s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" begin="0.3s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp2"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="0.6s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp3"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="0.9s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" begin="0.9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp4"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp5"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="1.5s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" begin="1.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp6"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="1.8s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp7"/></animateMotion>
+  </circle>
+  <g fill="rgba(134,217,196,0.9)" font-family="monospace" font-size="10.5" text-anchor="middle">
+    <text x="500" y="122">r1</text><text x="565" y="122">r2</text><text x="630" y="122">r3</text><text x="695" y="122">r4</text>
+    <text x="760" y="122">r5</text><text x="825" y="122">r6</text><text x="890" y="122">r7</text>
+    <circle cx="695" cy="116" r="8" fill="none" stroke="rgba(134,217,196,0.85)" stroke-width="1.5" opacity="0">
+      <animate attributeName="opacity" values="0.8;0" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="8;18" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <text x="695" y="136" fill="rgba(134,217,196,0.9)" font-family="sans-serif" font-size="11.5" text-anchor="middle">system CPU: ≈ 0 s — read in place</text>
+</svg>

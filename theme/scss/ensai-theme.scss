@@ -772,6 +772,18 @@ $colors: (
   width: 700px;
   height: auto;
 }
+/* Share-once contrast (4.2): without mori copies pile into 1.6 GB with busy
+   system CPU; with mori one shared segment is read in place. SMIL inside the
+   SVG; this rule only sizes it. */
+.share-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.share-stage img {
+  width: 700px;
+  height: auto;
+}
 
 /* ---------------- 4-rung hardware ladder (slide "laptop → HPC") --------- */
 /* One image card per rung in a row; each card wraps its caption + picture
