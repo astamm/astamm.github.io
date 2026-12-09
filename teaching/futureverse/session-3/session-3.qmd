@@ -471,41 +471,54 @@ The trade-off is preprocessing: "resamples" does it once per resample; "everythi
 
 ## The two strategies, side by side {.inv}
 
-With 5 folds × 7 configurations:
+With 5 folds × 7 configurations — the same 35 fits, two ways of slicing them:
 
 <div class="tile-stage">
 <div class="tile-panel">
 <div class="tile-cue">parallel_over = "resamples"</div>
-<div class="tile-grid" style="grid-template-columns: repeat(5,1fr);">
+<div class="tile-grid">
 <div class="tile-row">
-<div class="tile" style="background:#2E7D6B">fold 1<br><small>7 models</small></div>
-<div class="tile" style="background:#4A5899">fold 2<br><small>7 models</small></div>
-<div class="tile" style="background:#E8A33D">fold 3<br><small>7 models</small></div>
-<div class="tile" style="background:#8B94A0">fold 4<br><small>7 models</small></div>
-<div class="tile" style="background:#6C7A89">fold 5<br><small>7 models</small></div>
+<div class="tile tile-lane" style="background:#2E7D6B">fold 1 · 7 configs</div>
+</div>
+<div class="tile-row">
+<div class="tile tile-lane" style="background:#4A5899">fold 2 · 7 configs</div>
+</div>
+<div class="tile-row">
+<div class="tile tile-lane" style="background:#E8A33D">fold 3 · 7 configs</div>
+</div>
+<div class="tile-row">
+<div class="tile tile-lane" style="background:#8B94A0">fold 4 · 7 configs</div>
+</div>
+<div class="tile-row">
+<div class="tile tile-lane" style="background:#6C7A89">fold 5 · 7 configs</div>
 </div>
 </div>
 </div>
-<div class="tile-arrow fragment" data-fragment-index="1"><span class="cap">max 5 workers</span>→</div>
+<div class="tile-arrow fragment" data-fragment-index="1"><span class="cap">5 lanes → 5 workers</span>→</div>
 <div class="tile-panel fragment" data-fragment-index="1">
-<div class="tile-cue">parallel_over = "everything"</div>
-<div class="tile-grid" style="grid-template-columns: repeat(5,1fr);">
+<div class="tile-cue">parallel_over = "everything" · 35 tasks</div>
+<div class="tile-grid tile-grid-sm">
 <div class="tile-row">
-<div class="tile" style="background:#2E7D6B">f1·c1</div><div class="tile" style="background:#4A5899">f1·c2</div><div class="tile" style="background:#E8A33D">f1·c3</div>
-<div class="tile" style="background:#8B94A0">f2·c1</div><div class="tile" style="background:#6C7A89">f2·c2</div>
-<div class="tile" style="background:#2E7D6B">f3·c1</div><div class="tile" style="background:#4A5899">f3·c2</div><div class="tile" style="background:#E8A33D">f3·c3</div>
-<div class="tile" style="background:#8B94A0">f4·c1</div><div class="tile" style="background:#6C7A89">f4·c2</div>
+<div class="tile" style="background:#2E7D6B">f1c1</div><div class="tile" style="background:#4A5899">f1c2</div><div class="tile" style="background:#E8A33D">f1c3</div><div class="tile" style="background:#8B94A0">f1c4</div><div class="tile" style="background:#6C7A89">f1c5</div><div class="tile" style="background:#2E7D6B">f1c6</div><div class="tile" style="background:#4A5899">f1c7</div>
 </div>
 <div class="tile-row">
-<div class="tile" style="background:#2E7D6B">f5·c1</div><div class="tile" style="background:#4A5899">f5·c2</div><div class="tile" style="background:#E8A33D">f5·c3</div><div class="tile" style="background:#8B94A0">f1·c4</div><div class="tile" style="background:#6C7A89">f2·c4</div>
-<div class="tile" style="background:#2E7D6B">f3·c4</div><div class="tile" style="background:#4A5899">f4·c4</div><div class="tile" style="background:#E8A33D">f5·c4</div><div class="tile" style="background:#8B94A0">f1·c5</div><div class="tile" style="background:#6C7A89">f2·c5</div>
+<div class="tile" style="background:#E8A33D">f2c1</div><div class="tile" style="background:#8B94A0">f2c2</div><div class="tile" style="background:#6C7A89">f2c3</div><div class="tile" style="background:#2E7D6B">f2c4</div><div class="tile" style="background:#4A5899">f2c5</div><div class="tile" style="background:#E8A33D">f2c6</div><div class="tile" style="background:#8B94A0">f2c7</div>
+</div>
+<div class="tile-row">
+<div class="tile" style="background:#6C7A89">f3c1</div><div class="tile" style="background:#2E7D6B">f3c2</div><div class="tile" style="background:#4A5899">f3c3</div><div class="tile" style="background:#E8A33D">f3c4</div><div class="tile" style="background:#8B94A0">f3c5</div><div class="tile" style="background:#6C7A89">f3c6</div><div class="tile" style="background:#2E7D6B">f3c7</div>
+</div>
+<div class="tile-row">
+<div class="tile" style="background:#4A5899">f4c1</div><div class="tile" style="background:#E8A33D">f4c2</div><div class="tile" style="background:#8B94A0">f4c3</div><div class="tile" style="background:#6C7A89">f4c4</div><div class="tile" style="background:#2E7D6B">f4c5</div><div class="tile" style="background:#4A5899">f4c6</div><div class="tile" style="background:#E8A33D">f4c7</div>
+</div>
+<div class="tile-row">
+<div class="tile" style="background:#8B94A0">f5c1</div><div class="tile" style="background:#6C7A89">f5c2</div><div class="tile" style="background:#2E7D6B">f5c3</div><div class="tile" style="background:#4A5899">f5c4</div><div class="tile" style="background:#E8A33D">f5c5</div><div class="tile" style="background:#8B94A0">f5c6</div><div class="tile" style="background:#6C7A89">f5c7</div>
 </div>
 </div>
 </div>
 </div>
 
 ::: {.callout-desc .fragment}
-"Everything" creates 35 addressable tasks — up to 35 workers can run at once, but the recipe gets re-prepped per task.
+"Everything" flattens the two loops into one list of 35 addressable tasks — up to 35 workers can run at once, but the recipe gets re-prepped per task.
 :::
 
 ## How the numbers shake out {.inv}
@@ -523,23 +536,37 @@ From tune's own benchmark — xgboost, 4,000 samples, 5-fold × 10 candidates, 1
 The default (`parallel_over = NULL`) picks `"resamples"` when there are several resamples, `"everything"` otherwise — a sensible automatic trade.
 :::
 
-## How tune parallelizes (the future link) {.inv}
+## How tune parallelizes (future ∧ mirai) {.inv}
 
-Modern tune uses **future** under the hood — it picks up whatever `plan()` you set:
+tune hedges both bets — if mirai daemons are up it uses them, otherwise it falls back to whatever `plan()` you set:
 
-::: {.codewindow .r name="tune-plan.R"}
+::: {.split-2}
+::: {.codewindow .r name="tune-mirai.R"}
 ```r
-library(future)
-plan(multisession, workers = 8)                 # or any future backend
-set.seed(123)
+# mirai path (preferred when daemons are live)
+library(mirai); daemons(8)
 
 tune_grid(wf, folds, grid = 10,
-          control = control_grid(parallel_over = "everything"))
+    control = control_grid(parallel_over = "everything"))
+
+daemons(0)
 ```
 :::
 
+::: {.codewindow .r name="tune-future.R"}
+```r
+# future path — any plan() backend
+library(future)
+plan(multisession, workers = 8)
+
+tune_grid(wf, folds, grid = 10,
+    control = control_grid(parallel_over = "everything"))
+```
+:::
+:::
+
 ::: {.callout-desc .fragment}
-The future connection ties the whole course together: tune → future → multisession / mirai_multisession / mizu_multisession / cluster… Same `tune_grid()` call, any engine. From Session 1: the futureverse API is the *layer* beneath your data-science tools.
+Inside, tune checks `mirai::status()` — if daemons are connected it schedules via mirai, else via future's `plan()`. Same `tune_grid()` call, either engine — which is why the course's two sessions both plug in here.
 :::
 
 # Choosing, and the takeaway
