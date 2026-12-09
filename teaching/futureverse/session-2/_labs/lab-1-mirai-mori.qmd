@@ -11,7 +11,8 @@ editor: source
 This lab puts the Session 2 deck into practice. You'll drive **`{mirai}`**
 directly — `daemons()`, `mirai()`, `m[]`, `mirai_map()` — then use
 **`{mori}`** (`share()`) to stop the process-memory wall from eating
-your RAM when big objects go to workers.
+your RAM when big objects go to workers, and finish on **`{mizu}`**,
+the thread-speed engine that skips the socket hop entirely.
 
 Tweak everything: worker counts, object sizes, task sizes. The point is
 to *feel* where the costs are.
@@ -184,7 +185,62 @@ t_shared
 **Q8.** Which was faster? By how much? Would you expect the gap to grow
 or shrink with more workers or a larger vector? Why?
 
-## Part 4: same futures, new engines
+## Part 4: mizu — thread-speed, same machine
+
+The deck's third engine skips the socket hop entirely: the *task itself*
+travels through shared memory. Same shape as mirai, different plumbing:
+
+```{r}
+library(mizu)
+
+p <- mizu_pool(n_workers = 4L)      # a pool of workers
+t <- mizu_submit(p, { 6 * 7 })      # async task, handle back
+mizu_collect(t)                     # 42
+mizu_pool_stop(p)                   # stop the pool
+```
+
+**Task 8.** Benchmark mirai vs mizu round-trip latency. The deck quotes
+~100 µs for mirai's trivial round trip and ~0.8 µs for mizu's — by how
+much is mizu faster on your machine?
+
+```{r}
+#| eval: false
+library(mirai)
+library(mizu)
+library(bench)
+
+daemons(4)
+t_mirai <- bench::mark(mirai("hello world")[], iterations = 500)
+daemons(0)
+
+p <- mizu_pool(n_workers = 4L)
+t_mizu <- bench::mark(mizu_collect(mizu_submit(p, "hello world")), iterations = 500)
+mizu_pool_stop(p)
+
+t_mirai
+t_mizu
+median(t_mirai$median) / median(t_mizu$median)   # speedup factor
+```
+
+**Q9.** Which parts of the round trip does mizu remove? When would the
+difference *not* matter — where is the socket hop a rounding error?
+
+**Task 9.** Map with `.template`, the same way the deck does. The
+*template* tells the channel the result layout up front:
+
+```{r}
+#| eval: false
+p <- mizu_pool(n_workers = 4L)
+res <- mizu_collect(mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1)))
+res                              # typed by .template
+mizu_pool_stop(p)
+```
+
+**Q10.** Why does the deck call mizu "one machine only"? Which of the
+three engines would you pick for a single laptop — and which for a Slurm
+cluster, and why?
+
+## Part 5: same futures, new engines
 
 Session 1's code keeps its shape when you swap backends:
 
@@ -193,7 +249,7 @@ library(future)
 library(future.apply)
 ```
 
-**Task 8.** Run the same `future_lapply()` under `multisession` and
+**Task 10.** Run the same `future_lapply()` under `multisession` and
 under `future.mirai::mirai_multisession`:
 
 ```{r}
@@ -210,7 +266,7 @@ t_ms
 t_mm
 ```
 
-**Q9.** Compare the timings. What does the deck say about mirai's
+**Q11.** Compare the timings. What does the deck say about mirai's
 overhead advantage? If `future.mirai` isn't installed for you, what
 would you expect and why?
 
@@ -221,6 +277,8 @@ would you expect and why?
 - `daemons(n)` → `mirai(...)` / `mirai_map(...)` → collect with `[]`
   → `daemons(0)`.
 - Share big objects with `mori::share()` *before* shipping them.
+- Same machine? `mizu_pool(n)` → `mizu_submit()` / `mizu_map()` → `mizu_collect()`
+  → `mizu_pool_stop()` for thread-speed.
 - Use `plan(future.mirai::mirai_multisession)` to get mirai's speed
   without leaving the futureverse API.
 
