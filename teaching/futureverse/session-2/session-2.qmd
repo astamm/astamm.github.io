@@ -742,6 +742,23 @@ Published numbers (M4 Pro, mizu 0.1.0 release benchmarks):
 Small tasks are where it shows: sub-microsecond round trips make *millions of tiny asks* feasible. Real workloads (release benchmarks A–D) speed up **6.7–8.1×** on mizu vs **1.4–6.4×** on mirai.
 :::
 
+## Your turn: thread-speed, same machine {.light .inv auto-animate=true background-color="#F1EEE6"}
+
+Pool, submit, collect — the same three-step shape, zero-copy inside:
+
+::: {.codewindow .r name="mizu-yourturn.R"}
+```r
+library(mizu)
+p <- mizu_pool(n_workers = 4L)
+res <- mizu_collect(mizu_map(p, 1:5, \(i) i * 2L, .template = integer(1)))
+mizu_pool_stop(p)
+```
+:::
+
+::: {.callout-desc .fragment}
+`.template` tells the channel the result layout up front — collection is typed and allocation-free, and that's how mizu gets sub-microsecond round trips. Benchmark mirai vs mizu latency yourself, then map over a task pool the way the deck does — Open **Lab 1 → Part 4: "mizu — thread-speed, same machine"**, Tasks 8 & 9. (Same machine only — that's the shared-memory contract.)
+:::
+
 ## R ⇄ Python, over the same channel {.inv}
 
 The water metaphor made literal — a Python process on the *same* shared-memory pipe:
