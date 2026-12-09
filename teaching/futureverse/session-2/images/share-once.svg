@@ -28,10 +28,14 @@
   <text x="695" y="68" fill="rgba(134,217,196,0.75)" font-family="sans-serif" font-size="10.5" text-anchor="middle">shared segment · written once</text>
   <!-- read pulses fanned to reader dots below -->
   <g stroke="rgba(134,217,196,0.35)" stroke-width="1.5" stroke-dasharray="3 4">
-    <line id="sp1" x1="575" y1="78" x2="520" y2="112"/><line id="sp2" x1="610" y1="78" x2="585" y2="112"/>
-    <line id="sp3" x1="645" y1="78" x2="650" y2="112"/><line id="sp4" x1="680" y1="78" x2="715" y2="112"/>
-    <line id="sp5" x1="715" y1="78" x2="780" y2="112"/><line id="sp6" x1="750" y1="78" x2="845" y2="112"/>
-    <line id="sp7" x1="785" y1="78" x2="910" y2="112"/>
+    <line id="sp1" x1="585" y1="78" x2="505" y2="112"/>
+    <line id="sp2" x1="615" y1="78" x2="560" y2="112"/>
+    <line id="sp3" x1="645" y1="78" x2="615" y2="112"/>
+    <line id="sp4" x1="675" y1="78" x2="670" y2="112"/>
+    <line id="sp5" x1="705" y1="78" x2="725" y2="112"/>
+    <line id="sp6" x1="735" y1="78" x2="780" y2="112"/>
+    <line id="sp7" x1="765" y1="78" x2="835" y2="112"/>
+    <line id="sp8" x1="795" y1="78" x2="890" y2="112"/>
   </g>
   <!-- read pulses: a green dot travels down each fan line, staggered -->
   <circle r="6" fill="#86D9C4">
@@ -62,13 +66,13 @@
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="1.8s" repeatCount="indefinite"/>
     <animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp7"/></animateMotion>
   </circle>
+  <circle r="6" fill="#86D9C4">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.04;0.08;0.14;0.18;1" dur="2.4s" begin="2.1s" repeatCount="indefinite"/>
+    <animateMotion dur="2.4s" begin="2.1s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.04;0.14;1"><mpath href="#sp8"/></animateMotion>
+  </circle>
   <g fill="rgba(134,217,196,0.9)" font-family="monospace" font-size="10.5" text-anchor="middle">
-    <text x="500" y="122">r1</text><text x="565" y="122">r2</text><text x="630" y="122">r3</text><text x="695" y="122">r4</text>
-    <text x="760" y="122">r5</text><text x="825" y="122">r6</text><text x="890" y="122">r7</text>
-    <circle cx="695" cy="116" r="8" fill="none" stroke="rgba(134,217,196,0.85)" stroke-width="1.5" opacity="0">
-      <animate attributeName="opacity" values="0.8;0" dur="2.2s" repeatCount="indefinite"/>
-      <animate attributeName="r" values="8;18" dur="2.2s" repeatCount="indefinite"/>
-    </circle>
+    <text x="505" y="122">r1</text><text x="560" y="122">r2</text><text x="615" y="122">r3</text><text x="670" y="122">r4</text>
+    <text x="725" y="122">r5</text><text x="780" y="122">r6</text><text x="835" y="122">r7</text><text x="890" y="122">r8</text>
   </g>
-  <text x="695" y="136" fill="rgba(134,217,196,0.9)" font-family="sans-serif" font-size="11.5" text-anchor="middle">system CPU: ≈ 0 s — read in place</text>
+  <text x="695" y="136" fill="rgba(134,217,196,0.9)" font-family="sans-serif" font-size="11.5" text-anchor="middle">system CPU: ≈ 0 s — 8 readers, one write, read in place</text>
 </svg>
