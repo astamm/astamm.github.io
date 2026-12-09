@@ -211,6 +211,10 @@ $colors: (
   align-items: flex-start;
 }
 .spread-evenly { justify-content: space-evenly; }
+/* The 7.1 "which engine" spread sits directly above its callout; the spread's
+   padding-bottom is consumed by space-evenly distribution, so add explicit
+   breathing room so the two never touch. */
+.reveal .slides section.inv .spread + .callout-desc { margin-top: 0.9em; }
 .spread-around { justify-content: space-around; }
 .spread-cap { color: $ink-light; font-size: 0.45em; opacity: 0.9; }
 .spread-cap.cap-above { margin-bottom: 0.75em; }
