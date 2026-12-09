@@ -454,14 +454,14 @@ Every process-based worker needs its *own* copy of anything it touches:
 ```r
 ## data assumed to be 200 MB
 ## 8 workers × 200 MB  =  1.6 GB of copies
-## (serialization + 8 separate allocations)
+## (your 200 MB + the 1.6 GB of copies = 1.8 GB in RAM)
 
 res <- future_lapply(patients, fit_model)   # shipped once PER worker
 ```
 :::
 
 <div class="copy-stage">
-<img src="images/copy-panic.svg" width="840" alt="A 200 MB object sends one amber copy to each of 8 workers in turn; a RAM meter fills to 1.6 GB as the copies land.">
+<img src="images/copy-panic.svg" width="840" alt="A 200 MB object sends one amber copy to each of 8 workers in turn; the 1.6 GB of copies fill the RAM meter.">
 </div>
 
 ::: {.callout-desc .fragment}
