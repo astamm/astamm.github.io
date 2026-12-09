@@ -65,7 +65,15 @@ Quarto extension mechanism) at the versions pinned in their `_extension.yml`
 files. Per-file integrity was checked by downloading the tagged upstream files
 and MD5-comparing.
 
-### 2a. `roughnotation/` (version 2.1.0) — vendored bundle of MIT library; ⚠ upstream extension has NO license
+> **Update (2026-12-09):** the deck only ever uses **codewindow** (the sole
+> entry under `revealjs-plugins`). `arrows`, `roughnotation`, and `zoom-vp`
+> were wired as `filters` but never invoked in the deck body, so they were
+> removed (commit `acb3400` — `git rm _extensions/emilhvitfeldt/{arrows,
+> roughnotation,zoom-vp}` and dropped from `session-2.qmd`). Sections 2a/2c/2d
+> are kept below for provenance; the only vendored EmilHvitfeldt extension
+> remaining is codewindow (§2b).
+
+### 2a. `roughnotation/` (version 2.1.0) — REMOVED 2026-12-09, for provenance only
 
 Files: `_extension.yml`, `_schema.yml`, `_snippets.json`, `rough.lua`,
 `rough.js`, `flourish-bridge.js`, `rough.css`, `assets/rough-notation.iife.js`.
@@ -80,14 +88,15 @@ Files: `_extension.yml`, `_schema.yml`, `_snippets.json`, `rough.lua`,
   from the upstream repo). The iife is a build of that library, with a small
   patch already applied upstream by the extension author (see extension NEWS:
   v2.2.0 fixed an undraw snap; our copy is the pre-2.2.0 v2.1.0 bundle).
-- ⚠ **Red flag A**: the extension repo `EmilHvitfeldt/quarto-roughnotation` has
+- ⚠ **Red flag A** (historical): the extension repo `EmilHvitfeldt/quarto-roughnotation` has
   **no LICENSE file** (checked root listing; README/NEWS/DEV.md mention no
   license). GitHub's default is all-rights-reserved; there is no explicit grant
   for the extension's own code (lua/js glue). Publishing it via `quarto add`
   signals intent to distribute, but that is not a license.
-- ⚠ **Red flag B**: the vendored `rough-notation.iife.js` carries **no embedded
-  MIT notice** (grep for `MIT|Preet` finds nothing). MIT requires the notice in
-  copies/substantial portions; the notice is currently preserved only upstream.
+- ⚠ **Red flag B** (historical): the vendored `rough-notation.iife.js` carried
+  **no embedded MIT notice** (grep for `MIT|Preet` finds nothing). MIT requires
+  the notice in copies/substantial portions; the notice is currently preserved
+  only upstream. Both flags are now moot — the extension is no longer shipped.
 
 ### 2b. `codewindow/` (version 1.6.0) — ⚠ upstream extension has NO license; one local patch
 
@@ -111,7 +120,7 @@ Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`.
   license is associated; treat as decorative UI chrome of the code-window plugin
   (same status as upstream). Flagged for awareness, see §4.
 
-### 2c. `zoom-vp/` (version 0.2.0) — ⚠ upstream extension has NO license
+### 2c. `zoom-vp/` (version 0.2.0) — REMOVED 2026-12-09, for provenance only
 
 Files: `_extension.yml` (0.2.0), `_schema.yml`, `_snippets.json`, `zoom-vp.js`,
 `zoom-vp.lua`.
@@ -125,7 +134,7 @@ Files: `_extension.yml` (0.2.0), `_schema.yml`, `_snippets.json`, `zoom-vp.js`,
 - The zoom math is original to the extension (implements van Wijk & Nuij's
   2003 zooming model, per header comment); not a copy of d3-zoom code.
 
-### 2d. `arrows/` (version 0.2.0) — ⚠ upstream extension has NO license
+### 2d. `arrows/` (version 0.2.0) — REMOVED 2026-12-09, for provenance only
 
 Files: `_extension.yml` (0.2.0), `_schema.yml`, `_snippets.json`, `arrows.lua`,
 `utils.lua`.
@@ -217,22 +226,20 @@ Files used by this deck (from session-2.qmd lines 19–31):
 
 ## 7. Red flags & items needing your sign-off
 
-1. **Four EmilHvitfeldt extension repos publish no license file** —
-   `quarto-roughnotation`, `quarto-revealjs-codewindow`, `quarto-revealjs-zoom`,
-   `quarto-arrows` (checked 2026-12-09: no LICENSE in any; repo API reports
-   license "NONE"/null). Under copyright law that defaults to all-rights-
-   reserved. The extensions are distributed for installation via `quarto add`
-   (the publisher's clear intent), and the site already distributes them today;
-   strictly, however, embedding them site-wide has no explicit license grant.
-   **Decision needed**: keep as-is (common community practice), or replace with
-   licensed alternatives / add a provenance+contact note / drop unused ones.
-   (Only `codewindow`, `tabset`, `arrows`, `roughnotation`, `zoom-vp` are wired
-   in the deck yml; `tabset` is MIT and fine.)
-2. **Missing MIT notice on vendored `rough-notation.iife.js`** — the underlying
-   RoughNotation library is MIT (© 2020 Preet Shihn), but the minified bundle
-   preserves no notice. To satisfy the MIT condition on redistribution, keep
-   the notice somewhere in-repo (e.g. a `NOTICE` line in this file or the
-   extension dir). Minor, easy to fix.
+1. **`codewindow` (the one used) publishes no license file** —
+   `quarto-revealjs-codewindow` (checked 2026-12-09: no LICENSE in the repo;
+   repo API reports license "NONE"/null). Under copyright law that defaults to
+   all-rights-reserved. The extension is distributed for installation via
+   `quarto add` (the publisher's clear intent), and consuming it that way —
+   loading its JS/CSS in a rendered page — is the standard community practice
+   for Quarto extensions. The other three EmilHvitfeldt extensions
+   (arrows/roughnotation/zoom-vp) raised the same question but were unused and
+   have been removed (commit `acb3400`), leaving codewindow as the only
+   vendored one; see §2b. **Accepted**: keep as-is, standard `quarto add` use.
+2. **Missing MIT notice on vendored `rough-notation.iife.js`** — Moot: the
+   extension is removed (commit `acb3400`), so the bundle is no longer shipped.
+   (Historical note: the underlying RoughNotation library is MIT © 2020 Preet
+   Shihn; if the extension is ever reinstated, preserve the notice in-repo.)
 3. **`codewindow.js` is a locally patched derivative** (fragment-ordering fix,
    lines 272–289) of an unlicensed upstream — the patch is fine in itself, but
    it enlarges the surface of the unlicensed-extension question in item 1, and
@@ -258,10 +265,10 @@ Files used by this deck (from session-2.qmd lines 19–31):
 | `images/dispatcher.svg`, `nanonext-stack.svg`, `copy-panic.svg`, `share-once.svg` | OK to embed as-is (original) |
 | `images/hex-mirai.svg`, `hex-mori.svg`, `hex-mizu.svg` | OK with attribution (official logos, MIT packages, author = Charlie Gao) |
 | `_extensions/mcanouil/tabset/*` (1.4.2) | OK to embed as-is (MIT, notice present) |
-| `_extensions/emilhvitfeldt/roughnotation/*` (2.1.0) | Bundled lib MIT but notice not preserved; extension itself unlicensed → sign-off |
-| `_extensions/emilhvitfeldt/codewindow/*` (1.6.0 + local patch) | Unlicensed extension → sign-off; local patch documented |
-| `_extensions/emilhvitfeldt/zoom-vp/*` (0.2.0) | Unlicensed extension → sign-off |
-| `_extensions/emilhvitfeldt/arrows/*` (0.2.0) | Unlicensed extension → sign-off |
+| `_extensions/emilhvitfeldt/roughnotation/*` (2.1.0) | Removed 2026-12-09 (unused); provenance in §2a |
+| `_extensions/emilhvitfeldt/codewindow/*` (1.6.0 + local patch) | No upstream license; standard `quarto add` use, accepted; local patch documented |
+| `_extensions/emilhvitfeldt/zoom-vp/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2c |
+| `_extensions/emilhvitfeldt/arrows/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2d |
 | `images/lmjl.jpg` | OK to embed as-is (owner's own logo) |
 | `resources/slidecrafting/*` (8 scripts + scss used) | OK to embed as-is (original) |
 | Quarto/reveal.js dist assets, Google Fonts (Jura), theme SCSS | OK (Quarto MIT/GPL; fonts referenced, not vendored) |
