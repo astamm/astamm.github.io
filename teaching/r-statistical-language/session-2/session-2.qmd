@@ -25,9 +25,6 @@ format:
       - codewindow
       - tabset
     filters:
-      - arrows
-      - roughnotation
-      - zoom-vp
       - ../../../resources/slidecrafting/code-pop.lua
     knitr:
       opts_chunk:
