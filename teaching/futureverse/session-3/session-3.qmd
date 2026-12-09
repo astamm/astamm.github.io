@@ -375,34 +375,76 @@ launch_remote(2, remote = remote_config())   # prints
 
 # tidymodels: modeling as a loop
 
-## The modeling pipeline {.inv}
+## Modeling as a loop {.inv}
 
-tidymodels makes "fit + evaluate + tune" a reproducible, iterable pipeline:
+Same job as a scikit-learn pipeline — tidymodels just names the pieces differently:
 
-::: {.codewindow .r name="tidymodels-101.R"}
+| sklearn | tidymodels | job |
+|---|---|---|
+| `train_test_split()` | `initial_split()` (rsample) | carve out a validation set |
+| `ColumnTransformer` / `Pipeline` | recipe + workflow | preprocessing as a pipeline |
+| estimator (`.fit()`) | parsnip spec + `set_engine()` | pick the model + engine |
+| `GridSearchCV` | `tune_grid()` | search hyperparameters |
+| `.predict()` | `predict()` | score new data |
+
+::: {.callout-desc .fragment}
+Same job, different vocabulary — and the parallelism you know from `GridSearchCV` lives in `tune_grid()`, the one step that is a loop.
+:::
+
+## One split, then loop over resamples {.inv}
+
+`initial_split()` once — then `vfold_cv()` makes the folds that `tune_grid()` iterates:
+
+::: {.codewindow .r name="rsample-split.R"}
 ```r
-library(tidymodels)   # parsnip, recipes, rsample, tune, yardstick, ...
+library(tidymodels)
 
-# 1. Recipe: preprocessing = a data transformation pipeline
-rec <- recipe(mpg ~ ., data = mtcars) |>
-  step_normalize(all_numeric_predictors())
+# once: train / validation
+split <- initial_split(mtcars, prop = 0.8)
+train <- training(split);  val <- testing(split)
 
-# 2. Spec: the model + engine, parameters marked as tunable
-spec <- linear_reg(penalty = tune()) |> set_engine("glmnet")
-
-# 3. Workflow: recipe + spec, one object
-wf <- workflow() |> add_recipe(rec) |> add_model(spec)
-
-# 4. Resamples: the evaluation grid
-folds <- vfold_cv(mtcars, v = 5)
-
-# 5. Tune: fit every candidate on every fold
-wf |> tune_grid(folds, grid = 5)
+# repeatedly: the resamples tune_grid() loops over
+folds <- vfold_cv(train, v = 5)
+#> #  5-fold cross-validation, A tibble: 5 × 2
+#>   splits         id
+#>   <list>         <chr>
+#> 1 <split [20/5]> Fold1
 ```
 :::
 
 ::: {.callout-desc .fragment}
-Every numbered step is a loop in disguise: the recipe steps run per column, `tune_grid()` runs **#candidates × #folds** fits — the count you collected in the brainstorm.
+The `splits` column is a list of row indices — the **resamples** are what `tune_grid()` loops over. That loop is the topic of this section.
+:::
+
+## Spec vs recipe: two pipelines, one workflow {.inv}
+
+sklearn mixes the two; tidymodels keeps **preprocessing** and **model/engine** as separate objects that a workflow combines:
+
+::: {.split-2}
+::: {.codewindow .r name="recipe.R"}
+```r
+# what happens to the data
+recipe(mpg ~ ., data = train) |>
+  step_normalize(all_numeric_predictors()) |>
+  step_dummy(all_nominal_predictors())
+```
+:::
+
+::: {.codewindow .r name="spec.R"}
+```r
+# what model runs, on which engine
+linear_reg(penalty = 0.1) |>
+  set_engine("glmnet")
+
+# or: random forest via ranger
+rand_forest(trees = 500) |>
+  set_engine("ranger")
+```
+:::
+:::
+
+::: {.callout-desc .fragment}
+Recipe = data, spec = model, **workflow** = the glue. Keep them separate and you can swap one side without touching the other — hyperparameters to tune are marked in the spec with `tune()`.
 :::
 
 ## Where tune hides its loops {.inv}
