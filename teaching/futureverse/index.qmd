@@ -79,7 +79,7 @@ subjects <- data.frame(
   ),
   lab = c(
     "[lab 1](session-1/lab-1-futureverse-1.html) · [lab 2](session-1/lab-2-futureverse-2.html)",
-    "[lab 1](session-2/_labs/lab-1-mirai-mori.qmd)",
+    "[lab 1](session-2/lab-1-mirai-mori.html)",
     "[lab 1](session-3/_labs/lab-1-parallel-pipelines.qmd)"
   )
 )
