@@ -564,8 +564,14 @@ $colors: (
   color: rgba($ink-light, 0.62);
   line-height: 1.35;
 }
-.reveal .slides section.inv .refs-list.refs-compact + .callout-desc {
+/* The refs list is followed by the hex-logo credit line, which in turn is
+   followed by the closing callout; the credit <p> breaks the refs + callout
+   adjacent-sibling selector, so put the breathing room on the credit itself. */
+.reveal .slides section.inv .refs-list.refs-compact + .refs-credit {
   margin-top: 0.9em;
+}
+.reveal .slides section.inv .refs-credit + .callout-desc {
+  margin-top: 1.1em;
 }
 
 /* Three-across variant of the qgrid (3.4 niceties row): narrower cards so the
