@@ -2,7 +2,7 @@
 
 Audit date: 2026-12-09. Scope: every vendored/bundled library and artwork used by
 `teaching/futureverse/session-2/session-2.qmd` and its shared dependencies
-(`_extensions/`, `resources/slidecrafting/`, `images/lmjl.jpg`, theme SCSS).
+(`_extensions/astdeck/`, `images/lmjl.jpg`, theme SCSS).
 Verdicts assume the deck is published openly on GitHub Pages (redistribution of
 page assets). MD5 hashes are given so the vendored copies can be re-verified
 against upstream.
@@ -178,11 +178,13 @@ Files: `_extension.yml` (1.4.2), `_schema.yml`, `_snippets.json`, `tabset.js`,
 
 ---
 
-## 5. `resources/slidecrafting/` — original in-repo helper scripts — OK to embed as-is
+## 5. `_extensions/astdeck/` — original in-repo helper scripts — OK to embed as-is
 
-Files used by this deck (from session-2.qmd lines 19–31):
+Files used by this deck via the `astdeck-revealjs` extension
+(`format: astdeck-revealjs` in session-2.qmd):
 `spread-script.html`, `mono-whitespace.html`, `logo-link.html`,
-`paper-adv-popup.html`, `styles_template.scss`, `code-pop.lua`.
+`paper-adv-popup.html`, `styles_template.scss`, `code-pop.lua` (plus the sim
+scripts bundled in the extension's `include-after-body:`).
 
 - Every file carries explanatory header comments in the deck author's own voice
   describing deck-specific behaviors (e.g. `mono-whitespace.html` "Make the
@@ -193,8 +195,7 @@ Files used by this deck (from session-2.qmd lines 19–31):
 - Git history (`git log --diff-filter=A`) shows them authored in-repo across the
   teaching sessions (e.g. `5caf0a6`, `ad6db96`, `d7342fd`), not copied in.
 - Grep for third-party/attribution markers (`copyright|license|©|stackoverflow|
-  w3schools|mdn|tutorial…`) across `resources/slidecrafting/` and
-  `theme/scss/` finds none.
+  w3schools|mdn|tutorial…`) across `_extensions/astdeck/` finds none.
 - Simulators (`queue-sim.html`, `sim-async.html`, `sim-chunk.html`,
   `sim-cli.html`, `sim-progress.html`) are likewise original per-file
   JavaScript simulation widgets written for specific slides (10.2, 8.3, etc.).
@@ -211,11 +212,11 @@ Files used by this deck (from session-2.qmd lines 19–31):
   part of the Quarto distribution are covered by Quarto's licensing — no
   separate audit performed. No local `reveal.js` vendored copy exists in this
   repo (checked: nothing under `_extensions/` or `resources/` vendors reveal.js).
-- **Theme SCSS** (`resources/slidecrafting/styles_template.scss`,
-  `theme/scss/ensai-theme.scss`, `_brand.yml`): original styling; no copied CSS
-  blocks detected.
+- **Theme SCSS** (`_extensions/astdeck/styles_template.scss`,
+  `_extensions/astdeck/astamm-theme.scss`, `_brand.yml`): original styling; no
+  copied CSS blocks detected.
 - **Fonts**: `_brand.yml` loads **Jura from Google Fonts** at *render/runtime*
-  (`typography.fonts.source: google`); `ensai-theme.scss` references Jura /
+  (`typography.fonts.source: google`); `astamm-theme.scss` references Jura /
   JetBrains Mono / monospace by family name only. **No font files are vendored**
   in the repo (`find -iname "*jura*"` etc. finds none). Jura is SIL OFL 1.1 (on
   Google Fonts), referenced by URL, not bundled — no embedding restriction is
@@ -270,5 +271,5 @@ Files used by this deck (from session-2.qmd lines 19–31):
 | `_extensions/emilhvitfeldt/zoom-vp/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2c |
 | `_extensions/emilhvitfeldt/arrows/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2d |
 | `images/lmjl.jpg` | OK to embed as-is (owner's own logo) |
-| `resources/slidecrafting/*` (8 scripts + scss used) | OK to embed as-is (original) |
+| `_extensions/astdeck/*` (slidecrafting scripts + scss) | OK to embed as-is (original) |
 | Quarto/reveal.js dist assets, Google Fonts (Jura), theme SCSS | OK (Quarto MIT/GPL; fonts referenced, not vendored) |

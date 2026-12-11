@@ -2,7 +2,7 @@
 
 Audit date: 2026-12-09. Scope: every vendored/bundled library and artwork used by
 `teaching/futureverse/session-3/session-3.qmd` and its shared dependencies
-(`_extensions/`, `resources/slidecrafting/`, `images/lmjl.jpg`, theme SCSS).
+(`_extensions/astdeck/`, `images/lmjl.jpg`, theme SCSS).
 Verdicts assume the deck is published openly on GitHub Pages (redistribution of
 page assets). MD5 hashes are given so the vendored copies can be re-verified
 against upstream.

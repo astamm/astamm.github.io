@@ -443,10 +443,12 @@ format:
   # key triggers a Quarto rename bug (os error 2) that strands html output at the
   # repo root instead of moving it into output-dir, blocking publish (reproduced
   # through Quarto 1.11.9 = latest). The shared slidecrafting revealjs config
-  # therefore lives in each deck's own front matter: logo (/images/lmjl.jpg, the
-  # site image), theme, filters, plugins, include-after-body, dimensions, footer,
-  # and the per-deck include-in-header banner, all with deck-relative ../../../ 
-  # paths. Keep it that way.
+  # therefore lives in the `astdeck` extension (_extensions/astdeck/): theme
+  # (styles_template.scss + astamm-theme.scss), the code-pop filter, the
+  # codewindow/tabset plugins, the include-after-body scripts, and the deck
+  # dimensions. Decks declare `format: astdeck-revealjs` and keep only their
+  # varying keys: logo (/images/lmjl.jpg), footer, include-in-header banner,
+  # knitr. Keep it that way.
 
 execute:
   freeze: auto

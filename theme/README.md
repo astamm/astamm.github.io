@@ -1,58 +1,75 @@
 # theme/: shared building blocks for the course decks
 
-This folder holds the pieces shared across the six course decks (three "The R
-Statistical Language" / base R, three Reproducible Workflows): the brand SCSS
-and the CNRS logo.
+This folder used to hold the shared theme SCSS. It now lives inside the
+`astdeck` Quarto extension (`_extensions/astdeck/`); only the shared logo
+remains here:
 
 ```
 theme/
 ├── README.md                 # this file
-├── scss/ensai-theme.scss     # the ONE shared theme: brand palette + all layout/class rules for all six decks
 └── logo/logo-cnrs.png        # CNRS logo used by every deck
 ```
 
-## One shared theme for all six decks
+The old `theme/scss/ensai-theme.scss` was renamed to
+`_extensions/astdeck/astamm-theme.scss` (git history preserved), and
+`resources/slidecrafting/` keeps the original copies of the slidecrafting
+scripts + `styles_template.scss` for provenance — the canonical, build-time
+copies are the ones bundled in the extension.
 
-All six decks (base R and RR alike) render from a **single shared theme file**,
-`scss/ensai-theme.scss`. It is referenced once in the root `_quarto.yml`:
+## The shared theme lives in the extension
+
+All twelve course decks (Futureverse, The R Statistical Language,
+Reproducible Workflows, Data Science with R — session-1..3 / 3 decks each)
+render from a **single shared theme file**, `_extensions/astdeck/astamm-theme.scss`.
+
+Decks declare it through the custom format key:
 
 ```yaml
-format:
-  revealjs:
-    theme: [default, resources/slidecrafting/styles_template.scss, theme/scss/ensai-theme.scss]
+format: astdeck-revealjs
 ```
 
-`resources/slidecrafting/styles_template.scss` is the reusable dark-canvas
-layout layer (its brand variables carry `!default`); `ensai-theme.scss`
+which resolves (in `_extensions/astdeck/_extension.yml`) to
+
+```yaml
+theme:
+  - default
+  - styles_template.scss
+  - astamm-theme.scss
+```
+
+`styles_template.scss` (also in the extension) is the reusable dark-canvas
+layout layer (its brand variables carry `!default`); `astamm-theme.scss`
 declares the brand after it, so its values win. The brand (palette, layout
 classes, the accent engine, `.term` terminal blocks) is course-agnostic: there
 is no per-course or per-deck SCSS.
 
+The extension also bundles the deck-level infra — `code-pop.lua` filter, the
+`codewindow`/`tabset` revealjs plugins, the nine slidecrafting scripts, and an
+`include-after-body:` of those scripts — so any deck can be rebuilt standalone
+with `quarto render <deck>.qmd --to astdeck-revealjs`.
+
 ## How to edit it
 
-Edit `scss/ensai-theme.scss`; all six decks pick up the change on the next
-render. Do not fork it per deck. Layout-affecting rules (the `0.70em` base
-size, `.paper-card` sizing, `.inv` handling, the `.stack`/`.code-pop` pins,
-the accent engine) intentionally apply identically to all six sessions. See
-`AGENTS.md` for the universal accent naming (`draft / review / release` etc.)
-and for the gotcha that some selectors there are dormant on purpose and must
-not be "cleaned up".
+Edit `_extensions/astdeck/astamm-theme.scss`; all twelve decks pick up the
+change on the next render. Do not fork it per deck. Layout-affecting rules (the
+`0.70em` base size, `.paper-card` sizing, `.inv` handling, the `.stack`/`.code-pop`
+pins, the accent engine) intentionally apply identically to all twelve sessions.
+See `AGENTS.md` for the universal accent naming (`draft / review / release`
+etc.) and for the gotcha that some selectors there are dormant on purpose and
+must not be "cleaned up".
 
-The `theme:` list and every other deck-common revealjs option live **once in
-the root `_quarto.yml`**, applied to all six decks by project metadata
-merging. Paths there resolve project-root-relative. Each deck's front matter
-keeps only its varying keys (`title`, `subtitle`, footer, and on base-R 1/3
-`knitr.opts_chunk.echo: true`).
+Each deck's front matter keeps only its varying keys (`title`, `subtitle`,
+`logo`, `footer`, `include-in-header` for the banner string, and `knitr` chunk
+options).
 
 ## Logo
 
 `logo/logo-cnrs.png` (also mirrored at `resources/logo/logo-cnrs.png`) is
-shared once. Decks no longer set a per-deck `logo:`; it is centralized as a
-base64 data URI in `_quarto.yml` under `format.revealjs.logo` (a relative path
-is blocked under `file://`). The standalone `template/` deck keeps its own
-local `logo:`.
+shared once. Decks set a per-deck `logo:` (e.g. `/images/lmjl.jpg`); a relative
+path is blocked under `file://`, so absolute paths are used.
 
 ## Setup guides
 
-The setup guide is a single root `setup.qmd` (install R / Positron / Quarto /
-packages, plus Python via uv), not a `theme/` file.
+The setup guide for the RR + base-R decks is a single `teaching/setup/setup-common.qmd`
+(install R / Positron / Quarto / packages, plus Python via uv), with a separate
+`teaching/setup/setup-rr.qmd` for the reproducible-workflows content.
