@@ -110,6 +110,18 @@ clone a course repository.
 - **[Futureverse FAQ](faq/futureverse-faq.html)**: the full course FAQ on parallel computing, errors and marshalling, adapted from the original futureverse course.
 - **[Hausdorff distance case study](casestudy/hausdorff_dist.html)**: an Rcpp + future case study on distance-matrix computation (with data and [solutions](casestudy/hausdorff_dist_solutions.html)).
 - **Shared data**: the case-study data files ship with the case study page and are also listed in its *Downloads* section.
+- **Rebuild the slide decks**: each session's deck is a standalone Quarto
+  document that renders with the `astdeck-revealjs` format extension. To
+  rebuild a deck locally, install the extension once, then render:
+
+  ```bash
+  quarto add https://github.com/astamm/custom-revealjs/releases/latest/download/astdeck.zip
+  quarto render session-1.qmd --to astdeck-revealjs   # or session-2.qmd / session-3.qmd
+  ```
+
+  The extension bundles the theme, the code-pop filter, the slidecrafting
+  scripts and the codewindow/tabset plugins; the underlying R packages come
+  from the [setup guides](../../setup/setup-common.qmd).
 
 ## Bibliography
 

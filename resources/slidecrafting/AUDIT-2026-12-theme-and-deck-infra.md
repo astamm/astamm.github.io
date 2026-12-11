@@ -194,6 +194,38 @@ then freeze files staged. `talks/` untouched (pre-existing dirty files from
 - Report location: plan default `resources/slidecrafting/AUDIT-2026-12-...`
   (this file).
 
+## 8. Distribution: `custom-revealjs` extension repo (2026-12-11)
+
+The deck extension now ships from a dedicated public repo so attendees can
+install it with one command and rebuild any deck standalone:
+
+- Repo: [`astamm/custom-revealjs`](https://github.com/astamm/custom-revealjs)
+  (public, default branch `main`), containing only
+  `_extensions/astdeck/` (the extension + nested codewindow/tabset plugins).
+- Release `v0.1.0` attaches `astdeck.zip` (the extension directory).
+- Install (proven end-to-end — fresh project, `quarto add`, then render of
+  session-3.qmd, exit 0):
+
+  ```bash
+  quarto add https://github.com/astamm/custom-revealjs/releases/latest/download/astdeck.zip
+  ```
+
+  (alternatively
+  `quarto add https://codeload.github.com/astamm/custom-revealjs/zip/refs/heads/main`).
+
+- The `quarto add astamm/custom-revealjs` shorthand and
+  `.../releases/latest/...` both redirect (302); this Quarto build follows the
+  release-asset redirect chain but not all of them on every path — the two
+  URLs above were verified working as of Quarto 1.11.9. The shorthand failing
+  was traced to the redirect/`master`-branch interaction, not repo state; the
+  dedicated repo sidesteps it via direct URLs.
+- The course home page (`teaching/futureverse/index.qmd`, Materials section)
+  now documents the install + `<deck>.qmd --to astdeck-revealjs` render
+  recipe, pointing at the setup guides for the R packages.
+- Cleanup candidate (not actioned, out of scope): the now-redundant root
+  `_extensions/{emilhvitfeldt,mcanouil}/` directories (pre-existing, still
+  tracked; nested copies inside astdeck are canonical).
+
 ## Licensing note (vendored plugins)
 
 The two revealjs plugins moved inside the extension are unchanged relocations
