@@ -1,39 +1,15 @@
 ---
 title: "[The Futureverse](https://www.futureverse.org): one tweak to parallelize your R code"
 subtitle: "Futureverse · Session 1"
-format:
-  revealjs:
-    logo: /images/lmjl.jpg
-    footer: A. Stamm <aymeric.stamm@cnrs.fr> · Futureverse · Session 1
-    include-in-header:
-      - text: |
-          <style>.reveal::before{ --banner:"Futureverse"; }</style>
-    width: 1280
-    height: 700
-    margin: 0
-    center: false
-    auto-animate-duration: 0.9
-    number-sections: true
-    code-overflow: wrap
-    include-after-body:
-      - ../../../resources/slidecrafting/spread-script.html
-      - ../../../resources/slidecrafting/mono-whitespace.html
-      - ../../../resources/slidecrafting/logo-link.html
-      - ../../../resources/slidecrafting/paper-adv-popup.html
-      - ../../../resources/slidecrafting/queue-sim.html
-      - ../../../resources/slidecrafting/sim-async.html
-      - ../../../resources/slidecrafting/sim-progress.html
-      - ../../../resources/slidecrafting/sim-cli.html
-      - ../../../resources/slidecrafting/sim-chunk.html
-    theme: [default, ../../../resources/slidecrafting/styles_template.scss, ../../../theme/scss/ensai-theme.scss]
-    revealjs-plugins:
-      - codewindow
-      - tabset
-    filters:
-      - ../../../resources/slidecrafting/code-pop.lua
-    knitr:
-      opts_chunk:
-        dev.args: { bg: "transparent" }
+format: astdeck-revealjs
+logo: /images/lmjl.jpg
+footer: A. Stamm <aymeric.stamm@cnrs.fr> · Futureverse · Session 1
+include-in-header:
+  - text: |
+      <style>.reveal::before{ --banner:"Futureverse"; }</style>
+knitr:
+  opts_chunk:
+    dev.args: { bg: "transparent" }
 ---
 
 ```{r}
@@ -1592,7 +1568,7 @@ Next, the labs: **Lab 1** builds `parallel_lapply()`, watches `futurize()` trans
 
 ## References {.inv .unnumbered}
 
-::: {.refs-list}
+::: {.refs-list .refs-compact}
 - Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*. [https://doi.org/10.32614/RJ-2021-048](https://doi.org/10.32614/RJ-2021-048)
 - Bengtsson, H. (2026). **A Unified Approach to Concurrent, Parallel Map-Reduce in R using Futures.** arXiv:2601.17578. [https://arxiv.org/abs/2601.17578](https://arxiv.org/abs/2601.17578)
 - Futureverse documentation — [https://www.futureverse.org](https://www.futureverse.org)
@@ -1604,6 +1580,7 @@ Next, the labs: **Lab 1** builds `parallel_lapply()`, watches `futurize()` trans
 - {progressify} — [https://progressify.futureverse.org](https://progressify.futureverse.org)
 - Session 2 preview: {future.mirai} — [https://future.mirai.futureverse.org](https://future.mirai.futureverse.org)
 - Session 2 preview: {future.callr} — [https://future.callr.futureverse.org](https://future.callr.futureverse.org)
+- Ideas from H. Bengtsson (tutorials/talks/website) and C. Gao (blog posts/websites).
 :::
 
 ::: {.callout-desc .fragment}

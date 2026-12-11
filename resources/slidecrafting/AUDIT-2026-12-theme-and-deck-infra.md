@@ -1,0 +1,195 @@
+# Audit — theme refactor, deck infra, code-pop rebuild contract, futureverse credits
+
+Date: 2026-12-10/11. Scope: the 12 revealjs course decks and their shared
+slidecrafting infrastructure. Follows the 5-phase plan
+(`~/.posit/assistant/plans/2026-12-10-1102-theme-refactor-credits-plan.md`).
+No `git push` was performed (auto-blocked until the user asks).
+
+## 1. Decision: adopt a custom Quarto format extension (`astdeck`)
+
+**D1 (user-approved):** the shared deck infrastructure now ships as a custom
+format extension, `_extensions/astdeck/`, and every deck declares
+
+```yaml
+format: astdeck-revealjs
+```
+
+"Why an extension": the broken code-pop rebuild contract (goal 2) is a packaging
+problem — attendees could view/copy code but could not rebuild because the
+theme/scss/filter/plugins infra was scattered in repo-internal paths. A
+contributed format extension is also the *only* structural consolidation that
+respects the `_quarto.yml` rename-bug constraint (top-level `format.revealjs`
+in this website project triggers a Quarto "os error 2"; comment at
+`_quarto.yml` ~line 441 documents this). The extension carries everything a
+deck needs to rebuild standalone:
+
+- `_extension.yml` — `contributes: formats: common: filters: [code-pop.lua]`,
+  `revealjs-plugins: [codewindow, tabset]`,
+  `revealjs: theme: [default, styles_template.scss, astamm-theme.scss]`,
+  viewport (`1280×700`, `margin: 0`, `center: false`,
+  `auto-animate-duration: 0.9`, `number-sections: true`, `code-overflow: wrap`),
+  and `include-after-body:` with the 9 slidecrafting scripts.
+- `code-pop.lua`, `styles_template.scss` — copies of the originals in
+  `resources/slidecrafting/` (kept for provenance; byte-identical, verified).
+- `astamm-theme.scss` — `git mv` of `theme/scss/ensai-theme.scss` (history
+  preserved; rename staged as `R`).
+- `_extensions/astdeck/_extensions/{emilhvitfeldt/codewindow, mcanouil/tabset}`
+  — vendored plugins, moved inside the extension.
+- 9 HTML slidecrafting scripts (byte-identical to `resources/slidecrafting/`).
+
+### Naming
+
+`ensai-theme.scss` → `astamm-theme.scss` (permalink-following rename; git
+history preserved via `git mv`). 19 tracked references updated: 12 deck YAMLs,
+`_quarto.yml` comment, `theme/README.md` (rewritten), and both ASSET-LICENSES
+docs.
+
+## 2. Theme reorganization (goal 1) — no behavior change
+
+`astamm-theme.scss`: 3,217 → 3,247 lines, organized under 9 top-level
+`/* ==== */` banners (I Brand/defaults, II Slide chrome, III Cards/grids/
+callouts, IV Per-slide widgets, V Callout-desc/popup, VI Dense/compound,
+VII Simulators/timing, VIII Per-deck overrides, IX Keyframes-global).
+11 `@keyframes` moved to the tail (global; order-independent). The
+bytes-identical duplicate `.menu-slide > .callout-desc` block (a copy of
+`.serialize-slide > .callout-desc`) merged. Header comment refreshed (12 decks,
+extension paths).
+
+**Verification (behavior-preserving):** compiled CSS before/after is
+rule-identical after brace-aware keyframe stripping; keyframe name sets equal
+(10 names). CDP layout probe unchanged on the reorged theme: n=20→636,
+n=27→618, n=31→427, n=33→665, refs n=34→611 — matches the golden values.
+
+**"Prefer Quarto extensions" resolution:** the `quarto-ext` catalog contains
+no third-party extension that reproduces the current layout (theme, accent
+engine, `.term` terminal, refs/credit styling). The instruction therefore
+resolves to *packaging our own* extension for the shared infra — nothing
+external replaces the custom SCSS. Kept as SCSS: everything that is layout,
+palette, or class-based. The 9 `include-after-body:` files are all pure JS
+(Reveal on-the-fly sizing, DOM wrapping, text-node surgery) — none can become
+SCSS (see §4); their *widget classes* (`.spread`, `.queue-sim`, `.async-sim`,
+`.prog-sim`, `.cli-demo`, `.chunk-sim`, `.paper-adv-*`, `.mono-tt`) are styled
+in the theme, which is the correct home.
+
+## 3. YAML audit (goal 3): declare only what is used
+
+`include-after-body` per-deck entries are **gone from all 12 decks** — the
+extension's `include-after-body:` carries **all 9 scripts** (Q1/Q2 decisions:
+"all 5 in extension", "universal 4 + fv1 5"), and deck-level
+`include-after-body:` merges with extension-level (spike-verified). Every deck
+front matter now keeps only its varying keys: `title`, `subtitle`, `logo`,
+`footer`, `include-in-header` (banner string), `knitr` chunk options.
+Diff stat: 12 files changed, ~108 insertions / ~367 deletions.
+
+### Per-deck usage (pre-prune audit)
+
+| include-after-body file | used by |
+| --- | --- |
+| spread-script | rsl1-3, rw1, rw2, fv2, fv3 (not dsr-3, rw3, fv1) |
+| mono-whitespace | all 12 |
+| logo-link | all 12 |
+| paper-adv-popup | rsl1-3, rw1-3, fv1-3 (not dsr-3) |
+| queue-sim / sim-async / sim-progress / sim-cli / sim-chunk | only fv1 |
+
+| plugin / filter | used by |
+| --- | --- |
+| codewindow | fv1-3, rsl1-3, rw1-3 (not dsr-3) |
+| tabset | rsl1 (6), fv2, fv3 (fv1/rw1/dsr = 0) |
+| code-pop.lua | all 12 |
+
+Bundling all of these in the extension is simpler than per-deck pruning and is
+behavior-preserving (verified: all 12 decks render with identical theme CSS
+and correct script wiring — code-pop markers, updateSpreads×3, paper-adv-close,
+codewindow+tabset plugins, slide-logo, and fv1's 5 sims all active).
+
+## 4. Why the `include-after-body:` HTML cannot become SCSS
+
+All 9 files are pure JavaScript with **zero inline `<style>`** — they mutate
+the DOM at runtime (Reveal sizing, logo anchoring, text-node surgery for
+mono-whitespace, simulators). SCSS compiles to declarative CSS and cannot
+express DOM mutation. The CSS those widgets **need** already lives in the
+theme SCSS, which is the correct/only place. Conclusion: audit answer is
+"keep JS in after-body, keep their CSS in the theme" — done, with the JS now
+centralized in the extension.
+
+## 5. Code-pop rebuild contract fix (goal 2)
+
+**Before:** attendees could view/copy code (code-pop reads on-disk qmd source)
+but a rebuild required `theme/scss/`, `resources/slidecrafting/`, and the root
+`_extensions/`, scattered across the repo.
+
+**After:** the deck infrastructure is a self-contained Quarto extension. Any
+deck rebuilds standalone:
+
+```bash
+git clone https://github.com/astamm/astamm.github.io.git
+cd astamm.github.io
+quarto render teaching/futureverse/session-1/session-1.qmd --to astdeck-revealjs
+```
+
+No root `setup.qmd` exists (the stale `theme/README.md` claimed one); the real
+targets are `teaching/setup/setup-common.qmd` (R/Positron/packages) and
+`teaching/setup/setup-rr.qmd` (Quarto/Python/git/Connect) — no deck currently
+links to a setup guide, so the README is the contract, pointing at the
+teaching index. Package/environment contract is covered by those setup guides;
+code in code-pop panes is copy-paste runnable once packages are installed.
+
+## 6. Credits (goal 4) — futureverse material
+
+Added one credit bullet to each futureverse refs slide (fv1/fv2/fv3),
+matching the existing citation style:
+
+- "Ideas from H. Bengtsson (tutorials/talks/website) and C. Gao (blog
+  posts/websites)."
+
+fv3 is the layout-critical deck (refs-compact at 0.90em sits at the one-line
+wrap ceiling; credit bottom ≈653 vs footer band 661). Two separate credit
+bullets overflowed the refs slide (worst-bottom 694). Lever used: **trim
+citation text, not font size** — merged to a single compact bullet across all
+three decks.
+
+**Pre-existing refs-slide overflows found while probing fv1/fv2** (both
+present before the credit edits): fv1 refs worst-bottom 668, fv2 752 — both
+past the 661 footer line. Root cause: the round-3 session-3 tuning scoped the
+0.90em refs override to `section.inv#references`, but fv2's References slide
+shares the plugin-default `id="references"`, so the "session-3 only" 0.90em
+rule was silently inflating fv2's refs (rendered at 26.01px = 0.90em, not
+0.72em compact). Fixed by scoping the override to a `.refs-s3` marker class on
+session-3's refs slide only, and making fv1's 12-item refs list
+`.refs-compact` (it was the only futureverse deck still at plain 0.82em).
+
+CDP-probed all three after the fix: fv1 refs worst-bottom **590** (was 668),
+fv2 **659** (was 752), fv3 **652** (unchanged — the pre-credit golden value).
+Because the scoping edit recompiles the theme for *every* deck, all 12 decks
+were re-rendered and the non-fv families spot-checked (rsl2/rw2/dsr10) — all
+exit 0, theme CSS byte-identical apart from the trailing autogenerated hash.
+A full fv3 sweep was re-run after the scoping change (n=20→636, n=27→618,
+n=31→427, n=33→665, refs n=34→652 — all golden values intact), so the
+`#references` → `.refs-s3` selector change disturbed no other session-3 slide;
+12_PCA's References slide uses plain bullets (no refs-list/refs-compact
+classes) and is unaffected.
+
+## 7. Verification & commits (per plan P5)
+
+Commit 1: P1 theme rename+reorg (scss only, no freeze re-stage needed).
+
+Commit 2: P2+P3 extension + YAML conversion + README/ASSET-LICENSES updates —
+freeze files re-staged (`git diff _freeze/**/execute-results/html.json`
+inspected; query/figure outputs moved with the front-matter hash changes:
+futureverse-downloads-1.png, rsl2 unnamed-chunk-14/15/16, rsl3
+unnamed-chunk-3/42).
+
+Commit 3: P4 credits + `.refs-s3` scss scoping + fv1 `.refs-compact` — fv1-3
+re-rendered, freeze re-staged; report (this file) written.
+
+Full frozen CI render at the end (fresh full-site render + site-wide check),
+then freeze files staged. `talks/` untouched (pre-existing dirty files from
+`da6e371` left exactly as-is). No push.
+
+## Open items
+
+- Fate of `resources/slidecrafting/` originals: **keep for provenance**
+  (ASSET-LICENSES references them; extension holds the canonical build-time
+  copies). Recommended, not yet actioned.
+- Report location: plan default `resources/slidecrafting/AUDIT-2026-12-...`
+  (this file).

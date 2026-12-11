@@ -1,34 +1,15 @@
 ---
 title: "Parallel data science: purrr & tidymodels"
 subtitle: "Futureverse · Session 3"
-format:
-  revealjs:
-    logo: /images/lmjl.jpg
-    footer: A. Stamm <aymeric.stamm@cnrs.fr> · Futureverse · Session 3
-    include-in-header:
-      - text: |
-          <style>.reveal::before{ --banner:"Futureverse"; }</style>
-    width: 1280
-    height: 700
-    margin: 0
-    center: false
-    auto-animate-duration: 0.9
-    number-sections: true
-    code-overflow: wrap
-    include-after-body:
-      - ../../../resources/slidecrafting/spread-script.html
-      - ../../../resources/slidecrafting/mono-whitespace.html
-      - ../../../resources/slidecrafting/logo-link.html
-      - ../../../resources/slidecrafting/paper-adv-popup.html
-    theme: [default, ../../../resources/slidecrafting/styles_template.scss, ../../../theme/scss/ensai-theme.scss]
-    revealjs-plugins:
-      - codewindow
-      - tabset
-    filters:
-      - ../../../resources/slidecrafting/code-pop.lua
-    knitr:
-      opts_chunk:
-        dev.args: { bg: "transparent" }
+format: astdeck-revealjs
+logo: /images/lmjl.jpg
+footer: A. Stamm <aymeric.stamm@cnrs.fr> · Futureverse · Session 3
+include-in-header:
+  - text: |
+      <style>.reveal::before{ --banner:"Futureverse"; }</style>
+knitr:
+  opts_chunk:
+    dev.args: { bg: "transparent" }
 ---
 
 ```{r}
@@ -710,7 +691,7 @@ Take-home for the lab:
 Three sessions, one thread: **futures are the abstraction, mirai is the engine, and the tools you already use are where the parallelism shows up.** Start with `plan()`, add `in_parallel()` where the iterations are small, and let tune worry about the rest.
 :::
 
-## References {.inv .unnumbered}
+## References {.inv .unnumbered .refs-s3}
 
 ::: {.refs-list .refs-compact}
 - **purrr 1.1.0 announcement** — native `in_parallel()` adverb. [https://www.tidyverse.org/blog/2025/08/purrr-1-1-0/](https://www.tidyverse.org/blog/2025/08/purrr-1-1-0/)
@@ -721,6 +702,7 @@ Three sessions, one thread: **futures are the abstraction, mirai is the engine, 
 - **tune: parallel_over** control — [https://tune.tidymodels.org/reference/control_grid.html](https://tune.tidymodels.org/reference/control_grid.html)
 - Bengtsson, H. (2021). **A Unifying Framework for Parallel and Distributed Processing in R using Futures.** *The R Journal*, 13(2), 208–227. [https://doi.org/10.32614/RJ-2021-048](https://doi.org/10.32614/RJ-2021-048)
 - future{,apply,furrr,progressr} (Session 1) — [https://www.futureverse.org](https://www.futureverse.org)
+- Ideas from H. Bengtsson (tutorials/talks/website) and C. Gao (blog posts/websites).
 :::
 
 <p class="refs-credit">Hex logo designs: purrr, tidymodels, tune, recipes, parsnip, workflows, rsample package artwork, © RStudio / Posit PBC (MIT).</p>
