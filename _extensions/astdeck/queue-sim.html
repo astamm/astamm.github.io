@@ -1,0 +1,131 @@
+<script type="text/javascript">
+// Queueing-model simulators for the "A queueing model" slides.
+// Each .queue-sim box is independent: it has its own schedule (data-sch),
+// its own Run button (.sim-run) and its own timer (.sim-timer). Clicking
+// Run starts (or RESTARTS) just that box. Boxes never run concurrently —
+// the audience triggers them one at a time and compares the final timers.
+//
+//   data-sch   JSON [{t,w,s,e,slot}, ...]
+//     t    arrival time on the model clock (s)
+//     w    window index (0-based)
+//     s    service start (s)
+//     e    service end   (s)
+//     slot queue position behind that window (0 = at the counter)
+//
+// Playback (dumb, no queue logic in JS): walk in at t, take queue slot,
+// serve s -> e with a highlight, leave at e. Delays are relative model
+// times scaled so the whole run takes PLAY_MS of wall clock.
+
+(function () {
+  'use strict';
+  if (!window.Reveal) return;
+
+  var COLORS = ['#4A5899', '#E8A33D', '#8B94A0', '#2E7D6B', '#E8736B', '#A56BA5'];
+  var PERSON = '<svg viewBox="0 0 34 48" aria-hidden="true">' +
+    '<circle cx="17" cy="15" r="11" fill="C"/><path d="M5 48 Q17 28 29 48 Z" fill="C"/></svg>';
+
+  var PLAY_MS = 9000;   // whole model run in 9 s wall clock
+
+  // geometry (px), must match .lane-body CSS
+  // window w occupies [8 + w*56, 8 + w*56 + 34]; the customer stands ON
+  // window w (head centered over it) and waits in line to its right.
+  var WIN_LEFT = 8;
+  var PITCH = 56;
+
+  var running = new WeakMap(); // sim -> {timeouts, timerFrame}
+
+  function personSVG(color) { return PERSON.split('C').join(color); }
+  function windowX(w) { return WIN_LEFT + w * PITCH; }
+  function counterX(w) { return windowX(w); }
+  function queueX(w, slot) { return counterX(w) + 36 + slot * 34; }
+
+  function buildLane(box, schedule) {
+    var body = box.querySelector('.lane-body');
+    if (!body || body.dataset.built) return;
+    body.dataset.built = '1';
+    schedule.forEach(function (job, i) {
+      var el = document.createElement('div');
+      el.className = 'lane-person';
+      el.innerHTML = personSVG(COLORS[i % COLORS.length]) +
+        '<span class="p-tag">' + (i + 1) + '</span>';
+      body.appendChild(el);
+    });
+  }
+
+  function stop(box) {
+    var r = running.get(box);
+    if (!r) return;
+    r.timeouts.forEach(clearTimeout);
+    if (r.frame) cancelAnimationFrame(r.frame);
+    running.delete(box);
+  }
+
+  function reset(box) {
+    stop(box);
+    box.querySelectorAll('.lane-person').forEach(function (p) {
+      p.classList.remove('serving');
+      p.style.opacity = '0';
+    });
+    var t = box.querySelector('.sim-timer');
+    if (t) t.textContent = '0.0 s';
+  }
+
+  function play(box) {
+    var schedule;
+    try { schedule = JSON.parse(box.dataset.sch); } catch (e) { return; }
+
+    reset(box);
+    var totalS = schedule.reduce(function (m, x) { return Math.max(m, x.e); }, 0);
+    var msPer = PLAY_MS / totalS;
+
+    buildLane(box, schedule);
+    var body = box.querySelector('.lane-body');
+    var people = body.querySelectorAll('.lane-person');
+    var bodyW = body.clientWidth || 320;
+    var doorX = bodyW - 42;
+
+    var timeouts = [];
+    var at = function (t, fn) {
+      timeouts.push(setTimeout(fn, Math.max(0, Math.round(t * msPer))));
+    };
+
+    schedule.forEach(function (job, i) {
+      var p = people[i];
+      p.style.transition = 'left 0.35s ease, opacity 0.3s ease';
+      p.style.left = doorX + 'px';
+      p.style.opacity = '0';
+      at(job.t, function () { p.style.opacity = '1'; p.style.left = queueX(job.w, job.slot) + 'px'; });
+      at(job.s, function () { p.style.left = counterX(job.w) + 'px'; });
+      at(job.s, function () { p.classList.add('serving'); }, 1);
+      at(job.e, function () { p.classList.remove('serving'); p.style.left = (bodyW + 6) + 'px'; p.style.opacity = '0'; });
+    });
+
+    // timer
+    var tEl = box.querySelector('.sim-timer');
+    var t0 = performance.now();
+    function tick() {
+      var frac = Math.min(1, (performance.now() - t0) / PLAY_MS);
+      if (tEl) tEl.textContent = (frac * totalS).toFixed(1) + ' s';
+      if (frac < 1) {
+        r.frame = requestAnimationFrame(tick);
+      }
+    }
+    var r = { timeouts: timeouts, frame: null };
+    running.set(box, r);
+    tick();
+    r.frame = requestAnimationFrame(tick);
+  }
+
+  function wire() {
+    document.querySelectorAll('.queue-sim').forEach(function (box) {
+      if (box.dataset.wired) return;
+      box.dataset.wired = '1';
+      var btn = box.querySelector('.sim-run');
+      if (btn) btn.addEventListener('click', function () { play(box); });
+    });
+  }
+
+  Reveal.on('ready', wire);
+  Reveal.on('slidechanged', wire);
+})();
+</script>

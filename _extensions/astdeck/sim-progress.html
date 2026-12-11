@@ -1,0 +1,101 @@
+<script type="text/javascript">
+// Sequential-vs-parallel progress simulators for the "Your turn / by hand"
+// slides. Each .prog-sim box is independent: it has its own schedule
+// (data-prog), its own Run button (.prog-run), a progress bar (.prog-fill)
+// and a timer (.prog-timer). Clicking Run starts (or RESTARTS) just that box.
+//
+//   data-prog  JSON { "tasks": 10, "workers": 4, "taskTime": 0.5 }
+//     tasks      number of calls to the (fixed) slow function
+//     workers    how many run at once (1 = sequential)
+//     taskTime   model-seconds one task takes on one worker
+//
+// Playback is dumb (like queue-sim): the bar fills over PLAY_MS of wall
+// clock, and the "tasks done" counter ticks when each task would finish on
+// the model clock, at taskTime granularity per worker lane.
+(function () {
+  'use strict';
+  if (!window.Reveal) return;
+
+  var PLAY_MS = 4500;   // whole run in 4.5 s wall clock
+
+  var running = new WeakMap(); // box -> {timeouts, frame}
+
+  function stop(box) {
+    var r = running.get(box);
+    if (!r) return;
+    r.timeouts.forEach(clearTimeout);
+    if (r.frame) cancelAnimationFrame(r.frame);
+    running.delete(box);
+  }
+
+  function reset(box) {
+    stop(box);
+    var fill = box.querySelector('.prog-fill');
+    var t = box.querySelector('.prog-timer');
+    var n = box.querySelector('.prog-note');
+    if (fill) fill.style.width = '0%';
+    if (t) t.textContent = '0.0 s';
+    if (n) { var cfg = box.__pcfg; n.textContent = cfg ? ('0/' + cfg.tasks + ' tasks') : '0 tasks'; }
+  }
+
+  function play(box) {
+    var cfg;
+    try { cfg = JSON.parse(box.dataset.prog); } catch (e) { return; }
+    box.__pcfg = cfg;
+    reset(box);
+
+    var tasks = cfg.tasks || 8;
+    var workers = cfg.workers || 1;
+    var taskTime = cfg.taskTime || 0.5;
+    // total model time: ceil(tasks/workers) waves, each taskTime long
+    var totalS = Math.max(taskTime, Math.ceil(tasks / workers) * taskTime);
+    var msPer = PLAY_MS / totalS;
+
+    var fill = box.querySelector('.prog-fill');
+    var tEl = box.querySelector('.prog-timer');
+    var nEl = box.querySelector('.prog-note');
+
+    var timeouts = [];
+    var at = function (t, fn) {
+      timeouts.push(setTimeout(fn, Math.max(0, Math.round(t * msPer))));
+    };
+
+    // a task completes at the end of each worker's turn; count finished ones
+    var done = 0;
+    for (var k = 1; k <= Math.ceil(tasks / workers); k++) {
+      (function (wave) {
+        at(wave * taskTime, function () {
+          var finished = Math.min(tasks, wave * workers);
+          if (nEl) nEl.textContent = finished + '/' + tasks + ' tasks';
+        });
+      })(k);
+    }
+
+    var t0 = performance.now();
+    var r = { timeouts: timeouts, frame: null };
+    function tick() {
+      var frac = Math.min(1, (performance.now() - t0) / PLAY_MS);
+      if (fill) fill.style.width = (frac * 100).toFixed(1) + '%';
+      if (tEl) tEl.textContent = (frac * totalS).toFixed(1) + ' s';
+      if (frac < 1) {
+        r.frame = requestAnimationFrame(tick);
+      }
+    }
+    running.set(box, r);
+    tick();
+    r.frame = requestAnimationFrame(tick);
+  }
+
+  function wire() {
+    document.querySelectorAll('.prog-sim').forEach(function (box) {
+      if (box.dataset.wired) return;
+      box.dataset.wired = '1';
+      var btn = box.querySelector('.prog-run');
+      if (btn) btn.addEventListener('click', function () { play(box); });
+    });
+  }
+
+  Reveal.on('ready', wire);
+  Reveal.on('slidechanged', wire);
+})();
+</script>

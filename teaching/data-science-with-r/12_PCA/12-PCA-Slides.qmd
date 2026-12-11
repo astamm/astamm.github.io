@@ -1,34 +1,14 @@
 ---
 title: "Principal Component Analysis"
-format:
-  revealjs:
-    logo: /images/lmjl.jpg
-    footer: Data Science with R <aymeric.stamm@cnrs.fr>
-    include-in-header:
-      - text: |
-          <style>.reveal::before{ --banner:"Data Science with R"; }</style>
-    width: 1280
-    height: 700
-    margin: 0.03
-    center: false
-    auto-animate-duration: 0.9
-    slide-number: true
-    number-sections: false
-    code-overflow: wrap
-    include-after-body:
-      - ../../../resources/slidecrafting/spread-script.html
-      - ../../../resources/slidecrafting/mono-whitespace.html
-      - ../../../resources/slidecrafting/logo-link.html
-      - ../../../resources/slidecrafting/paper-adv-popup.html
-    theme: [default, ../../../resources/slidecrafting/styles_template.scss, ../../../theme/scss/ensai-theme.scss]
-    revealjs-plugins:
-      - codewindow
-      - tabset
-    filters:
-      - ../../../resources/slidecrafting/code-pop.lua
-    knitr:
-      opts_chunk:
-        dev.args: { bg: "transparent" }
+format: astdeck-revealjs
+logo: /images/lmjl.jpg
+footer: Data Science with R <aymeric.stamm@cnrs.fr>
+include-in-header:
+  - text: |
+      <style>.reveal::before{ --banner:"Data Science with R"; }</style>
+knitr:
+  opts_chunk:
+    dev.args: { bg: "transparent" }
 ---
 
 ```{r setup, include=FALSE, message=FALSE}

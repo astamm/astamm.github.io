@@ -1,34 +1,15 @@
 ---
 title: "Version it, pin it, publish it"
 subtitle: "Reproducible Workflows · Session 3"
-format:
-  revealjs:
-    logo: /images/lmjl.jpg
-    footer: A. Stamm <aymeric.stamm@cnrs.fr> · Reproducible Workflows · Session 3
-    include-in-header:
-      - text: |
-          <style>.reveal::before{ --banner:"Reproducible Workflows"; }</style>
-    width: 1280
-    height: 700
-    margin: 0
-    center: false
-    auto-animate-duration: 0.9
-    number-sections: true
-    code-overflow: wrap
-    include-after-body:
-      - ../../../resources/slidecrafting/spread-script.html
-      - ../../../resources/slidecrafting/mono-whitespace.html
-      - ../../../resources/slidecrafting/logo-link.html
-      - ../../../resources/slidecrafting/paper-adv-popup.html
-    theme: [default, ../../../resources/slidecrafting/styles_template.scss, ../../../theme/scss/ensai-theme.scss]
-    revealjs-plugins:
-      - codewindow
-      - tabset
-    filters:
-      - ../../../resources/slidecrafting/code-pop.lua
-    knitr:
-      opts_chunk:
-        dev.args: { bg: "transparent" }
+format: astdeck-revealjs
+logo: /images/lmjl.jpg
+footer: A. Stamm <aymeric.stamm@cnrs.fr> · Reproducible Workflows · Session 3
+include-in-header:
+  - text: |
+      <style>.reveal::before{ --banner:"Reproducible Workflows"; }</style>
+knitr:
+  opts_chunk:
+    dev.args: { bg: "transparent" }
 ---
 
 ```{r}

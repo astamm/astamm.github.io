@@ -1,0 +1,31 @@
+title: Astdeck RevealJS
+author: A. Stamm
+version: 0.1.0
+quarto-required: ">=1.4.0"
+contributes:
+  formats:
+    common:
+      filters:
+        - code-pop.lua
+      revealjs-plugins:
+        - codewindow
+        - tabset
+    revealjs:
+      theme: [default, styles_template.scss, astamm-theme.scss]
+      width: 1280
+      height: 700
+      margin: 0
+      center: false
+      auto-animate-duration: 0.9
+      number-sections: true
+      code-overflow: wrap
+      include-after-body:
+        - spread-script.html
+        - mono-whitespace.html
+        - logo-link.html
+        - paper-adv-popup.html
+        - queue-sim.html
+        - sim-async.html
+        - sim-progress.html
+        - sim-cli.html
+        - sim-chunk.html
