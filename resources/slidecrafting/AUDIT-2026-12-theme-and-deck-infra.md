@@ -193,3 +193,14 @@ then freeze files staged. `talks/` untouched (pre-existing dirty files from
   copies). Recommended, not yet actioned.
 - Report location: plan default `resources/slidecrafting/AUDIT-2026-12-...`
   (this file).
+
+## Licensing note (vendored plugins)
+
+The two revealjs plugins moved inside the extension are unchanged relocations
+of files already tracked at `_extensions/{emilhvitfeldt,mcanouil}/` since
+`d7342fd` (this refactor adds nothing). `mcanouil/tabset` carries an MIT
+LICENSE (redistribution permitted). `emilhvitfeldt/codewindow` ships no
+license file here or upstream
+(`EmilHvitfeldt/quarto-revealjs-codewindow`, default branch `main`, API license
+field null) — same status before and after this refactor; noted for follow-up
+rather than changed here.
