@@ -27,6 +27,7 @@ Slides: _You'll find the slides in the menus above._
 library(purrr)
 library(mirai)
 library(future)
+library(bench)
 library(tidymodels)
 library(tune)
 ```
@@ -49,8 +50,8 @@ slow_dbl <- function(x) {
 **Task 1.** Time the sequential version:
 
 ```{r}
-t_seq <- system.time(ys <- 1:12 |> map_dbl(slow_dbl))
-t_seq
+bm_seq <- bench::mark(ys <- 1:12 |> map_dbl(slow_dbl), iterations = 5)
+bm_seq
 ```
 
 **Task 2.** Launch daemons and run the same map wrapped in `in_parallel()`:
@@ -58,14 +59,14 @@ t_seq
 ```{r}
 daemons(4)
 
-t_par <- system.time(ys2 <- 1:12 |> map_dbl(in_parallel(slow_dbl)))
-t_par
+bm_par <- bench::mark(ys2 <- 1:12 |> map_dbl(in_parallel(slow_dbl)), iterations = 5)
+bm_par
 ys2
 
 daemons(0)
 ```
 
-**Q2.** Compare `t_seq` and `t_par`. Roughly how much faster is the
+**Q2.** Compare `bm_seq` and `bm_par`. Roughly how much faster is the
 parallel run with 4 daemons? What would you expect with 2 daemons?
 With 8?
 
@@ -76,18 +77,18 @@ sweep over worker counts. Then fill in the table:
 #| eval: false
 compare <- function(workers, n = 12) {
   daemons(workers)
-  t <- system.time(map_dbl(1:n, in_parallel(slow_dbl)))
+  bm <- bench::mark(map_dbl(1:n, in_parallel(slow_dbl)), iterations = 5)
   daemons(0)
-  t["elapsed"]
+  as.numeric(bm$median)
 }
 ```
 
-| workers | `system.time()` elapsed |
-|---------|-------------------------|
-| 1       |                         |
-| 2       |                         |
-| 4       |                         |
-| 8       |                         |
+| workers | `bench::mark()` median |
+|---------|------------------------|
+| 1       |                        |
+| 2       |                        |
+| 4       |                        |
+| 8       |                        |
 
 **Task 4.** Now make each iteration *tiny* (below the ~100 µs rule of
 thumb) and re-run the comparison:
@@ -97,11 +98,11 @@ thumb) and re-run the comparison:
 tiny <- function(x) x + 1
 
 daemons(4)
-t_par_tiny <- system.time(map_dbl(1:10000, in_parallel(tiny)))
+bm_par_tiny <- bench::mark(map_dbl(1:10000, in_parallel(tiny)), iterations = 5)
 daemons(0)
-t_seq_tiny <- system.time(map_dbl(1:10000, tiny))
-t_seq_tiny
-t_par_tiny
+bm_seq_tiny <- bench::mark(map_dbl(1:10000, tiny), iterations = 5)
+bm_seq_tiny
+bm_par_tiny
 ```
 
 **Q3.** For tiny tasks, is parallel faster or slower than sequential?
@@ -157,20 +158,22 @@ idx_list <- replicate(500, sample.int(length(x), replace = TRUE),
 **Task 7.** Run the bootstrap sequentially and in parallel, and compare:
 
 ```{r}
-t_seq_boot <- system.time(
-  b_seq <- map_dbl(idx_list, \(idx) boot_mean(x, idx))
+bm_seq_boot <- bench::mark(
+  b_seq <- map_dbl(idx_list, \(idx) boot_mean(x, idx)),
+  iterations = 5
 )
 
 daemons(4)
-t_par_boot <- system.time(
+bm_par_boot <- bench::mark(
   b_par <- map_dbl(idx_list,
                    in_parallel(\(idx) boot_mean(x, idx),
-                               boot_mean = boot_mean, x = x))
+                               boot_mean = boot_mean, x = x)),
+  iterations = 5
 )
 daemons(0)
 
-t_seq_boot
-t_par_boot
+bm_seq_boot
+bm_par_boot
 length(b_seq) == length(b_par)
 ```
 
@@ -198,10 +201,11 @@ folds <- vfold_cv(df, v = 5)
 
 ```{r}
 plan(sequential)
-t_tune_seq <- system.time(
-  res_seq <- wf |> tune_grid(folds, grid = 10)
+bm_tune_seq <- bench::mark(
+  res_seq <- wf |> tune_grid(folds, grid = 10),
+  iterations = 3
 )
-t_tune_seq
+bm_tune_seq
 show_best(res_seq, metric = "rmse")
 ```
 
@@ -210,18 +214,19 @@ show_best(res_seq, metric = "rmse")
 
 ```{r}
 plan(multisession, workers = 4)
-t_tune_par <- system.time(
+bm_tune_par <- bench::mark(
   res_par <- wf |> tune_grid(
     folds, grid = 10,
     control = control_grid(parallel_over = "everything")
-  )
+  ),
+  iterations = 3
 )
 plan(sequential)
-t_tune_par
+bm_tune_par
 show_best(res_par, metric = "rmse")
 ```
 
-**Q6.** Compare `t_tune_seq` and `t_tune_par`. The preprocessing here
+**Q6.** Compare `bm_tune_seq` and `bm_tune_par`. The preprocessing here
 is trivial — what would `parallel_over = "everything"` cost you if the
 recipe had an expensive `step_*()` (say a `step_pca()` over many
 columns)?
