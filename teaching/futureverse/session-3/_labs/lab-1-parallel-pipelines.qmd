@@ -35,6 +35,13 @@ library(tune)
 **Q1.** Why should you call `daemons(0)` at the end of your script?
 What happens if you leave mirai daemons running?
 
+::: {.callout-note collapse="true"}
+**Solution.** `daemons(0)` tears down the persistent worker processes.
+Left running, they stay as background R processes holding RAM and
+worker slots; in a long-lived console (Positron/RStudio) they persist
+across runs and pile up until the session exits.
+:::
+
 ## Part 1: `in_parallel()` basics
 
 Start with a small benchmark of sequential vs parallel map. `slow_dbl()`
@@ -69,6 +76,13 @@ daemons(0)
 **Q2.** Compare `bm_seq` and `bm_par`. Roughly how much faster is the
 parallel run with 4 daemons? What would you expect with 2 daemons?
 With 8?
+
+::: {.callout-note collapse="true"}
+**Solution.** With 12 × 0.1 s tasks and 4 daemons the parallel run lands
+~3–4× faster (12/4 = 3-way speedup at steady state, minus ramp-up).
+2 daemons → ~2×; 8 daemons on fewer than 8 cores gives little extra and
+can churn the scheduler — the wall-clock ceiling is cores, not workers.
+:::
 
 **Task 3.** Write the same timing comparison as a function so you can
 sweep over worker counts. Then fill in the table:
@@ -108,6 +122,13 @@ bm_par_tiny
 **Q3.** For tiny tasks, is parallel faster or slower than sequential?
 Why?
 
+::: {.callout-note collapse="true"}
+**Solution.** Parallel is *slower*. Each task pays serialization + a
+socket round trip (~µs), which dwarfs the ns-scale `x + 1`. The
+~100 µs rule of thumb from the deck: below it, the per-task overhead
+outweighs the work, so sequential wins.
+:::
+
 ## Part 2: self-contained functions
 
 The function you pass to `in_parallel()` is serialized and executed on
@@ -138,6 +159,16 @@ daemons(0)
 **Q4.** Why does purrr force you to be explicit about dependencies
 instead of searching the global environment like future does? What
 danger does the explicit style protect you from?
+
+::: {.callout-note collapse="true"}
+**Solution.** `in_parallel()` serializes `.f` with `carrier::crate()` —
+the function travels with exactly what you passed, no ambient search.
+Searching the global env (like future's globals discovery) is
+non-deterministic: on a cluster the worker may not share your session's
+`my_data`, so the same code silently gets different answers. Explicit
+passing makes every dependency visible at the call site and fails
+loudly when one is missing.
+:::
 
 ## Part 3: a bootstrap in parallel
 
@@ -180,6 +211,14 @@ length(b_seq) == length(b_par)
 **Q5.** Compute the bootstrap estimate of the standard error of the
 mean: `sd(b_seq)`. Is it close to the theoretical value
 `sd(x) / sqrt(length(x))`?
+
+::: {.callout-note collapse="true"}
+**Solution.** `sd(b_seq)` is the bootstrap SE of the mean — with
+`x ~ N(0, 1)` and `n = 200` it should land near `sd(x)/√200 ≈ 0.071`
+(the exact value varies with the realized sample). The parallel run
+`sd(b_par)` gives the same estimate: same seed, same `idx_list`, so the
+two vectors of means are identical.
+:::
 
 ## Part 4: `tune_grid()` and `parallel_over`
 
@@ -231,10 +270,29 @@ is trivial — what would `parallel_over = "everything"` cost you if the
 recipe had an expensive `step_*()` (say a `step_pca()` over many
 columns)?
 
+::: {.callout-note collapse="true"}
+**Solution.** With the trivial recipe, `parallel_over = "everything"`
+parallelizes the fits, so `bm_tune_par` beats `bm_tune_seq` (glmnet
+fits dominate). Add an expensive `step_pca()` and `"everything"` starts
+recomputing preprocessing *per fold/worker* — duplicating the PCA work
+across all of them. When the recipe is the bottleneck, preprocess once
+sequentially (or with `parallel_over = "resamples"` semantics) and only
+parallelize the fits.
+:::
+
 **Q7.** Add an expensive step to the recipe (`step_pca(all_predictors(),
 threshold = 0.99)` or a `step_bs()`), re-run Tasks 8–9, and compare the
 *two* strategies at 4 workers. Which wins now? How does that match the
 deck's benchmark results?
+
+::: {.callout-note collapse="true"}
+**Solution.** With an expensive step, sequential-preprocessing +
+parallel-fits typically wins — `parallel_over = "everything"` now
+recomputes the PCA per fold, turning a one-time cost into a
+per-worker-repeat one. That mirrors the deck: `parallel_over` wins when
+fits dominate, loses when the recipe does; the crossover is where
+preprocessing time starts to rival fit time.
+:::
 
 ::: {.callout-tip}
 
