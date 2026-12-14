@@ -206,12 +206,11 @@ then freeze files staged. `talks/` untouched (pre-existing dirty files from
     2026-12-14: upstream added a retroactive MIT LICENSE (see "Licensing
     note"), red flag cleared, notice-in-copies recorded; astdeck README
     updated and pushed (astdeck `main`, commit below).
-  - Optional tightening (not done): vendor the upstream MIT LICENSE into the
-    vendored `emilhvitfeldt/codewindow/` dir (website `_extensions/` and the
-    astdeck repo) so the notice travels with the copy itself, satisfying MIT's
-    notice-in-copies requirement literally rather than via ASSET-LICENSES /
-    README attribution. Deferred; ASSET-LICENSES and the astdeck README carry
-    the attribution meanwhile.
+  - Optional tightening **done 2026-12-14**: vendored the upstream MIT LICENSE
+    into `emilhvitfeldt/codewindow/` in both the website `_extensions/` and the
+    astdeck repo (byte-identical to upstream `main`), satisfying MIT's
+    notice-in-copies requirement literally — the notice now travels with the
+    copy.
   - 2026-12-14 course-site rework: session-2/session-3 labs reworked (bench::mark
     everywhere, evaluated tasks 8/9/10, collapsible solution boxes, Python setup
     via uv/`mizu_py_launcher`); astdeck README branding/provenance pushed earlier
@@ -278,11 +277,12 @@ to our vendored v1.6.0, clearing the red flag below. The README also notes
 some file icons are adapted from Simple Icons (CC0). Two implications recorded:
 
 - **Notice in copies**: MIT asks that the copyright notice travel with copies
-  / substantial portions. The vendored codewindow dir ships no LICENSE file or
-  header; the course repo's ASSET-LICENSES (§2b) and the astdeck README now
-  carry the MIT attribution instead. (Vendoring the upstream LICENSE file into
-  the codewindow dir remains an optional tightening — deferred; see Open
-  items.)
+  / substantial portions. **Done 2026-12-14**: the upstream LICENSE
+  (byte-identical to upstream `main`, MD5 noted in ASSET-LICENSES §2b) is now
+  vendored into `emilhvitfeldt/codewindow/` in both the course repo
+  `_extensions/` and the astdeck repo, so the notice travels with the copy
+  itself; ASSET-LICENSES (§2b) and the astdeck README carry the attribution as
+  well.
 - **Local patch**: `codewindow.js` is v1.6.0 plus the documented
   fragment-ordering patch (~18 lines) — a local derivative of MIT code,
   permitted with the same notice.

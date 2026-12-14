@@ -98,9 +98,11 @@ Files: `_extension.yml`, `_schema.yml`, `_snippets.json`, `rough.lua`,
   the notice in copies/substantial portions; the notice is currently preserved
   only upstream. Both flags are now moot — the extension is no longer shipped.
 
-### 2b. `codewindow/` (version 1.6.0) — OK to embed as-is (MIT); one local patch; notice-in-copies note
+### 2b. `codewindow/` (version 1.6.0) — OK to embed as-is (MIT, LICENSE vendored); one local patch
 
-Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`.
+Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`, `LICENSE`
+(MIT, © 2023–2026 Emil Hvitfeldt — byte-identical to upstream `main`,
+vendored 2026-12-14).
 
 - Upstream: `EmilHvitfeldt/quarto-revealjs-codewindow`.
   - `codewindow.css` MD5 `17ff6170c8e14c2c5abdede7a542d912` — **identical to tag
@@ -123,11 +125,11 @@ Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`.
   author Mickaël Canouil, MIT) — irrelevant now that upstream's own MIT
   covers this copy; recorded for provenance. Migration to mcanouil's extension
   was evaluated and is **not a drop-in** (see AUDIT report "Licensing note").
-- **Notice-in-copies note**: MIT asks that the copyright notice travel with
-  copies / substantial portions. The vendored codewindow dir ships no LICENSE
-  file or header; this file (and the astdeck README) carry the MIT
-  attribution instead. Optional tightening: vendor the upstream LICENSE into
-  the codewindow dir (see AUDIT report Open items).
+- **Notice-in-copies note (resolved)**: MIT asks that the copyright notice
+  travel with copies / substantial portions. The vendors' copy of the upstream
+  LICENSE now ships inside the codewindow dir (`LICENSE` added 2026-12-14,
+  byte-identical to upstream `main`), so the notice travels with the copy;
+  this file and the astdeck README carry the attribution as well.
 - Note: `codewindow.js` embeds inline SVG icons for Sass and Git logos
   (`svg_sass`, `svg_git` constants, lines 23 & 67). These are trademarked brand
   glyphs rendered as monochrome path data inside the plugin; they are present in
@@ -255,8 +257,9 @@ scripts bundled in the extension's `include-after-body:`).
    license this vendored copy, and migration is not drop-in (no per-block
    width, no fragment tabs, revealjs not listed). **Accepted (unchanged)**:
    keep as-is, standard `quarto add` use. Remaining note: MIT's
-   notice-in-copies — the vendored dir ships no LICENSE file/header; this
-   file and the astdeck README carry the attribution instead.
+   notice-in-copies — **resolved** 2026-12-14 by vendoring the upstream
+   LICENSE into the codewindow dir (§2b); this file and the astdeck README
+   carry the attribution as well.
 2. **Missing MIT notice on vendored `rough-notation.iife.js`** — Moot: the
    extension is removed (commit `acb3400`), so the bundle is no longer shipped.
    (Historical note: the underlying RoughNotation library is MIT © 2020 Preet
@@ -290,7 +293,7 @@ scripts bundled in the extension's `include-after-body:`).
 | `images/hex-mirai.svg`, `hex-mori.svg`, `hex-mizu.svg` | OK with attribution (official logos, MIT packages, author = Charlie Gao) |
 | `_extensions/mcanouil/tabset/*` (1.4.2) | OK to embed as-is (MIT, notice present) |
 | `_extensions/emilhvitfeldt/roughnotation/*` (2.1.0) | Removed 2026-12-09 (unused); provenance in §2a |
-| `_extensions/emilhvitfeldt/codewindow/*` (1.6.0 + local patch) | OK to embed as-is (MIT, retroactive per upstream README; notice carried here, no LICENSE file in dir) |
+| `_extensions/emilhvitfeldt/codewindow/*` (1.6.0 + local patch) | OK to embed as-is (MIT, retroactive; LICENSE vendored, notice travels with copy) |
 | `_extensions/emilhvitfeldt/zoom-vp/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2c |
 | `_extensions/emilhvitfeldt/arrows/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2d |
 | `images/lmjl.jpg` | OK to embed as-is (owner's own logo) |
