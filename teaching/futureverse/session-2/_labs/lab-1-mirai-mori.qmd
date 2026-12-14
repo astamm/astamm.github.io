@@ -54,6 +54,16 @@ CRAN if missing. `{mizu}` and `{ps}` are used from Part 3 on.)
 **Q1.** Why does `daemons(0)` matter at the end of a script? What
 happens to the background R processes if you never call it?
 
+::: {.callout-note collapse="true"}
+**Solution.** Without it the daemons stay alive as real background R
+processes after your script ends, holding RAM and worker slots until
+R itself exits (or you call `daemons(0)` to tear them down). mirai
+registers a cleanup on session exit, but in a long-lived session
+(e.g. an RStudio/Positron console) the daemons persist until you stop
+them — repeated runs pile them up. `daemons(0)` also switches back to
+ephemeral one-off workers for the rest of your session.
+::: 
+
 ## Part 1: the mirai core loop
 
 The four-function API from the deck. First, **future's** version of a
@@ -388,7 +398,7 @@ mizu_pool_stop(pool)
 bm_plain
 bm_templ
 as.numeric(bm_plain$median) / as.numeric(bm_templ$median)   # speedup
-bm_plain$mem_alloc / bm_templ$mem_alloc                      # allocation cut
+as.numeric(bm_plain$mem_alloc) / as.numeric(bm_templ$mem_alloc)  # alloc cut
 ```
 
 **Q9.** What did `.template = integer(1)` change — the speed, the
