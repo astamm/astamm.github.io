@@ -186,6 +186,41 @@ daemons(0)            # shut down
 That's the **whole core API**: launch daemons, fire `mirai()`s, hold the handles, collect with `[]`, clean up with `daemons(0)`. Now submit **several** tasks at once and collect them all — Open **Lab 1 → Part 1: "the mirai core loop"**, Task 1. (`mirai()` returns *immediately*; the work happens on the daemons while your console moves on.)
 :::
 
+## No daemons? mirai stays non-blocking {.inv}
+
+You don't *need* `daemons(n)` for `mirai()` to work — with **zero persistent daemons**, each `mirai()` call spawns a fresh **ephemeral** background R process just for that task, and returns a mirai object immediately:
+
+::: {.codewindow}
+::: {.editor .r name="ephemeral.R"}
+```{aligned}
+#| label: feat-ephemeral
+daemons(0)                             # zero persistent daemons (the default)
+m <- mirai({ 6 * 7 })                  # spawns a one-off process for THIS task
+unresolved(m)                          # non-blocking check: TRUE (still running)
+m[]                                    # block only here — collection
+daemons(0)                             # no-op: nothing persistent to shut down
+```
+:::
+:::
+
+::: {.callout-desc .fragment}
+The thinking changes from **"start the workers, then queue"** to **"fire a task, it brings its own worker"** — `mirai()` returns in microseconds either way; the block happens on collection (`m[]` / `mirai::collect_mirai(m)`), never on creation (`unresolved(m)` / `m$data` are non-blocking).
+:::
+
+## Persistent vs ephemeral daemons {.inv}
+
+| | `daemons(0)` (ephemeral) | `daemons(n)` (persistent) |
+|---|---|---|
+| Process | new background R **per task** | `n` workers launched once, reused |
+| Latency | startup overhead per task (~ms) | µs round trip from the second task on |
+| Concurrency | uncapped — every task gets a process | capped at `n`; excess tasks queue |
+| Memory | process dies after each task | processes stay alive (pool) |
+| Use when | occasional cheap tasks, zero setup | tight loops, many tasks, reused state |
+
+::: {.callout-desc .fragment}
+`daemons(0)` is the honest default: no pre-configured workers, no background processes sitting around. The trade-off is per-task startup overhead and no concurrency cap — **are you running into slow task startup, too many concurrent processes, or something else with `daemons(0)`?** When the answer is "slow startup," that's the signal to add `daemons(n)` and let the workers be reused.
+:::
+
 ## mirai ⇄ future: a mapping {.inv}
 
 Same ideas, two vocabularies:
@@ -305,13 +340,16 @@ A **promise** is a placeholder for a value that isn't there yet. You register *w
 library(promises); library(later)
 m <- mirai({ Sys.sleep(0.6); "hello" })   # a promise: not done yet
 promises::then(m, \(x) cat("got:", x))    # fire callback when ready
-later::run_now()                          # run due callbacks now
+repeat {                                  # pump the event loop until the
+  later::run_now()                        # mirai resolves AND the callback
+  if (!unresolved(m) && later::loop_empty()) break
+}
 ```
 :::
 :::
 
 ::: {.callout-desc .fragment}
-`then(m, f)` runs `f(x)` the moment `m[]` *would* return — no blocking, no `while` loop. `later::run_now()` is the "check the due callbacks" step: needed because this is a plain R script (Shiny/`mirai` itself call it for you automatically).
+`then(m, f)` runs `f(x)` the moment `m[]` *would* return — no blocking, no `while` loop. But callbacks only fire when the event loop gets a turn, so a plain R script must pump it: `later::run_now()` processes due callbacks (Shiny/`mirai` call it for you automatically). The `repeat` block keeps pumping until the mirai resolves *and* the callback has run — one `run_now()` alone isn't enough in a script.
 :::
 
 ## Cancellation & timeouts: bound every task {.inv}
@@ -744,8 +782,11 @@ mizu_pool_stop(p)
 
 The water metaphor made literal — a Python process on the *same* shared-memory pipe:
 
-::: {.codewindow .r name="mizu-py.R"}
-```r
+::: {.codewindow}
+::: {.editor .r name="mizu-py.R"}
+```{aligned}
+#| label: feat-mizu-py
+library(mizu)
 p <- mizu_pool(2L, launcher = mizu_py_launcher())   # python3 -m pymizu.child
 
 t <- mizu_submit_call(p, mizu_call("numpy.quantile",
@@ -755,19 +796,14 @@ mizu_collect(t)          # 2.16 4.00 4.45 — identical to R's quantile()
 m <- mizu_map(p, faithful$waiting[1:6],
               mizu_call("numpy.log"), .template = numeric(1))
 mizu_collect(m)          # log(waiting) in Python, back in R
+
+mizu_pool_stop(p)
 ```
 :::
-
-```{r}
-#| eval: false
-#| echo: false
-#| results: asis
-## pymizu is not installed in this environment; show the vignette example
-cat('<div class="msg-panel"><div class="msg-cap">from the Python-interop vignette — <code>numpy.quantile</code> vs R</div><pre class="msg-console">mizu_collect(t)   →  2.16 4.00 4.45\nquantile(...)    →  2.16 4.00 4.45    (R\047s own answer)</pre></div>')
-```
+:::
 
 ::: {.callout-desc .fragment}
-`mizu_call("mod.fn", ...)` is language-neutral — data frames cross as `pymizu.Frame` and come back as `data.frame`. See the [interop vignette](https://mizu.r-lib.org/articles/interop.html).
+`mizu_call("mod.fn", ...)` is language-neutral — data frames cross as `pymizu.Frame` and come back as `data.frame`. This cell runs live here, so `python3` must resolve to a Python with `pymizu` installed (`uv python install 3.13 && uv venv ~/.venvs/mizu-py && uv pip install --python ~/.venvs/mizu-py/bin/python pymizu`), or pass `python = "path/to/bin/python"` to `mizu_py_launcher()`. See the [interop vignette](https://mizu.r-lib.org/articles/interop.html).
 :::
 
 # future.mirai & future.mizu: your code, new engines
@@ -884,6 +920,8 @@ In the lab: benchmark **mirai vs mizu** latency, time a shared- vs copied-data b
 - future.mirai — [https://future.mirai.futureverse.org](https://future.mirai.futureverse.org)
 - future{,apply,furrr,progressr} (Session 1) — [https://www.futureverse.org](https://www.futureverse.org)
 - Ideas from H. Bengtsson (tutorials/talks/website) and C. Gao (blog posts/websites).
+- On `daemons(0)` / on-demand background processes: **mirai reference** — [https://mirai.r-lib.org/reference/daemons.html](https://mirai.r-lib.org/reference/daemons.html) · **mirai vignette** — [https://mirai.r-lib.org/articles/mirai.html](https://mirai.r-lib.org/articles/mirai.html) · **"mirai 2.6.0" (tidyverse blog, 2026/02)** — [https://www.tidyverse.org/blog/2026/02/mirai-2-6-0](https://www.tidyverse.org/blog/2026/02/mirai-2-6-0) · **promises × mirai (R-universe article 04)** — [https://r-universe.dev/articles/promises_04_mirai](https://r-universe.dev/articles/promises_04_mirai)
+- On on-demand `mirai()` with zero persistent daemons, see also the **RDesk** vignette and **rdocumentation**'s `daemons` page — plain-text guides that walk the ephemeral-worker case line by line.
 :::
 
 <p class="refs-credit">Hex logo designs: mirai / mori / mizu package artwork, © Charlie Gao (MIT).</p>
