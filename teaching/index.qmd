@@ -40,10 +40,10 @@ slidecrafting scripts, and the codewindow/tabset plugins). To rebuild a deck on
 your own machine, install the extension once, then render that deck's `.qmd`:
 
 ```bash
-quarto add https://github.com/astamm/custom-revealjs/releases/latest/download/astdeck.zip
-quarto render path/to/deck.qmd --to astdeck-revealjs
+quarto add astamm/astdeck
+quarto render path/to/deck.qmd
 ```
 
 The extension is published from the
-[astamm/custom-revealjs](https://github.com/astamm/custom-revealjs) repository;
+[astamm/astdeck](https://github.com/astamm/astdeck) repository;
 the underlying R packages come from the [setup guides](setup/setup-common.qmd).

@@ -196,43 +196,45 @@ then freeze files staged. `talks/` untouched (pre-existing dirty files from
 - 2026-12-14 follow-up pass (items since the 2026-12-11 distribution):
   - Root `_extensions/{emilhvitfeldt,mcanouil}/` removed (commit `d6e09bd`) —
     nested copies inside astdeck are canonical and identical.
-  - `quarto add astamm/custom-revealjs` shorthand re-verified **working** on
-    Quarto 1.11.9 (install path `_extensions/astamm/astdeck/` — repo-name vs
-    extension-dir mismatch is cosmetic, format renders as `astdeck-revealjs`).
+  - `quarto add astamm/astdeck` shorthand re-verified **working** on
+    Quarto 1.11.9 (install path `_extensions/astdeck/`, repo renamed from
+    `custom-revealjs` 2026-12-14 so names align).
   - Deck-rebuild recipe generalized to `teaching/index.qmd`; futureverse page
     links to it (commit `1e2432d`).
   - Codewindow licensing: mcanouil migration evaluated, **not drop-in**
     (commit `cfa676e`); kept as-is with documented red flag. Upstream LICENSE
     request is the follow-up if one is wanted.
 
-## 8. Distribution: `custom-revealjs` extension repo (2026-12-11)
+## 8. Distribution: `astdeck` extension repo (2026-12-11)
 
 The deck extension now ships from a dedicated public repo so attendees can
 install it with one command and rebuild any deck standalone:
 
-- Repo: [`astamm/custom-revealjs`](https://github.com/astamm/custom-revealjs)
-  (public, default branch `main`), containing only
-  `_extensions/astdeck/` (the extension + nested codewindow/tabset plugins).
-- Release `v0.1.0` attaches `astdeck.zip` (the extension directory).
+- Repo: [`astamm/astdeck`](https://github.com/astamm/astdeck)
+  (public, default branch `main`; renamed from `custom-revealjs` on
+  2026-12-14 so the repo name matches the extension directory), containing
+  only `_extensions/astdeck/` (the extension + nested codewindow/tabset
+  plugins).
+- Release `v0.1.0` attaches `astdeck.zip` (the extension directory) — the
+  asset and `/releases/latest/` URL survive the rename (old repo name 301s to
+  the new one).
 - Install (proven end-to-end — fresh project, `quarto add`, then render of
   session-3.qmd, exit 0):
 
   ```bash
-  quarto add https://github.com/astamm/custom-revealjs/releases/latest/download/astdeck.zip
+  quarto add astamm/astdeck
   ```
 
-  (alternatively
-  `quarto add https://codeload.github.com/astamm/custom-revealjs/zip/refs/heads/main`).
+  (the shorthand resolves the extension zip; the codeload form
+  `quarto add https://codeload.github.com/astamm/astdeck/zip/refs/heads/main`
+  and the release-asset form
+  `quarto add .../astdeck/releases/latest/download/astdeck.zip` also work).
 
-- The `quarto add https://github.com/astamm/custom-revealjs/releases/download/…` and
-  codeload URLs were verified working; re-verified 2026-12-14 that the
-  `quarto add astamm/custom-revealjs` shorthand also works on Quarto 1.11.9
-  (previously failing on the `master`-branch 302 redirect; the dedicated repo
-  on `main` resolves fine). One naming quirk: the shorthand installs to
-  `_extensions/astamm/astdeck/` (Quarto's `<org>/<extension-dir>` layout) — the
-  extension directory stays `astdeck/` while the repo is `custom-revealjs`, so
-  the on-disk path doesn't match the repo name. Cosmetic; the format is
-  declared as `astdeck-revealjs` regardless.
+- The `quarto add astamm/astdeck` shorthand re-verified working on Quarto
+  1.11.9 (2026-12-14). It installs to `_extensions/astdeck/` — the same path
+  as the extension directory (repo name now matches, no quirk). Decks declare
+  `format: astdeck-revealjs`; a plain `quarto render <deck>.qmd` uses it
+  (no `--to` needed — re-verified on a scratch project).
 - The course home page (`teaching/futureverse/index.qmd`, Materials section)
   documents the install + `<deck>.qmd --to astdeck-revealjs` render recipe,
   pointing at the setup guides for the R packages. 2026-12-14: generalized —
