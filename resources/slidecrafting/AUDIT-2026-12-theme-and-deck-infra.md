@@ -190,9 +190,20 @@ then freeze files staged. `talks/` untouched (pre-existing dirty files from
 
 - Fate of `resources/slidecrafting/` originals: **keep for provenance**
   (ASSET-LICENSES references them; extension holds the canonical build-time
-  copies). Recommended, not yet actioned.
+  copies). Recommended, confirmed keep.
 - Report location: plan default `resources/slidecrafting/AUDIT-2026-12-...`
   (this file).
+- 2026-12-14 follow-up pass (items since the 2026-12-11 distribution):
+  - Root `_extensions/{emilhvitfeldt,mcanouil}/` removed (commit `d6e09bd`) —
+    nested copies inside astdeck are canonical and identical.
+  - `quarto add astamm/custom-revealjs` shorthand re-verified **working** on
+    Quarto 1.11.9 (install path `_extensions/astamm/astdeck/` — repo-name vs
+    extension-dir mismatch is cosmetic, format renders as `astdeck-revealjs`).
+  - Deck-rebuild recipe generalized to `teaching/index.qmd`; futureverse page
+    links to it (commit `1e2432d`).
+  - Codewindow licensing: mcanouil migration evaluated, **not drop-in**
+    (commit `cfa676e`); kept as-is with documented red flag. Upstream LICENSE
+    request is the follow-up if one is wanted.
 
 ## 8. Distribution: `custom-revealjs` extension repo (2026-12-11)
 
