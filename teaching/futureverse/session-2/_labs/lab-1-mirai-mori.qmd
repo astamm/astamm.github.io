@@ -84,6 +84,14 @@ daemons(0)
 future round trip? (The deck's latency slide quotes the same comparison
 — your machine will differ slightly.)
 
+::: {.callout-note collapse="true"}
+**Solution.** mirai is far faster — on this laptop a `future` round trip
+is ~1.4 ms while a mirai round trip is ~0.1 ms, so roughly **10–15×**
+faster (the deck quotes ~100 µs for mirai). The gap is the socket +
+serialization + scheduler overhead `future` pays versus mirai's lean
+pipe.
+::: 
+
 **Task 1.** Submit several mirai tasks at once and collect them all:
 
 ```{r}
@@ -97,6 +105,14 @@ daemons(0)
 **Q3.** Without calling `m[]` on all tasks, which ones complete first?
 How would you check *without blocking* whether a mirai is done?
 (Hint: `unresolved()`.)
+
+::: {.callout-note collapse="true"}
+**Solution.** Tasks complete in submission order in practice, but you
+can't assume it — with 4 daemons sharing 8 tasks, the order is
+scheduler-dependent. Non-blocking checks: `unresolved(m)` returns
+`TRUE` while pending, `FALSE` when done (and `m$data` holds the value
+once resolved, without blocking).
+::: 
 
 **Note on `daemons(0)`.** With zero persistent daemons, mirai is still
 fully usable: each `mirai()` call spawns an *ephemeral* background R
@@ -153,6 +169,15 @@ reaching the ideal? (Hint: 12 / 4 = 3 tasks per daemon, so ~3× is the
 ceiling without task stealing — the 0.05 s sleep sets that pace, and the
 mirai latency itself is µs.)
 
+::: {.callout-note collapse="true"}
+**Solution.** Steady-state ceiling is **3×** (12 tasks / 4 daemons).
+`mirai_map` typically gets close — a 2.6–3× speedup — because the 50 ms
+sleep dominates, so the µs-scale serialization barely registers. It
+falls short of exactly 3× only because of the ramp-up: the first batch
+of tasks pays per-worker startup before the steady-state pipeline fills.
+With larger sleeps the ratio approaches the ceiling even more closely.
+::: 
+
 **Task 3.** Collection options go **in the brackets**, not in
 `mirai_map()` arguments. `x[]` collects a plain list; the bracket flags
 transform the result:
@@ -192,6 +217,17 @@ daemons(0)
 **Q5.** What does `[.flat]` do differently from `[]`? When would you
 want each task's result *kept as a list* rather than flattened — and why
 does `.flat` refuse to mix types?
+
+::: {.callout-note collapse="true"}
+**Solution.** `x[]` returns a list — one element per task, whatever each
+task returned. `x[.flat]` concatenates the results into a single
+same-type vector when possible. Keep the list when tasks return
+*legitimately different* types (each element is its own contract), or
+when you want to preserve per-task identity (e.g. one result per input).
+`.flat` refuses mixed types because flattening `c(1, "a")` would
+silently coerce everything to character — surprising and lossy — so it
+errors loudly instead.
+::: 
 
 ## Part 3: the memory wall
 
@@ -249,6 +285,15 @@ unlist(res)
 4 daemons × 40 MB? What happens at 8 workers? Check with your system
 monitor, or read the numbers straight out of `{ps}` while the map runs:
 
+::: {.callout-note collapse="true"}
+**Solution.** Each daemon needs its own serialized copy of `big`, so 4
+daemons ≈ 160 MB of copies; at 8 workers that doubles to ~320 MB (plus
+the master's 40 MB). The copies live as long as the daemons do — the
+cost isn't just bandwidth, it's resident RAM. `share()` removes it: the
+workers map the same physical pages, so total stays ~40 MB regardless of
+worker count.
+:::
+
 ```{r}
 #| eval: false
 ps::ps_system_memory()   # $used / $avail — run before the task batch …
@@ -304,6 +349,14 @@ bm_copy$median / bm_shared$median   # speedup from sharing
 **Q7.** Which was faster? By how much? Would you expect the gap to grow
 or shrink with more workers or a larger vector? Why? (On this machine
 the copied run is dominated by serialization, not the mean itself.)
+
+::: {.callout-note collapse="true"}
+**Solution.** Shared is markedly faster — typically 2–5× here, because
+each of the 200 copied tasks ships ~40 MB over the wire, while the
+shared run ships only the ~960 B wrapper. The gap *grows* with more
+workers or a larger vector: more copies to serialize, and serialization
+scales with the vector size (mori's wrapper stays flat).
+:::
 
 **Task 8.** The wall gets worse with width: a 200 MB data frame — 5
 columns × 5M rows. Share it and watch the wrapper:
@@ -376,6 +429,15 @@ as.numeric(bm_mirai$median) / as.numeric(bm_mizu$median)    # mirai vs mizu
 **Q8.** Which parts of the round trip does mizu remove? When would the
 difference *not* matter — where is the socket hop a rounding error?
 
+::: {.callout-note collapse="true"}
+**Solution.** mizu replaces the socket (serialize → kernel → deserialize)
+with a shared-memory channel: the task and result travel as pointers into
+the same pages, no kernel hop, no serialization. The difference stops
+mattering when the *work* per task dwarfs the round trip — a 50 ms sleep
+or a big computation makes both engines equivalent; the socket hop is a
+~100 µs rounding error next to real work.
+:::
+
 **Task 10.** Map with `.template`, the same way the deck does. The
 *template* tells the channel the result layout up front — collection is
 typed and allocation-free. Benchmark the difference it makes on a
@@ -405,9 +467,30 @@ as.numeric(bm_plain$mem_alloc) / as.numeric(bm_templ$mem_alloc)  # alloc cut
 allocation, or both? (Look at `bm_plain$mem_alloc` vs `bm_templ$mem_alloc`
 and the medians.) When would the difference *not* matter?
 
+::: {.callout-note collapse="true"}
+**Solution.** Both, but allocation is the bigger win: on this machine
+the plain map allocates ~57 KB per run vs ~22 KB with the template
+(≈ 2.6× less), while the median only drops ~1.2× (e.g. 195 µs → 162 µs).
+The template lets collection write straight into a typed buffer instead
+of building a list and coercing. It stops mattering when the task work
+dominates — the allocation is per-map, not per-task, so a map of heavy
+tasks barely notices it.
+:::
+
 **Q10.** Why does the deck call mizu "one machine only"? Which of the
 three engines would you pick for a single laptop — and which for a Slurm
 cluster, and why?
+
+::: {.callout-note collapse="true"}
+**Solution.** Shared memory is local by definition — the channel lives
+in one machine's RAM, so mizu can't span hosts. For a single laptop pick
+**mizu** when you want thread-speed (or need the R ⇄ Python hop), mirai
+otherwise (same socket-free machinery, still local). For a Slurm cluster
+the choice is **mirai** — its daemons dial in over sockets, so workers
+can live on other nodes (or use `future`'s multisession for the
+familiar API on top). mizu's shared-memory channel has no cross-node
+equivalent.
+:::
 
 **Task 11 (if you have Python).** mizu speaks to Python over the shared
 channel. Launch a pool whose workers are Python processes, and call
@@ -444,6 +527,14 @@ mizu_pool_stop(pool)
 `quantile()` result from Part 4. What does it mean that the *same* data
 frame crossed into Python without a CSV round trip?
 
+::: {.callout-note collapse="true"}
+**Solution.** The data was never serialized to disk or text — the
+shared-memory channel hands Python a live view of the same buffer R
+holds, so both engines read *identical* numbers with no coercion or
+round-trip I/O. That's the promise of mizu's interop: R ⇄ Python calls
+cost like an in-process function call, not a file export/import.
+:::
+
 ## Part 5: same futures, new engines
 
 Session 1's code keeps its shape when you swap backends:
@@ -474,6 +565,16 @@ bm_ms$median / bm_mm$median    # speedup
 **Q12.** Compare the timings. What does the deck say about mirai's
 overhead advantage? If `future.mirai` isn't installed for you, what
 would you expect and why?
+
+::: {.callout-note collapse="true"}
+**Solution.** `future_lapply` under `mirai_multisession` is faster than
+plain `multisession`: mirai's µs-scale round trips beat future's
+socket-per-task setup, so the same map completes sooner — the deck
+quotes 1.4–6.4× on real workloads. If `future.mirai` is missing, expect
+`multisession` to be the slower of the two by the same margin, because
+the only thing `mirai_multisession` changes is the transport underneath
+the identical `future_lapply()` call.
+:::
 
 ::: {.callout-tip}
 
