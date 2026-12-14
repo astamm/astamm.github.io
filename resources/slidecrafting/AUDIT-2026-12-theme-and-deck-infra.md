@@ -213,26 +213,36 @@ install it with one command and rebuild any deck standalone:
   (alternatively
   `quarto add https://codeload.github.com/astamm/custom-revealjs/zip/refs/heads/main`).
 
-- The `quarto add astamm/custom-revealjs` shorthand and
-  `.../releases/latest/...` both redirect (302); this Quarto build follows the
-  release-asset redirect chain but not all of them on every path — the two
-  URLs above were verified working as of Quarto 1.11.9. The shorthand failing
-  was traced to the redirect/`master`-branch interaction, not repo state; the
-  dedicated repo sidesteps it via direct URLs.
+- The `quarto add https://github.com/astamm/custom-revealjs/releases/download/…` and
+  codeload URLs were verified working; re-verified 2026-12-14 that the
+  `quarto add astamm/custom-revealjs` shorthand also works on Quarto 1.11.9
+  (previously failing on the `master`-branch 302 redirect; the dedicated repo
+  on `main` resolves fine). One naming quirk: the shorthand installs to
+  `_extensions/astamm/astdeck/` (Quarto's `<org>/<extension-dir>` layout) — the
+  extension directory stays `astdeck/` while the repo is `custom-revealjs`, so
+  the on-disk path doesn't match the repo name. Cosmetic; the format is
+  declared as `astdeck-revealjs` regardless.
 - The course home page (`teaching/futureverse/index.qmd`, Materials section)
-  now documents the install + `<deck>.qmd --to astdeck-revealjs` render
-  recipe, pointing at the setup guides for the R packages.
-- Cleanup candidate (not actioned, out of scope): the now-redundant root
-  `_extensions/{emilhvitfeldt,mcanouil}/` directories (pre-existing, still
-  tracked; nested copies inside astdeck are canonical).
+  documents the install + `<deck>.qmd --to astdeck-revealjs` render recipe,
+  pointing at the setup guides for the R packages. 2026-12-14: generalized —
+  the recipe now lives once on `teaching/index.qmd`
+  ("Rebuilding the slide decks"), and the futureverse page links to it.
+- Cleanup: 2026-12-14 the redundant root `_extensions/{emilhvitfeldt,mcanouil}/`
+  directories were removed (commit `d6e09bd`) — the nested copies inside
+  astdeck are canonical and identical.
 
 ## Licensing note (vendored plugins)
 
 The two revealjs plugins moved inside the extension are unchanged relocations
 of files already tracked at `_extensions/{emilhvitfeldt,mcanouil}/` since
 `d7342fd` (this refactor adds nothing). `mcanouil/tabset` carries an MIT
-LICENSE (redistribution permitted). `emilhvitfeldt/codewindow` ships no
-license file here or upstream
-(`EmilHvitfeldt/quarto-revealjs-codewindow`, default branch `main`, API license
-field null) — same status before and after this refactor; noted for follow-up
-rather than changed here.
+LICENSE (redistribution permitted). `emilhvitfeldt/codewindow` is **Emil
+Hvitfeldt's `quarto-revealjs-codewindow` v1.6.0** (per its `_extension.yml`):
+it ships **no license file here or upstream** (repo API license field null,
+and no LICENSE in the v1.6.0 tree), and the CSS/JS carry no license header —
+same status before and after this refactor. Note that the MIT
+`mcanouil/quarto-code-window` repo (flagged as the license for codewindow) is a
+*different, lua-based* code-window extension (`code-window` dir, author Mickaël
+Canouil) — it does **not** license this vendored Emil Hvitfeldt copy. The
+mcanouil MIT covers only tabset here. Status carried as a known red flag (see
+ASSET-LICENSES §2b/§7.1), not changed in this refactor.

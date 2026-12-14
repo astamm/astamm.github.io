@@ -112,6 +112,15 @@ Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`.
     patch is commented in the file and matches the deck's own scripting style —
     a local derivative, not upstream.
 - ⚠ **Red flag**: upstream repo has **no LICENSE file** (root listing checked).
+- ⚠ **Not licensed by `mcanouil/quarto-code-window`**: that repo is a
+  *different*, lua-based code-window extension (`_extensions/code-window/`,
+  author Mickaël Canouil, MIT). Its MIT grant does **not** cover this vendored
+  Emil Hvitfeldt copy — verified 2026-12-14 (different `_extension.yml`, author
+  field, file layout; our `_extension.yml` says `author: Emil Hvitfeldt`,
+  `version: 1.6.0`). If a permissive license is wanted for codewindow, the
+  options are (a) ask upstream to add a LICENSE, or (b) migrate to
+  `mcanouil/quarto-code-window` (MIT) and re-verify rendering — both out of
+  scope for this refactor.
 - Note: `codewindow.js` embeds inline SVG icons for Sass and Git logos
   (`svg_sass`, `svg_git` constants, lines 23 & 67). These are trademarked brand
   glyphs rendered as monochrome path data inside the plugin; they are present in
@@ -236,7 +245,10 @@ scripts bundled in the extension's `include-after-body:`).
    for Quarto extensions. The other three EmilHvitfeldt extensions
    (arrows/roughnotation/zoom-vp) raised the same question but were unused and
    have been removed (commit `acb3400`), leaving codewindow as the only
-   vendored one; see §2b. **Accepted**: keep as-is, standard `quarto add` use.
+   vendored one; see §2b. ⚠ 2026-12-14: confirmed `mcanouil/quarto-code-window`
+   (MIT) is a *different* extension and does not license this vendored copy. Options:
+   ask upstream for a LICENSE, or migrate to the MIT mcanouil extension.
+   **Accepted (unchanged)**: keep as-is, standard `quarto add` use.
 2. **Missing MIT notice on vendored `rough-notation.iife.js`** — Moot: the
    extension is removed (commit `acb3400`), so the bundle is no longer shipped.
    (Historical note: the underlying RoughNotation library is MIT © 2020 Preet
