@@ -117,10 +117,13 @@ Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`.
   author Mickaël Canouil, MIT). Its MIT grant does **not** cover this vendored
   Emil Hvitfeldt copy — verified 2026-12-14 (different `_extension.yml`, author
   field, file layout; our `_extension.yml` says `author: Emil Hvitfeldt`,
-  `version: 1.6.0`). If a permissive license is wanted for codewindow, the
-  options are (a) ask upstream to add a LICENSE, or (b) migrate to
-  `mcanouil/quarto-code-window` (MIT) and re-verify rendering — both out of
-  scope for this refactor.
+  `version: 1.6.0`). Migration to mcanouil's extension was evaluated and is
+  **not a drop-in**: the decks use per-block `width=` (49 uses) and
+  fragment-driven multi-tab advancing, neither of which mcanouil's implements
+  (no per-block width; click-tabs only, revealjs not a listed target), plus the
+  theme SCSS targets Emil's DOM. See AUDIT report "Licensing note" for the full
+  evaluation. Options: (a) keep vendored Emil codewindow (documented red flag)
+  and open an upstream LICENSE request, or (b) plan a real re-author pass.
 - Note: `codewindow.js` embeds inline SVG icons for Sass and Git logos
   (`svg_sass`, `svg_git` constants, lines 23 & 67). These are trademarked brand
   glyphs rendered as monochrome path data inside the plugin; they are present in
@@ -246,8 +249,9 @@ scripts bundled in the extension's `include-after-body:`).
    (arrows/roughnotation/zoom-vp) raised the same question but were unused and
    have been removed (commit `acb3400`), leaving codewindow as the only
    vendored one; see §2b. ⚠ 2026-12-14: confirmed `mcanouil/quarto-code-window`
-   (MIT) is a *different* extension and does not license this vendored copy. Options:
-   ask upstream for a LICENSE, or migrate to the MIT mcanouil extension.
+   (MIT) is a *different* extension and does not license this vendored copy, and
+   migration is not drop-in (no per-block width, no fragment tabs, revealjs not
+   listed). Options: upstream LICENSE request, or a real re-author pass.
    **Accepted (unchanged)**: keep as-is, standard `quarto add` use.
 2. **Missing MIT notice on vendored `rough-notation.iife.js`** — Moot: the
    extension is removed (commit `acb3400`), so the bundle is no longer shipped.

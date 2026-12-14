@@ -242,7 +242,34 @@ it ships **no license file here or upstream** (repo API license field null,
 and no LICENSE in the v1.6.0 tree), and the CSS/JS carry no license header —
 same status before and after this refactor. Note that the MIT
 `mcanouil/quarto-code-window` repo (flagged as the license for codewindow) is a
-*different, lua-based* code-window extension (`code-window` dir, author Mickaël
-Canouil) — it does **not** license this vendored Emil Hvitfeldt copy. The
-mcanouil MIT covers only tabset here. Status carried as a known red flag (see
-ASSET-LICENSES §2b/§7.1), not changed in this refactor.
+*different extension* (lua-based, `code-window` dir, author Mickaël Canouil) —
+it does **not** license this vendored Emil Hvitfeldt copy. The mcanouil MIT
+covers only tabset here. Status carried as a known red flag (see ASSET-LICENSES
+§2b/§7.1), not changed in this refactor.
+
+**2026-12-14 — migration to mcanouil's extension evaluated, not drop-in:**
+surveyed the decks (10 files, ~190 `.codewindow` uses) and mcanouil's
+reference. The decks rely on Emil-plugin behaviors mcanouil's does not
+implement, so a swap is a feature regression, not a licensing fix:
+
+- **Per-block `width=`** — `width="100%"` / `76%` / `70%` … (49 uses) positions
+  codewindows beside other slide content. mcanouil has **no per-block width**
+  (widths are theme-level CSS, no per-block attribute).
+- **Fragment-driven multi-tab advancing** — the local patch (codewindow.js
+  ~311–329) exists so `.fragment` spans advance codewindow tabs as a slide
+  steps. mcanouil's is click-tab (HTML) with no fragment-advance for revealjs.
+- **RevealJS support** — mcanouil documents "HTML formats and Typst"; revealjs
+  isn't a listed target, and the filter-based design differs from the
+  `revealjs-plugins` entry Emil's uses.
+- **SCSS coupling** — the theme targets Emil's DOM (`.cw-roles`, `.cw-gone`,
+  `cw-fragment-trigger`, the 0.45em baseline, `.codewindow .cell` live-chunk
+  scaffolding). None of that exists in mcanouil's output.
+
+So migrating means rewriting ~190 fences (new attribute names, dropped
+`width=`), reworking the theme SCSS layer, re-plumbing the tabs,
+re-verifying the CDP-verified golden geometry on 4+ decks — a large,
+slide-visible change, for a licensing gap that predates this refactor and is
+unchanged by it. Recommend: keep the vendored Emil codewindow (documented red
+flag), and separately ask upstream (`EmilHvitfeldt/quarto-revealjs-codewindow`)
+to add a LICENSE. Migration remains viable later if decks are ever re-authored
+without per-block widths / fragment tabs.
