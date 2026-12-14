@@ -202,8 +202,21 @@ then freeze files staged. `talks/` untouched (pre-existing dirty files from
   - Deck-rebuild recipe generalized to `teaching/index.qmd`; futureverse page
     links to it (commit `1e2432d`).
   - Codewindow licensing: mcanouil migration evaluated, **not drop-in**
-    (commit `cfa676e`); kept as-is with documented red flag. Upstream LICENSE
-    request is the follow-up if one is wanted.
+    (commit `cfa676e`); kept as-is with documented red flag. **Resolved**
+    2026-12-14: upstream added a retroactive MIT LICENSE (see "Licensing
+    note"), red flag cleared, notice-in-copies recorded; astdeck README
+    updated and pushed (astdeck `main`, commit below).
+  - Optional tightening (not done): vendor the upstream MIT LICENSE into the
+    vendored `emilhvitfeldt/codewindow/` dir (website `_extensions/` and the
+    astdeck repo) so the notice travels with the copy itself, satisfying MIT's
+    notice-in-copies requirement literally rather than via ASSET-LICENSES /
+    README attribution. Deferred; ASSET-LICENSES and the astdeck README carry
+    the attribution meanwhile.
+  - 2026-12-14 course-site rework: session-2/session-3 labs reworked (bench::mark
+    everywhere, evaluated tasks 8/9/10, collapsible solution boxes, Python setup
+    via uv/`mizu_py_launcher`); astdeck README branding/provenance pushed earlier
+    at `0b2803a`; the MIT update here is committed with this report's follow-up
+    pass.
 
 ## 8. Distribution: `astdeck` extension repo (2026-12-11)
 
@@ -250,15 +263,29 @@ The two revealjs plugins moved inside the extension are unchanged relocations
 of files already tracked at `_extensions/{emilhvitfeldt,mcanouil}/` since
 `d7342fd` (this refactor adds nothing). `mcanouil/tabset` carries an MIT
 LICENSE (redistribution permitted). `emilhvitfeldt/codewindow` is **Emil
-Hvitfeldt's `quarto-revealjs-codewindow` v1.6.0** (per its `_extension.yml`):
-it ships **no license file here or upstream** (repo API license field null,
-and no LICENSE in the v1.6.0 tree), and the CSS/JS carry no license header —
-same status before and after this refactor. Note that the MIT
-`mcanouil/quarto-code-window` repo (flagged as the license for codewindow) is a
-*different extension* (lua-based, `code-window` dir, author Mickaël Canouil) —
-it does **not** license this vendored Emil Hvitfeldt copy. The mcanouil MIT
-covers only tabset here. Status carried as a known red flag (see ASSET-LICENSES
-§2b/§7.1), not changed in this refactor.
+Hvitfeldt's `quarto-revealjs-codewindow` v1.6.0** (per its `_extension.yml`).
+Note that the MIT `mcanouil/quarto-code-window` repo (sometimes flagged as the
+license for codewindow) is a *different extension* (lua-based, `code-window`
+dir, author Mickaël Canouil) — it does **not** license this vendored Emil
+Hvitfeldt copy. The mcanouil MIT covers only tabset here.
+
+**2026-12-14 — codewindow license status: RESOLVED (MIT, retroactive).** The
+upstream repo `EmilHvitfeldt/quarto-revealjs-codewindow` now carries an MIT
+LICENSE (spdx `MIT`; `MIT License, Copyright (c) 2023-2026 Emil Hvitfeldt`),
+and its README states MIT "applies to all versions of the extension, including
+releases made before the license file was added" — so the grant is retroactive
+to our vendored v1.6.0, clearing the red flag below. The README also notes
+some file icons are adapted from Simple Icons (CC0). Two implications recorded:
+
+- **Notice in copies**: MIT asks that the copyright notice travel with copies
+  / substantial portions. The vendored codewindow dir ships no LICENSE file or
+  header; the course repo's ASSET-LICENSES (§2b) and the astdeck README now
+  carry the MIT attribution instead. (Vendoring the upstream LICENSE file into
+  the codewindow dir remains an optional tightening — deferred; see Open
+  items.)
+- **Local patch**: `codewindow.js` is v1.6.0 plus the documented
+  fragment-ordering patch (~18 lines) — a local derivative of MIT code,
+  permitted with the same notice.
 
 **2026-12-14 — migration to mcanouil's extension evaluated, not drop-in:**
 surveyed the decks (10 files, ~190 `.codewindow` uses) and mcanouil's
@@ -281,8 +308,9 @@ implement, so a swap is a feature regression, not a licensing fix:
 So migrating means rewriting ~190 fences (new attribute names, dropped
 `width=`), reworking the theme SCSS layer, re-plumbing the tabs,
 re-verifying the CDP-verified golden geometry on 4+ decks — a large,
-slide-visible change, for a licensing gap that predates this refactor and is
-unchanged by it. Recommend: keep the vendored Emil codewindow (documented red
-flag), and separately ask upstream (`EmilHvitfeldt/quarto-revealjs-codewindow`)
-to add a LICENSE. Migration remains viable later if decks are ever re-authored
-without per-block widths / fragment tabs.
+slide-visible change, for a licensing gap that predates this refactor and
+has since been **closed by upstream's retroactive MIT LICENSE** (2026-12-14,
+above). Keep the vendored Emil codewindow; the red flag is cleared; the only
+remaining item is the MIT notice-in-copies note (recorded in ASSET-LICENSES
+§2b and the astdeck README). Migration remains viable later if decks are ever
+re-authored without per-block widths / fragment tabs.

@@ -98,7 +98,7 @@ Files: `_extension.yml`, `_schema.yml`, `_snippets.json`, `rough.lua`,
   the notice in copies/substantial portions; the notice is currently preserved
   only upstream. Both flags are now moot — the extension is no longer shipped.
 
-### 2b. `codewindow/` (version 1.6.0) — ⚠ upstream extension has NO license; one local patch
+### 2b. `codewindow/` (version 1.6.0) — OK to embed as-is (MIT); one local patch; notice-in-copies note
 
 Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`.
 
@@ -111,26 +111,32 @@ Files: `_extension.yml` (v1.6.0), `codewindow.css`, `codewindow.js`.
     `cw-fragment-trigger` spans sort before a trailing takeaway fragment. The
     patch is commented in the file and matches the deck's own scripting style —
     a local derivative, not upstream.
-- ⚠ **Red flag**: upstream repo has **no LICENSE file** (root listing checked).
-- ⚠ **Not licensed by `mcanouil/quarto-code-window`**: that repo is a
-  *different*, lua-based code-window extension (`_extensions/code-window/`,
-  author Mickaël Canouil, MIT). Its MIT grant does **not** cover this vendored
-  Emil Hvitfeldt copy — verified 2026-12-14 (different `_extension.yml`, author
-  field, file layout; our `_extension.yml` says `author: Emil Hvitfeldt`,
-  `version: 1.6.0`). Migration to mcanouil's extension was evaluated and is
-  **not a drop-in**: the decks use per-block `width=` (49 uses) and
-  fragment-driven multi-tab advancing, neither of which mcanouil's implements
-  (no per-block width; click-tabs only, revealjs not a listed target), plus the
-  theme SCSS targets Emil's DOM. See AUDIT report "Licensing note" for the full
-  evaluation. Options: (a) keep vendored Emil codewindow (documented red flag)
-  and open an upstream LICENSE request, or (b) plan a real re-author pass.
+- ✅ **License: MIT (retroactive)** — upstream repo
+  `EmilHvitfeldt/quarto-revealjs-codewindow` now carries a LICENSE file
+  (`MIT License, Copyright (c) 2023-2026 Emil Hvitfeldt`; repo spdx `MIT`),
+  and the upstream README states MIT "applies to all versions of the
+  extension, including releases made before the license file was added" — so
+  the grant covers our vendored v1.6.0. Verified 2026-12-14; the earlier
+  red flag (no LICENSE) is **cleared**.
+- ✅ **Not licensed by `mcanouil/quarto-code-window`** (that repo is a
+  *different*, lua-based code-window extension — `_extensions/code-window/`,
+  author Mickaël Canouil, MIT) — irrelevant now that upstream's own MIT
+  covers this copy; recorded for provenance. Migration to mcanouil's extension
+  was evaluated and is **not a drop-in** (see AUDIT report "Licensing note").
+- **Notice-in-copies note**: MIT asks that the copyright notice travel with
+  copies / substantial portions. The vendored codewindow dir ships no LICENSE
+  file or header; this file (and the astdeck README) carry the MIT
+  attribution instead. Optional tightening: vendor the upstream LICENSE into
+  the codewindow dir (see AUDIT report Open items).
 - Note: `codewindow.js` embeds inline SVG icons for Sass and Git logos
   (`svg_sass`, `svg_git` constants, lines 23 & 67). These are trademarked brand
   glyphs rendered as monochrome path data inside the plugin; they are present in
   the unmodified upstream file (upstream v1.6.0 contains the same icons), used
-  here only in slide mockups mimicking those tools' UIs. No separate artwork
-  license is associated; treat as decorative UI chrome of the code-window plugin
-  (same status as upstream). Flagged for awareness, see §4.
+  here only in slide mockups mimicking those tools' UIs. Upstream README
+  attributes its file icons to Simple Icons (CC0); the SVG path data here
+  predates that note and carries no separate artwork license — treat as
+  decorative UI chrome of the code-window plugin (same status as upstream).
+  Flagged for awareness, see §4.
 
 ### 2c. `zoom-vp/` (version 0.2.0) — REMOVED 2026-12-09, for provenance only
 
@@ -239,28 +245,27 @@ scripts bundled in the extension's `include-after-body:`).
 
 ## 7. Red flags & items needing your sign-off
 
-1. **`codewindow` (the one used) publishes no license file** —
-   `quarto-revealjs-codewindow` (checked 2026-12-09: no LICENSE in the repo;
-   repo API reports license "NONE"/null). Under copyright law that defaults to
-   all-rights-reserved. The extension is distributed for installation via
-   `quarto add` (the publisher's clear intent), and consuming it that way —
-   loading its JS/CSS in a rendered page — is the standard community practice
-   for Quarto extensions. The other three EmilHvitfeldt extensions
-   (arrows/roughnotation/zoom-vp) raised the same question but were unused and
-   have been removed (commit `acb3400`), leaving codewindow as the only
-   vendored one; see §2b. ⚠ 2026-12-14: confirmed `mcanouil/quarto-code-window`
-   (MIT) is a *different* extension and does not license this vendored copy, and
-   migration is not drop-in (no per-block width, no fragment tabs, revealjs not
-   listed). Options: upstream LICENSE request, or a real re-author pass.
-   **Accepted (unchanged)**: keep as-is, standard `quarto add` use.
+1. **`codewindow` license — RESOLVED (MIT, retroactive)** — upstream
+   `quarto-revealjs-codewindow` now carries a LICENSE (`MIT License,
+   Copyright (c) 2023-2026 Emil Hvitfeldt`; repo spdx `MIT`), and the README
+   states MIT applies to all versions including pre-LICENSE releases — so
+   v1.6.0 here is covered (verified 2026-12-14). The earlier
+   all-rights-reserved concern is cleared; see §2b. ⚠ 2026-12-14: confirmed
+   `mcanouil/quarto-code-window` (MIT) is a *different* extension and does not
+   license this vendored copy, and migration is not drop-in (no per-block
+   width, no fragment tabs, revealjs not listed). **Accepted (unchanged)**:
+   keep as-is, standard `quarto add` use. Remaining note: MIT's
+   notice-in-copies — the vendored dir ships no LICENSE file/header; this
+   file and the astdeck README carry the attribution instead.
 2. **Missing MIT notice on vendored `rough-notation.iife.js`** — Moot: the
    extension is removed (commit `acb3400`), so the bundle is no longer shipped.
    (Historical note: the underlying RoughNotation library is MIT © 2020 Preet
    Shihn; if the extension is ever reinstated, preserve the notice in-repo.)
 3. **`codewindow.js` is a locally patched derivative** (fragment-ordering fix,
-   lines 272–289) of an unlicensed upstream — the patch is fine in itself, but
-   it enlarges the surface of the unlicensed-extension question in item 1, and
-   if the extension is ever replaced, the patch must be re-applied by hand.
+   lines 272–289) of an **MIT** upstream — the patch is fine in itself (MIT
+   permits derivatives with the notice), it does not enlarge any licensing
+   question now that item 1 is resolved, and if the extension is ever replaced,
+   the patch must be re-applied by hand.
 4. **Hex logos: attribution, not permission, is the open question** — MIT
    package terms cover the artwork (it lives in the packages' `man/figures/`),
    so embedding is permitted; the MIT notice is not currently reproduced next
@@ -268,10 +273,12 @@ scripts bundled in the extension's `include-after-body:`).
    added via his own PRs (mori #46, mirai #622); no external designer credited
    in any upstream source. Recommend a caption/attribution on the slide.
 5. **Inline Sass/Git brand icons in `codewindow.js`** (lines 23, 67) — bundled
-   inside an unlicensed plugin. Present unmodified in upstream; usage here is
+   inside the now-MIT plugin. Present unmodified in upstream; usage here is
    decorative slide chrome (mimicking RStudio/git UIs) and identical to what
-   the extension's users all over the web ship. No license file covers them;
-   flagging so the choice is deliberate, not a blocker.
+   the extension's users all over the web ship. Upstream README attributes its
+   file icons to Simple Icons (CC0), but these two path constants predate that
+   note and carry no separate artwork license; flagging so the choice is
+   deliberate, not a blocker.
 
 ---
 
@@ -283,7 +290,7 @@ scripts bundled in the extension's `include-after-body:`).
 | `images/hex-mirai.svg`, `hex-mori.svg`, `hex-mizu.svg` | OK with attribution (official logos, MIT packages, author = Charlie Gao) |
 | `_extensions/mcanouil/tabset/*` (1.4.2) | OK to embed as-is (MIT, notice present) |
 | `_extensions/emilhvitfeldt/roughnotation/*` (2.1.0) | Removed 2026-12-09 (unused); provenance in §2a |
-| `_extensions/emilhvitfeldt/codewindow/*` (1.6.0 + local patch) | No upstream license; standard `quarto add` use, accepted; local patch documented |
+| `_extensions/emilhvitfeldt/codewindow/*` (1.6.0 + local patch) | OK to embed as-is (MIT, retroactive per upstream README; notice carried here, no LICENSE file in dir) |
 | `_extensions/emilhvitfeldt/zoom-vp/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2c |
 | `_extensions/emilhvitfeldt/arrows/*` (0.2.0) | Removed 2026-12-09 (unused); provenance in §2d |
 | `images/lmjl.jpg` | OK to embed as-is (owner's own logo) |
