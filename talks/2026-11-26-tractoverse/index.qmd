@@ -138,7 +138,7 @@ A **modular** collection of R packages for tractography analysis — inspired by
 |:--------|:----:|:-------:|:-----|
 | <span class="pkg-badge cran" style="color:#59aaea;border-color:#59aaea;">fiber</span> | ✅ | 0.3.0 | Data structures |
 | <span class="pkg-badge cran" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span> | ✅ | 1.2.0 | I/O (rvtk unblocked) |
-| <span class="pkg-badge pend" style="color:#a980fc;border-color:#a980fc;">rtists</span> | ⏳ | 0.1.0 | 3-D visualization |
+| <span class="pkg-badge cran" style="color:#a980fc;border-color:#a980fc;">rtists</span> | ✅ | 0.1.0 | 3-D visualization |
 | <span class="pkg-badge pend" style="color:#ffcf1b;border-color:#ffcf1b;">toad</span> | ⏳ | 0.1.0 | Reference datasets |
 | <span class="pkg-badge gh" style="color:#ff9441;border-color:#ff9441;">master</span> | 🔜 | dev | Microstructure sim |
 | <span class="pkg-badge gh" style="color:#3fb950;border-color:#3fb950;">bot</span> | 🔜 | dev | Optimal transport |
@@ -170,7 +170,8 @@ A **modular** collection of R packages for tractography analysis — inspired by
 <div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#8b949e;">rvtk 0.2.0</span><span class="tl-desc">VTK infrastructure for R — unblocked riot</span></div>
 <div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#59aaea;">fiber 0.3.0</span><span class="tl-desc">on CRAN</span></div>
 <div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#3ec4b2;">riot 1.2.0</span><span class="tl-desc">I/O on CRAN</span></div>
-<div class="timeline-item pend"><span class="tl-date">Nov 2026</span><span class="tl-label"><span style="color:#a980fc;">rtists 0.1.0</span><br/><span style="color:#ffcf1b;">toad 0.1.0</span></span><span class="tl-desc">submitted to CRAN</span></div>
+<div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#a980fc;">rtists 0.1.0</span><span class="tl-desc">released to CRAN</span></div>
+<div class="timeline-item pend"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#ffcf1b;">toad 0.1.0</span><span class="tl-desc">submitted to CRAN</span></div>
 <div class="timeline-item gh"><span class="tl-date">soon™</span><span class="tl-label"><span style="color:#ff9441;">master</span><br/><span style="color:#3fb950;">bot</span><br/><span style="color:#e6edf3;">tractoverse</span></span><span class="tl-desc">in development</span></div>
 ::::
 
@@ -397,7 +398,7 @@ Default backend is a self-contained [**three.js**](https://threejs.org/) htmlwid
 | CSS string `"steelblue"` | Fixed color |
 
 <div class="callout-box">
-⏳ Submitted to CRAN (0.1.0) — awaiting approval
+✅ Released to CRAN (0.1.0)
 </div>
 
 ::::
@@ -471,8 +472,8 @@ plot3d(sub_fa, color = "mean_FA", palette = "RdYlBu", tooltip = FALSE)
 :::
 
 ::: {.callout-box style="font-size:0.7em;"}
-⏳ Submitted to CRAN (0.1.0) — awaiting approval &nbsp;|&nbsp;
-📦 Install: `pak::pak("tractoverse/rtists")` &nbsp;|&nbsp;
+✅ Released to CRAN (0.1.0) &nbsp;|&nbsp;
+📦 Install: `install.packages("rtists")` &nbsp;|&nbsp;
 🔗 [tractoverse.github.io/rtists](https://tractoverse.github.io/rtists/)
 :::
 
@@ -685,7 +686,7 @@ fiber::bind_bundle_sets(b_left, b_right) |> rtists::plot3d(color = "parcel")
 <div style="margin: 1.2rem 0;">
   <span class="pkg-badge cran" style="color:#59aaea;border-color:#59aaea;">fiber</span>
   <span class="pkg-badge gh" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span>
-  <span class="pkg-badge pend" style="color:#a980fc;border-color:#a980fc;">rtists</span>
+  <span class="pkg-badge cran" style="color:#a980fc;border-color:#a980fc;">rtists</span>
   <span class="pkg-badge pend" style="color:#ffcf1b;border-color:#ffcf1b;">toad</span>
   <span class="pkg-badge gh" style="color:#ff9441;border-color:#ff9441;">master</span>
   <span class="pkg-badge gh" style="color:#3fb950;border-color:#3fb950;">bot</span>
