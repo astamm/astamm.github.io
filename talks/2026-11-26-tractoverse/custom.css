@@ -150,3 +150,12 @@ details.deck-code pre code { font-size: 0.72em; line-height: 1.45; }
   bottom: 8px !important;
   right: 12px !important;
 }
+
+/* ── timeline slide density fixes ─────────────────────────────────── */
+.timeline { font-size: 0.8em; }           /* base size for all timeline rows */
+.timeline-item.compact { padding: 0.12rem 0; }
+.timeline-item.compact .tl-date,
+.timeline-item.compact .tl-label,
+.timeline-item.compact .tl-desc { font-size: 0.8em; }
+.timeline-item .tl-date,
+.timeline-item .tl-label { font-size: 0.9em; }
