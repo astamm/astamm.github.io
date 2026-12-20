@@ -140,8 +140,8 @@ A **modular** collection of R packages for tractography analysis — inspired by
 | <span class="pkg-badge cran" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span> | ✅ | 1.2.3 | I/O (rvtk unblocked) |
 | <span class="pkg-badge cran" style="color:#a980fc;border-color:#a980fc;">rtists</span> | ✅ | 0.1.0 | 3-D visualization |
 | <span class="pkg-badge pend" style="color:#ffcf1b;border-color:#ffcf1b;">toad</span> | ⏳ | 0.1.0 | Reference datasets |
-| <span class="pkg-badge pend" style="color:#ff9441;border-color:#ff9441;">master</span> | ⏳ | 0.1.0 | Microstructure sim |
-| <span class="pkg-badge pend" style="color:#3fb950;border-color:#3fb950;">bot</span> | ⏳ | 0.1.0 | Optimal transport |
+| <span class="pkg-badge pend" style="color:#ff9441;border-color:#ff9441;">master</span> | ⏳ | 0.1.0 | Simulation of microstructure-augmented streamlines |
+| <span class="pkg-badge pend" style="color:#3fb950;border-color:#3fb950;">bot</span> | ⏳ | 0.1.0 | Statistics via optimal transport and functional data analysis |
 | <span class="pkg-badge gh" style="color:#e6edf3;border-color:#e6edf3;">tractoverse</span> | 🔜 | dev | Meta-package |
 
 <div style="margin-top:0.6rem; font-size:1.1em;">
