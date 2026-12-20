@@ -137,7 +137,7 @@ A **modular** collection of R packages for tractography analysis — inspired by
 | Package | CRAN | Version | Role |
 |:--------|:----:|:-------:|:-----|
 | <span class="pkg-badge cran" style="color:#59aaea;border-color:#59aaea;">fiber</span> | ✅ | 0.3.0 | Data structures |
-| <span class="pkg-badge cran" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span> | ✅ | 1.2.0 | I/O (rvtk unblocked) |
+| <span class="pkg-badge cran" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span> | ✅ | 1.2.3 | I/O (rvtk unblocked) |
 | <span class="pkg-badge cran" style="color:#a980fc;border-color:#a980fc;">rtists</span> | ✅ | 0.1.0 | 3-D visualization |
 | <span class="pkg-badge pend" style="color:#ffcf1b;border-color:#ffcf1b;">toad</span> | ⏳ | 0.1.0 | Reference datasets |
 | <span class="pkg-badge gh" style="color:#ff9441;border-color:#ff9441;">master</span> | 🔜 | dev | Microstructure sim |
@@ -145,7 +145,7 @@ A **modular** collection of R packages for tractography analysis — inspired by
 | <span class="pkg-badge gh" style="color:#e6edf3;border-color:#e6edf3;">tractoverse</span> | 🔜 | dev | Meta-package |
 
 <div style="margin-top:0.6rem; font-size:1.1em;">
-<span class="dim">+ <code>rvtk</code> — VTK infrastructure for R (v0.2.0 on CRAN)</span> &nbsp;|&nbsp;
+<span class="dim">+ <code>rvtk</code> — VTK infrastructure for R (v0.3.1 on CRAN)</span> &nbsp;|&nbsp;
 <span class="dim"><code>master</code> will fold in <code>midi</code> (on CRAN)</span>
 </div>
 
@@ -169,9 +169,10 @@ A **modular** collection of R packages for tractography analysis — inspired by
 <div class="timeline-item pend"><span class="tl-date">2026</span><span class="tl-label" style="color:#ff9441;">midi → master</span><span class="tl-desc">renamed to Multivariate Axonal Simulator for Tractography Evaluation</span></div>
 <div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#8b949e;">rvtk 0.2.0</span><span class="tl-desc">VTK infrastructure for R — unblocked riot</span></div>
 <div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#59aaea;">fiber 0.3.0</span><span class="tl-desc">on CRAN</span></div>
-<div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#3ec4b2;">riot 1.2.0</span><span class="tl-desc">I/O on CRAN</span></div>
 <div class="timeline-item cran"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#a980fc;">rtists 0.1.0</span><span class="tl-desc">released to CRAN</span></div>
 <div class="timeline-item pend"><span class="tl-date">Nov 2026</span><span class="tl-label" style="color:#ffcf1b;">toad 0.1.0</span><span class="tl-desc">submitted to CRAN</span></div>
+<div class="timeline-item cran"><span class="tl-date">Dec 2026</span><span class="tl-label" style="color:#8b949e;">rvtk 0.3.1</span><span class="tl-desc">architecture-aware rebuild — VTK for R on CRAN</span></div>
+<div class="timeline-item cran"><span class="tl-date">Dec 2026</span><span class="tl-label" style="color:#3ec4b2;">riot 1.2.3</span><span class="tl-desc">I/O on CRAN</span></div>
 <div class="timeline-item gh"><span class="tl-date">soon™</span><span class="tl-label"><span style="color:#ff9441;">master</span><br/><span style="color:#3fb950;">bot</span><br/><span style="color:#e6edf3;">tractoverse</span></span><span class="tl-desc">in development</span></div>
 ::::
 
@@ -289,7 +290,7 @@ bs
 **Returns** `fiber::streamline` or `fiber::bundle` objects.
 
 <div class="callout-box ok">
-✅ <strong>On CRAN (1.2.0)</strong> — <code>rvtk</code> (v0.2.0) unblocked the submission.
+✅ <strong>On CRAN (1.2.3)</strong> — <code>rvtk</code> (v0.3.1) unblocked the submission.
 </div>
 ::::
 
@@ -312,7 +313,7 @@ flowchart LR
 - Searches for installed VTK or **downloads prebuilt static libs**
 - No system dependency for end users
 - `use_rvtk()` sets up any downstream package in one call
-- On CRAN as `rvtk` v0.2.0
+- On CRAN as `rvtk` v0.3.1
 
 🔗 [astamm.github.io/rvtk](https://astamm.github.io/rvtk/)
 ::::
@@ -349,7 +350,7 @@ uf_meta@bundle_data
 ```
 
 :::{.callout-box style="margin-top:1rem; font-size:0.7em;"}
-✅ On CRAN (1.2.0) &nbsp;|&nbsp;
+✅ On CRAN (1.2.3) &nbsp;|&nbsp;
 📦 Install: `install.packages("riot")` &nbsp;|&nbsp;
 🔗 [tractoverse.github.io/riot](https://tractoverse.github.io/riot/)
 :::
@@ -685,7 +686,7 @@ fiber::bind_bundle_sets(b_left, b_right) |> rtists::plot3d(color = "parcel")
 
 <div style="margin: 1.2rem 0;">
   <span class="pkg-badge cran" style="color:#59aaea;border-color:#59aaea;">fiber</span>
-  <span class="pkg-badge gh" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span>
+  <span class="pkg-badge cran" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span>
   <span class="pkg-badge cran" style="color:#a980fc;border-color:#a980fc;">rtists</span>
   <span class="pkg-badge pend" style="color:#ffcf1b;border-color:#ffcf1b;">toad</span>
   <span class="pkg-badge gh" style="color:#ff9441;border-color:#ff9441;">master</span>
@@ -700,7 +701,7 @@ fiber::bind_bundle_sets(b_left, b_right) |> rtists::plot3d(color = "parcel")
 **Related infrastructure**
 
 <div style="margin: 1.2rem 0;">
-<span class="pkg-badge" style="color:#8b949e;border-color:#8b949e;">rvtk</span> — VTK for R (v0.2.0 on CRAN)  
+<span class="pkg-badge" style="color:#8b949e;border-color:#8b949e;">rvtk</span> — VTK for R (v0.3.1 on CRAN)  
 </div>
 
 🔗  [astamm.github.io/rvtk](https://astamm.github.io/rvtk/)
