@@ -31,6 +31,20 @@
 .pkg-badge.gh    { border-color: #d29922; color: #d29922; }
 .pkg-badge.pend  { border-color: #a371f7; color: #a371f7; }
 
+/* ── Status table (slide: The tractoverse) ───────────────────────
+   Give the Role column breathing room so long roles don't force
+   overflow; the table itself is 85% wide via the slide wrapper. */
+section[id^="the-tractoverse"] table th:last-child,
+section[id^="the-tractoverse"] table td:last-child {
+  min-width: 26rem;
+  white-space: normal;
+}
+section[id^="the-tractoverse"] table th,
+section[id^="the-tractoverse"] table td {
+  padding: 0.3rem 0.9rem;
+  vertical-align: middle;
+}
+
 /* ── CRAN timeline ──────────────────────────────────────────────── */
 .timeline {
   display: flex;

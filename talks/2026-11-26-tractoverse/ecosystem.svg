@@ -1,1 +1,186 @@
-<?xml version="1.0" ?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="diagram" width="100%" class="flowchart" style="max-width: 692px;" viewBox="-36 -36 692 517" role="graphics-document document" aria-roledescription="flowchart-v2" height="517" preserveAspectRatio="xMinYMin"><style>#diagram{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#diagram .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#diagram .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#diagram .error-icon{fill:#552222;}#diagram .error-text{fill:#552222;stroke:#552222;}#diagram .edge-thickness-normal{stroke-width:1px;}#diagram .edge-thickness-thick{stroke-width:3.5px;}#diagram .edge-pattern-solid{stroke-dasharray:0;}#diagram .edge-thickness-invisible{stroke-width:0;fill:none;}#diagram .edge-pattern-dashed{stroke-dasharray:3;}#diagram .edge-pattern-dotted{stroke-dasharray:2;}#diagram .marker{fill:#333333;stroke:#333333;}#diagram .marker.cross{stroke:#333333;}#diagram svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#diagram p{margin:0;}#diagram .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#diagram .cluster-label text{fill:#333;}#diagram .cluster-label span{color:#333;}#diagram .cluster-label span p{background-color:transparent;}#diagram .label text,#diagram span{fill:#333;color:#333;}#diagram .node rect,#diagram .node circle,#diagram .node ellipse,#diagram .node polygon,#diagram .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#diagram .rough-node .label text,#diagram .node .label text,#diagram .image-shape .label,#diagram .icon-shape .label{text-anchor:middle;}#diagram .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#diagram .rough-node .label,#diagram .node .label,#diagram .image-shape .label,#diagram .icon-shape .label{text-align:center;}#diagram .node.clickable{cursor:pointer;}#diagram .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#diagram .arrowheadPath{fill:#333333;}#diagram .edgePaths .path{stroke:#333333;stroke-width:1px;}#diagram .flowchart-link{stroke:#333333;fill:none;}#diagram .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#diagram .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#diagram .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#diagram .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#diagram .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#diagram .cluster text{fill:#333;}#diagram .cluster span{color:#333;}#diagram .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#diagram .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#diagram div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#diagram .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#diagram rect.text{fill:none;stroke-width:0;}#diagram .icon-shape,#diagram .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#diagram .icon-shape p,#diagram .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#diagram .icon-shape .label rect,#diagram .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#diagram .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#diagram .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#diagram .node .neo-node{stroke:#9370DB;}#diagram [data-look="neo"].node rect,#diagram [data-look="neo"].cluster rect,#diagram [data-look="neo"].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#diagram [data-look="neo"].swimlane.cluster rect{filter:none;}#diagram [data-look="neo"].node path{stroke:#9370DB;stroke-width:1px;}#diagram [data-look="neo"].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#diagram [data-look="neo"].node .neo-line path{stroke:#9370DB;filter:none;}#diagram [data-look="neo"].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#diagram [data-look="neo"].node circle .state-start{fill:#000000;}#diagram [data-look="neo"].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#diagram [data-look="neo"].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#diagram :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="diagram_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="diagram_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edges edgePaths"><path d="M164,179.33333333333331L176.92893218813452,179.33333333333331Q184,179.33333333333331 184,172.26226552146784L184,19.071067811865476Q184,12 191.07106781186548,12L320,12L428.92893218813452,12Q436,12 436,19.071067811865476L436,128.59559885480118Q436,135.66666666666666 443.07106781186548,135.66666666666666L452,135.66666666666666" id="diagram-L_tractoverse_fiber_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_tractoverse_fiber_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M164,183.33333333333331L196.92893218813452,183.33333333333331Q204,183.33333333333331 204,176.26226552146784L204,64.071067811865476Q204,57 211.07106781186548,57L240,57" id="diagram-L_tractoverse_master_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_tractoverse_master_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M164,187.33333333333331L216.92893218813452,187.33333333333331Q224,187.33333333333331 224,180.26226552146784L224,152.07106781186548Q224,145 231.07106781186548,145L240,145" id="diagram-L_tractoverse_rtists_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_tractoverse_rtists_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M164,195.33333333333331L196.92893218813452,195.33333333333331Q204,195.33333333333331 204,202.40440114519879L204,313.92893218813452Q204,321 211.07106781186548,321L240,321" id="diagram-L_tractoverse_riot_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_tractoverse_riot_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M164,191.33333333333331L216.92893218813452,191.33333333333331Q224,191.33333333333331 224,198.40440114519879L224,225.92893218813452Q224,233 231.07106781186548,233L240,233" id="diagram-L_tractoverse_toad_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_tractoverse_toad_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M164,199.33333333333331L176.92893218813452,199.33333333333331Q184,199.33333333333331 184,206.40440114519879L184,401.92893218813452Q184,409 191.07106781186548,409L240,409" id="diagram-L_tractoverse_bot_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_tractoverse_bot_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M396,57L408.92893218813452,57Q416,57 416,64.071067811865476L416,133.26226552146787Q416,140.33333333333334 423.07106781186548,140.33333333333334L452,140.33333333333334" id="diagram-L_master_fiber_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_master_fiber_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M396,145L452,145" id="diagram-L_rtists_fiber_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_rtists_fiber_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M396,233L408.92893218813452,233Q416,233 416,225.92893218813452L416,156.73773447853213Q416,149.66666666666666 423.07106781186548,149.66666666666666L452,149.66666666666666" id="diagram-L_toad_fiber_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_toad_fiber_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M396,404.333 L428.929,404.333 Q436,404.333 436,397.262 L436,161.404 Q436,154.333 443.071,154.333 L452,154.333" id="diagram-L_riot_fiber_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_riot_fiber_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M396,413.667 L452,409" id="diagram-L_riot_rvtk_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_riot_rvtk_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/><path d="M396,321 C480,321 480,145 456,145" id="diagram-L_bot_fiber_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_bot_fiber_0" data-points="" data-look="neo" marker-end="url(#diagram_flowchart-v2-pointEnd-margin)"/></g><g class="edgeLabels"/><g class="nodes"><a href="https://tractoverse.github.io/tractoverse/" target="_blank" rel="noopener" aria-label="tractoverse website"><g class="node default tractoverse" id="diagram-flowchart-tractoverse-0" data-look="neo" transform="translate(88, 189.33333333333331)"><rect class="basic label-container" style="fill:#e6edf3 !important;stroke:#8b949e !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#000 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#000000 !important;color:#000000 !important">tractoverse</text></g></g></a><a href="https://tractoverse.github.io/fiber/" target="_blank" rel="noopener" aria-label="fiber website"><g class="node default fiber" id="diagram-flowchart-fiber-0" data-look="neo" transform="translate(532, 145)"><rect class="basic label-container" style="fill:#59aaea !important;stroke:#59aaea !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#000 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#000000 !important;color:#000000 !important">fiber</text></g></g></a><a href="https://tractoverse.github.io/master/" target="_blank" rel="noopener" aria-label="master website"><g class="node default master" id="diagram-flowchart-master-0" data-look="neo" transform="translate(320, 57)"><rect class="basic label-container" style="fill:#ff9441 !important;stroke:#ff9441 !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#000 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#000000 !important;color:#000000 !important">master</text></g></g></a><a href="https://tractoverse.github.io/rtists/" target="_blank" rel="noopener" aria-label="rtists website"><g class="node default rtists" id="diagram-flowchart-rtists-0" data-look="neo" transform="translate(320, 145)"><rect class="basic label-container" style="fill:#a980fc !important;stroke:#a980fc !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#000 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#000000 !important;color:#000000 !important">rtists</text></g></g></a><a href="https://tractoverse.github.io/riot/" target="_blank" rel="noopener" aria-label="riot website"><g class="node default riot" id="diagram-flowchart-riot-0" data-look="neo" transform="translate(320,409)"><rect class="basic label-container" style="fill:#3ec4b2 !important;stroke:#3ec4b2 !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#000 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#000000 !important;color:#000000 !important">riot</text></g></g></a><a href="https://tractoverse.github.io/toad/" target="_blank" rel="noopener" aria-label="toad website"><g class="node default toad" id="diagram-flowchart-toad-0" data-look="neo" transform="translate(320, 233)"><rect class="basic label-container" style="fill:#ffcf1b !important;stroke:#ffcf1b !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#000 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#000000 !important;color:#000000 !important">toad</text></g></g></a><a href="https://tractoverse.github.io/bot/" target="_blank" rel="noopener" aria-label="bot website"><g class="node default bot" id="diagram-flowchart-bot-0" data-look="neo" transform="translate(320,321)"><rect class="basic label-container" style="fill:#3fb950 !important;stroke:#3fb950 !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#000 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#000000 !important;color:#000000 !important">bot</text></g></g></a><g class="node default rvtk" id="diagram-flowchart-rvtk-0" data-look="neo" transform="translate(532,409)"><rect class="basic label-container" style="fill:#ffffff !important;stroke:#888888 !important" x="-76" y="-24" width="152" height="48"/><g class="label" style="color:#333 !important" transform="translate(-60, -12)"><rect/><text x="60" y="12" text-anchor="middle" dominant-baseline="central" fill="#000000" style="fill:#333333 !important;color:#333333 !important">rvtk</text></g></g></g></g></g></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 16.1.2 (20261121.0218)
+ -->
+<!-- Title: ecosystem Pages: 1 -->
+<svg width="846pt" height="527pt"
+ viewBox="0.00 0.00 846.00 527.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(25.2 501.37)">
+<title>ecosystem</title>
+<polygon fill="white" stroke="none" points="-25.2,25.2 -25.2,-501.37 820.3,-501.37 820.3,25.2 -25.2,25.2"/>
+<!-- tractoverse -->
+<g id="node1" class="node">
+<title>tractoverse</title>
+<path fill="#14532d" stroke="black" stroke-width="0" d="M115.95,-261.17C115.95,-261.17 12,-261.17 12,-261.17 6,-261.17 0,-255.17 0,-249.17 0,-249.17 0,-227 0,-227 0,-221 6,-215 12,-215 12,-215 115.95,-215 115.95,-215 121.95,-215 127.95,-221 127.95,-227 127.95,-227 127.95,-249.17 127.95,-249.17 127.95,-255.17 121.95,-261.17 115.95,-261.17"/>
+<text xml:space="preserve" text-anchor="middle" x="63.98" y="-232.06" font-family="Helvetica Neue" font-size="17.00" fill="white">tractoverse</text>
+</g>
+<!-- fiber -->
+<g id="node2" class="node">
+<title>fiber</title>
+<path fill="#59aaea" stroke="black" stroke-width="0" d="M431.9,-476.17C431.9,-476.17 378.95,-476.17 378.95,-476.17 372.95,-476.17 366.95,-470.17 366.95,-464.17 366.95,-464.17 366.95,-442 366.95,-442 366.95,-436 372.95,-430 378.95,-430 378.95,-430 431.9,-430 431.9,-430 437.9,-430 443.9,-436 443.9,-442 443.9,-442 443.9,-464.17 443.9,-464.17 443.9,-470.17 437.9,-476.17 431.9,-476.17"/>
+<text xml:space="preserve" text-anchor="middle" x="405.43" y="-447.06" font-family="Helvetica Neue" font-size="17.00" fill="white">fiber</text>
+</g>
+<!-- tractoverse&#45;&gt;fiber -->
+<g id="edge6" class="edge">
+<title>tractoverse&#45;&gt;fiber</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M64.1,-261.05C64.1,-318.65 64.1,-464.63 64.1,-464.63 64.1,-464.63 354.84,-464.63 354.84,-464.63"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="354.84,-468.13 364.84,-464.63 354.84,-461.13 354.84,-468.13"/>
+</g>
+<!-- master -->
+<g id="node3" class="node">
+<title>master</title>
+<path fill="#ff9441" stroke="black" stroke-width="0" d="M440.9,-390.17C440.9,-390.17 369.95,-390.17 369.95,-390.17 363.95,-390.17 357.95,-384.17 357.95,-378.17 357.95,-378.17 357.95,-356 357.95,-356 357.95,-350 363.95,-344 369.95,-344 369.95,-344 440.9,-344 440.9,-344 446.9,-344 452.9,-350 452.9,-356 452.9,-356 452.9,-378.17 452.9,-378.17 452.9,-384.17 446.9,-390.17 440.9,-390.17"/>
+<text xml:space="preserve" text-anchor="middle" x="405.43" y="-361.06" font-family="Helvetica Neue" font-size="17.00" fill="white">master</text>
+</g>
+<!-- tractoverse&#45;&gt;master -->
+<g id="edge7" class="edge">
+<title>tractoverse&#45;&gt;master</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.87,-248.04C214.92,-248.04 360.1,-248.04 360.1,-248.04 360.1,-248.04 360.1,-331.71 360.1,-331.71"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="356.6,-331.71 360.1,-341.71 363.6,-331.71 356.6,-331.71"/>
+</g>
+<!-- rtists -->
+<g id="node4" class="node">
+<title>rtists</title>
+<path fill="#a980fc" stroke="black" stroke-width="0" d="M433.4,-304.17C433.4,-304.17 377.45,-304.17 377.45,-304.17 371.45,-304.17 365.45,-298.17 365.45,-292.17 365.45,-292.17 365.45,-270 365.45,-270 365.45,-264 371.45,-258 377.45,-258 377.45,-258 433.4,-258 433.4,-258 439.4,-258 445.4,-264 445.4,-270 445.4,-270 445.4,-292.17 445.4,-292.17 445.4,-298.17 439.4,-304.17 433.4,-304.17"/>
+<text xml:space="preserve" text-anchor="middle" x="405.43" y="-275.06" font-family="Helvetica Neue" font-size="17.00" fill="white">rtists</text>
+</g>
+<!-- tractoverse&#45;&gt;rtists -->
+<g id="edge8" class="edge">
+<title>tractoverse&#45;&gt;rtists</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.92,-238.09C229.68,-238.09 417.1,-238.09 417.1,-238.09 417.1,-238.09 417.1,-245.65 417.1,-245.65"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="413.6,-245.65 417.1,-255.65 420.6,-245.65 413.6,-245.65"/>
+</g>
+<!-- riot -->
+<g id="node5" class="node">
+<title>riot</title>
+<path fill="#3ec4b2" stroke="black" stroke-width="0" d="M427.4,-46.17C427.4,-46.17 383.45,-46.17 383.45,-46.17 377.45,-46.17 371.45,-40.17 371.45,-34.17 371.45,-34.17 371.45,-12 371.45,-12 371.45,-6 377.45,0 383.45,0 383.45,0 427.4,0 427.4,0 433.4,0 439.4,-6 439.4,-12 439.4,-12 439.4,-34.17 439.4,-34.17 439.4,-40.17 433.4,-46.17 427.4,-46.17"/>
+<text xml:space="preserve" text-anchor="middle" x="405.43" y="-17.06" font-family="Helvetica Neue" font-size="17.00" fill="white">riot</text>
+</g>
+<!-- tractoverse&#45;&gt;riot -->
+<g id="edge9" class="edge">
+<title>tractoverse&#45;&gt;riot</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M43.1,-215.09C43.1,-158.19 43.1,-15.39 43.1,-15.39 43.1,-15.39 359.24,-15.39 359.24,-15.39"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="359.24,-18.89 369.24,-15.39 359.24,-11.89 359.24,-18.89"/>
+</g>
+<!-- toad -->
+<g id="node6" class="node">
+<title>toad</title>
+<path fill="#ffcf1b" stroke="black" stroke-width="0" d="M431.9,-132.17C431.9,-132.17 378.95,-132.17 378.95,-132.17 372.95,-132.17 366.95,-126.17 366.95,-120.17 366.95,-120.17 366.95,-98 366.95,-98 366.95,-92 372.95,-86 378.95,-86 378.95,-86 431.9,-86 431.9,-86 437.9,-86 443.9,-92 443.9,-98 443.9,-98 443.9,-120.17 443.9,-120.17 443.9,-126.17 437.9,-132.17 431.9,-132.17"/>
+<text xml:space="preserve" text-anchor="middle" x="405.43" y="-103.06" font-family="Helvetica Neue" font-size="17.00" fill="#333333">toad</text>
+</g>
+<!-- tractoverse&#45;&gt;toad -->
+<g id="edge10" class="edge">
+<title>tractoverse&#45;&gt;toad</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M85.1,-215.21C85.1,-176.29 85.1,-101.39 85.1,-101.39 85.1,-101.39 354.68,-101.39 354.68,-101.39"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="354.68,-104.89 364.68,-101.39 354.68,-97.89 354.68,-104.89"/>
+</g>
+<!-- bot -->
+<g id="node7" class="node">
+<title>bot</title>
+<path fill="#3fb950" stroke="black" stroke-width="0" d="M427.4,-218.17C427.4,-218.17 383.45,-218.17 383.45,-218.17 377.45,-218.17 371.45,-212.17 371.45,-206.17 371.45,-206.17 371.45,-184 371.45,-184 371.45,-178 377.45,-172 383.45,-172 383.45,-172 427.4,-172 427.4,-172 433.4,-172 439.4,-178 439.4,-184 439.4,-184 439.4,-206.17 439.4,-206.17 439.4,-212.17 433.4,-218.17 427.4,-218.17"/>
+<text xml:space="preserve" text-anchor="middle" x="405.43" y="-189.06" font-family="Helvetica Neue" font-size="17.00" fill="white">bot</text>
+</g>
+<!-- tractoverse&#45;&gt;bot -->
+<g id="edge11" class="edge">
+<title>tractoverse&#45;&gt;bot</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.63,-228.13C223.56,-228.13 394.1,-228.13 394.1,-228.13 394.1,-228.13 394.1,-227.12 394.1,-227.12"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="397.6,-230.46 394.1,-220.46 390.6,-230.46 397.6,-230.46"/>
+</g>
+<!-- fiber&#45;&gt;master -->
+<!-- S7 -->
+<g id="node9" class="node">
+<title>S7</title>
+<path fill="#ffffff" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,2" d="M759.1,-347.17C759.1,-347.17 718.9,-347.17 718.9,-347.17 712.9,-347.17 706.9,-341.17 706.9,-335.17 706.9,-335.17 706.9,-313 706.9,-313 706.9,-307 712.9,-301 718.9,-301 718.9,-301 759.1,-301 759.1,-301 765.1,-301 771.1,-307 771.1,-313 771.1,-313 771.1,-335.17 771.1,-335.17 771.1,-341.17 765.1,-347.17 759.1,-347.17"/>
+<text xml:space="preserve" text-anchor="middle" x="739" y="-318.06" font-family="Helvetica Neue" font-size="17.00" fill="#334155">S7</text>
+</g>
+<!-- fiber&#45;&gt;S7 -->
+<g id="edge18" class="edge">
+<title>fiber&#45;&gt;S7</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M443.7,-464.63C531.35,-464.63 739.1,-464.63 739.1,-464.63 739.1,-464.63 739.1,-360.35 739.1,-360.35"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="742.6,-360.35 739.1,-350.35 735.6,-360.35 742.6,-360.35"/>
+</g>
+<!-- master&#45;&gt;fiber -->
+<g id="edge12" class="edge">
+<title>master&#45;&gt;fiber</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M418.1,-390.13C418.1,-390.13 418.1,-417.85 418.1,-417.85"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="414.6,-417.85 418.1,-427.85 421.6,-417.85 414.6,-417.85"/>
+</g>
+<!-- master&#45;&gt;rtists -->
+<!-- master&#45;&gt;S7 -->
+<g id="edge19" class="edge">
+<title>master&#45;&gt;S7</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M448.1,-344.07C448.1,-333.85 448.1,-324.08 448.1,-324.08 448.1,-324.08 693.77,-324.08 693.77,-324.08"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="693.77,-327.59 703.77,-324.09 693.77,-320.59 693.77,-327.59"/>
+</g>
+<!-- rtists&#45;&gt;fiber -->
+<g id="edge13" class="edge">
+<title>rtists&#45;&gt;fiber</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M365.75,-282.67C329.36,-282.67 281.1,-282.67 281.1,-282.67 281.1,-282.67 281.1,-441.54 281.1,-441.54 281.1,-441.54 354.69,-441.54 354.69,-441.54"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="354.69,-445.04 364.69,-441.54 354.69,-438.04 354.69,-445.04"/>
+</g>
+<!-- rtists&#45;&gt;toad -->
+<!-- rtists&#45;&gt;S7 -->
+<g id="edge20" class="edge">
+<title>rtists&#45;&gt;S7</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M445.3,-286.67C536.03,-286.67 750.1,-286.67 750.1,-286.67 750.1,-286.67 750.1,-288.18 750.1,-288.18"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="746.6,-288.18 750.1,-298.18 753.6,-288.18 746.6,-288.18"/>
+</g>
+<!-- riot&#45;&gt;fiber -->
+<g id="edge14" class="edge">
+<title>riot&#45;&gt;fiber</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.01,-34.63C496.14,-34.63 606.1,-34.63 606.1,-34.63 606.1,-34.63 606.1,-453.08 606.1,-453.08 606.1,-453.08 456.06,-453.08 456.06,-453.08"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="456.06,-449.59 446.06,-453.09 456.06,-456.59 456.06,-449.59"/>
+</g>
+<!-- rvtk -->
+<g id="node8" class="node">
+<title>rvtk</title>
+<path fill="#ffffff" stroke="black" stroke-width="0" d="M762.85,-46.17C762.85,-46.17 715.15,-46.17 715.15,-46.17 709.15,-46.17 703.15,-40.17 703.15,-34.17 703.15,-34.17 703.15,-12 703.15,-12 703.15,-6 709.15,0 715.15,0 715.15,0 762.85,0 762.85,0 768.85,0 774.85,-6 774.85,-12 774.85,-12 774.85,-34.17 774.85,-34.17 774.85,-40.17 768.85,-46.17 762.85,-46.17"/>
+<text xml:space="preserve" text-anchor="middle" x="739" y="-17.06" font-family="Helvetica Neue" font-size="17.00" fill="#334155">rvtk</text>
+</g>
+<!-- riot&#45;&gt;rvtk -->
+<g id="edge17" class="edge">
+<title>riot&#45;&gt;rvtk</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.25,-11.54C439.25,-11.54 690.91,-11.54 690.91,-11.54"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="690.91,-15.04 700.91,-11.54 690.91,-8.04 690.91,-15.04"/>
+</g>
+<!-- reticulate -->
+<g id="node10" class="node">
+<title>reticulate</title>
+<path fill="#ffffff" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,2" d="M783.1,-175.17C783.1,-175.17 694.9,-175.17 694.9,-175.17 688.9,-175.17 682.9,-169.17 682.9,-163.17 682.9,-163.17 682.9,-141 682.9,-141 682.9,-135 688.9,-129 694.9,-129 694.9,-129 783.1,-129 783.1,-129 789.1,-129 795.1,-135 795.1,-141 795.1,-141 795.1,-163.17 795.1,-163.17 795.1,-169.17 789.1,-175.17 783.1,-175.17"/>
+<text xml:space="preserve" text-anchor="middle" x="739" y="-146.06" font-family="Helvetica Neue" font-size="17.00" fill="#334155">reticulate</text>
+</g>
+<!-- riot&#45;&gt;reticulate -->
+<g id="edge22" class="edge">
+<title>riot&#45;&gt;reticulate</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.27,-23.09C515.32,-23.09 693.1,-23.09 693.1,-23.09 693.1,-23.09 693.1,-116 693.1,-116"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="689.6,-116 693.1,-126 696.6,-116 689.6,-116"/>
+</g>
+<!-- toad&#45;&gt;fiber -->
+<g id="edge15" class="edge">
+<title>toad&#45;&gt;fiber</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M367.27,-116.78C309.15,-116.78 205.1,-116.78 205.1,-116.78 205.1,-116.78 205.1,-453.08 205.1,-453.08 205.1,-453.08 354.85,-453.08 354.85,-453.08"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="354.85,-456.59 364.85,-453.09 354.85,-449.59 354.85,-456.59"/>
+</g>
+<!-- toad&#45;&gt;bot -->
+<!-- bot&#45;&gt;fiber -->
+<g id="edge16" class="edge">
+<title>bot&#45;&gt;fiber</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.22,-207.42C475.84,-207.42 529.1,-207.42 529.1,-207.42 529.1,-207.42 529.1,-441.54 529.1,-441.54 529.1,-441.54 456.3,-441.54 456.3,-441.54"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="456.3,-438.04 446.3,-441.54 456.3,-445.04 456.3,-438.04"/>
+</g>
+<!-- bot&#45;&gt;riot -->
+<!-- bot&#45;&gt;S7 -->
+<g id="edge21" class="edge">
+<title>bot&#45;&gt;S7</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.35,-196.67C522.19,-196.67 728.1,-196.67 728.1,-196.67 728.1,-196.67 728.1,-288 728.1,-288"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="724.6,-288 728.1,-298 731.6,-288 724.6,-288"/>
+</g>
+<!-- bot&#45;&gt;reticulate -->
+<g id="edge23" class="edge">
+<title>bot&#45;&gt;reticulate</title>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.22,-185.92C515.63,-185.92 695.1,-185.92 695.1,-185.92 695.1,-185.92 695.1,-184.92 695.1,-184.92"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="698.6,-188.37 695.1,-178.37 691.6,-188.37 698.6,-188.37"/>
+</g>
+</g>
+</svg>

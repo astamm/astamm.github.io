@@ -135,7 +135,7 @@ A **modular** collection of R packages for tractography analysis — inspired by
 :::: {style="width:85%; margin:0 auto; font-size:0.68em;"}
 
 | Package | CRAN | Version | Role |
-|:--------|:----:|:-------:|:-----|
+|:--------|:----:|:-------:|:-----:|
 | <span class="pkg-badge cran" style="color:#59aaea;border-color:#59aaea;">fiber</span> | ✅ | 0.3.0 | Data structures |
 | <span class="pkg-badge cran" style="color:#3ec4b2;border-color:#3ec4b2;">riot</span> | ✅ | 1.2.3 | I/O (rvtk unblocked) |
 | <span class="pkg-badge cran" style="color:#a980fc;border-color:#a980fc;">rtists</span> | ✅ | 0.1.0 | 3-D visualization |
