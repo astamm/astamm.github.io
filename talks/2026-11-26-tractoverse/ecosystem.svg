@@ -18,14 +18,14 @@
 <!-- fiber -->
 <g id="node2" class="node">
 <title>fiber</title>
-<path fill="#59aaea" stroke="black" stroke-width="0" d="M765.48,-247.17C765.48,-247.17 712.52,-247.17 712.52,-247.17 706.52,-247.17 700.52,-241.17 700.52,-235.17 700.52,-235.17 700.52,-213 700.52,-213 700.52,-207 706.52,-201 712.52,-201 712.52,-201 765.48,-201 765.48,-201 771.48,-201 777.48,-207 777.48,-213 777.48,-213 777.48,-235.17 777.48,-235.17 777.48,-241.17 771.48,-247.17 765.48,-247.17"/>
-<text xml:space="preserve" text-anchor="middle" x="739" y="-218.06" font-family="Helvetica Neue" font-size="17.00" fill="white">fiber</text>
+<path fill="#59aaea" stroke="black" stroke-width="0" d="M765.48,-228.17C765.48,-228.17 712.52,-228.17 712.52,-228.17 706.52,-228.17 700.52,-222.17 700.52,-216.17 700.52,-216.17 700.52,-194 700.52,-194 700.52,-188 706.52,-182 712.52,-182 712.52,-182 765.48,-182 765.48,-182 771.48,-182 777.48,-188 777.48,-194 777.48,-194 777.48,-216.17 777.48,-216.17 777.48,-222.17 771.48,-228.17 765.48,-228.17"/>
+<text xml:space="preserve" text-anchor="middle" x="739" y="-199.06" font-family="Helvetica Neue" font-size="17.00" fill="white">fiber</text>
 </g>
 <!-- tractoverse&#45;&gt;fiber -->
-<g id="edge29" class="edge">
+<g id="edge8" class="edge">
 <title>tractoverse&#45;&gt;fiber</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.78,-225.53C127.78,-225.53 688.23,-225.53 688.23,-225.53"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.23,-229.03 698.23,-225.53 688.23,-222.03 688.23,-229.03"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.78,-219.17C127.78,-219.17 688.23,-219.17 688.23,-219.17"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.23,-222.67 698.23,-219.17 688.23,-215.67 688.23,-222.67"/>
 </g>
 <!-- master -->
 <g id="node3" class="node">
@@ -34,10 +34,10 @@
 <text xml:space="preserve" text-anchor="middle" x="405.43" y="-99.06" font-family="Helvetica Neue" font-size="17.00" fill="white">master</text>
 </g>
 <!-- tractoverse&#45;&gt;master -->
-<g id="edge12" class="edge">
+<g id="edge9" class="edge">
 <title>tractoverse&#45;&gt;master</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.93,-215.29C215.53,-215.29 362.1,-215.29 362.1,-215.29 362.1,-215.29 362.1,-140.34 362.1,-140.34"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="365.6,-140.34 362.1,-130.34 358.6,-140.34 365.6,-140.34"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.93,-213.17C215.53,-213.17 362.1,-213.17 362.1,-213.17 362.1,-213.17 362.1,-140.43 362.1,-140.43"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="365.6,-140.43 362.1,-130.43 358.6,-140.43 365.6,-140.43"/>
 </g>
 <!-- rtists -->
 <g id="node4" class="node">
@@ -46,7 +46,7 @@
 <text xml:space="preserve" text-anchor="middle" x="405.43" y="-17.06" font-family="Helvetica Neue" font-size="17.00" fill="white">rtists</text>
 </g>
 <!-- tractoverse&#45;&gt;rtists -->
-<g id="edge13" class="edge">
+<g id="edge10" class="edge">
 <title>tractoverse&#45;&gt;rtists</title>
 <path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M64.1,-205.36C64.1,-151.99 64.1,-23.09 64.1,-23.09 64.1,-23.09 353.18,-23.09 353.18,-23.09"/>
 <polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="353.18,-26.59 363.18,-23.09 353.18,-19.59 353.18,-26.59"/>
@@ -58,7 +58,7 @@
 <text xml:space="preserve" text-anchor="middle" x="405.43" y="-419.06" font-family="Helvetica Neue" font-size="17.00" fill="white">riot</text>
 </g>
 <!-- tractoverse&#45;&gt;riot -->
-<g id="edge14" class="edge">
+<g id="edge11" class="edge">
 <title>tractoverse&#45;&gt;riot</title>
 <path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M64.1,-251.07C64.1,-303.04 64.1,-425.09 64.1,-425.09 64.1,-425.09 359.34,-425.09 359.34,-425.09"/>
 <polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="359.34,-428.59 369.34,-425.09 359.34,-421.59 359.34,-428.59"/>
@@ -70,10 +70,10 @@
 <text xml:space="preserve" text-anchor="middle" x="405.43" y="-263.06" font-family="Helvetica Neue" font-size="17.00" fill="#333333">toad</text>
 </g>
 <!-- tractoverse&#45;&gt;toad -->
-<g id="edge15" class="edge">
+<g id="edge12" class="edge">
 <title>tractoverse&#45;&gt;toad</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.63,-230.64C223.56,-230.64 394.1,-230.64 394.1,-230.64 394.1,-230.64 394.1,-233.86 394.1,-233.86"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="390.6,-233.86 394.1,-243.86 397.6,-233.86 390.6,-233.86"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.8,-237.09C221.45,-237.09 385.1,-237.09 385.1,-237.09 385.1,-237.09 385.1,-237.99 385.1,-237.99"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="381.6,-233.75 385.1,-243.75 388.6,-233.75 381.6,-233.75"/>
 </g>
 <!-- bot -->
 <g id="node7" class="node">
@@ -82,68 +82,61 @@
 <text xml:space="preserve" text-anchor="middle" x="405.43" y="-181.06" font-family="Helvetica Neue" font-size="17.00" fill="white">bot</text>
 </g>
 <!-- tractoverse&#45;&gt;bot -->
-<g id="edge16" class="edge">
+<g id="edge13" class="edge">
 <title>tractoverse&#45;&gt;bot</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.79,-220.41C220.92,-220.41 383.1,-220.41 383.1,-220.41 383.1,-220.41 383.1,-219.35 383.1,-219.35"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="386.6,-222.29 383.1,-212.29 379.6,-222.29 386.6,-222.29"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M127.8,-216.17C225.03,-216.17 399.1,-216.17 399.1,-216.17 399.1,-216.17 399.1,-215.55 399.1,-215.55"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="402.6,-222.42 399.1,-212.42 395.6,-222.42 402.6,-222.42"/>
 </g>
 <!-- S7 -->
 <g id="node9" class="node">
 <title>S7</title>
-<path fill="#ffffff" stroke="#64748b" stroke-width="1.6" d="M759.1,-165.17C759.1,-165.17 718.9,-165.17 718.9,-165.17 712.9,-165.17 706.9,-159.17 706.9,-153.17 706.9,-153.17 706.9,-131 706.9,-131 706.9,-125 712.9,-119 718.9,-119 718.9,-119 759.1,-119 759.1,-119 765.1,-119 771.1,-125 771.1,-131 771.1,-131 771.1,-153.17 771.1,-153.17 771.1,-159.17 765.1,-165.17 759.1,-165.17"/>
-<text xml:space="preserve" text-anchor="middle" x="739" y="-136.06" font-family="Helvetica Neue" font-size="17.00" fill="#334155">S7</text>
+<path fill="#ffffff" stroke="#64748b" stroke-width="1.6" d="M759.1,-146.17C759.1,-146.17 718.9,-146.17 718.9,-146.17 712.9,-146.17 706.9,-140.17 706.9,-134.17 706.9,-134.17 706.9,-112 706.9,-112 706.9,-106 712.9,-100 718.9,-100 718.9,-100 759.1,-100 759.1,-100 765.1,-100 771.1,-106 771.1,-112 771.1,-112 771.1,-134.17 771.1,-134.17 771.1,-140.17 765.1,-146.17 759.1,-146.17"/>
+<text xml:space="preserve" text-anchor="middle" x="739" y="-117.06" font-family="Helvetica Neue" font-size="17.00" fill="#334155">S7</text>
 </g>
 <!-- fiber&#45;&gt;S7 -->
-<g id="edge23" class="edge">
+<g id="edge20" class="edge">
 <title>fiber&#45;&gt;S7</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M739.1,-201.24C739.1,-201.24 739.1,-178.37 739.1,-178.37"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="742.6,-178.37 739.1,-168.37 735.6,-178.37 742.6,-178.37"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M739.1,-182.24C739.1,-182.24 739.1,-159.37 739.1,-159.37"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="742.6,-159.37 739.1,-149.37 735.6,-159.37 742.6,-159.37"/>
 </g>
 <!-- master&#45;&gt;fiber -->
-<g id="edge17" class="edge">
+<g id="edge14" class="edge">
 <title>master&#45;&gt;fiber</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M450.1,-127.68C450.1,-157.06 450.1,-204.67 450.1,-204.67 450.1,-204.67 688.21,-204.67 688.21,-204.67"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.21,-208.17 698.21,-204.67 688.21,-201.17 688.21,-208.17"/>
-</g>
-<!-- master&#45;&gt;bot -->
-<!-- master&#45;&gt;S7 -->
-<g id="edge24" class="edge">
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M453.0,-128.0 L710.0,-128.0 L710.0,-190.0 L701.0,-190.0"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.21,-196.77 698.21,-193.27 688.21,-189.77 701.0,-193.5 711.0,-190.0 701.0,-186.5 701.0,-193.5<g id="edge21" class="edge">
 <title>master&#45;&gt;S7</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M452.86,-123.59C452.86,-123.59 693.89,-123.59 693.89,-123.59"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="693.89,-127.09 703.89,-123.59 693.89,-120.09 693.89,-127.09"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M452.86,-114.09C452.86,-114.09 693.89,-114.09 693.89,-114.09"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="693.89,-117.59 703.89,-114.09 693.89,-110.59 693.89,-117.59"/>
 </g>
 <!-- rtists&#45;&gt;fiber -->
-<g id="edge18" class="edge">
+<g id="edge15" class="edge">
 <title>rtists&#45;&gt;fiber</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M445.4,-13.19C524.86,-13.19 695.1,-13.19 695.1,-13.19 695.1,-13.19 695.1,-202.83 695.1,-202.83 695.1,-202.83 695.67,-202.83 695.67,-202.83"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.42,-206.33 698.42,-202.83 688.42,-199.33 688.42,-206.33"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M445.0,-18.0 L725.0,-18.0 L725.0,-200.0 L701.0,-200.0"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.42,-191.13 698.42,-187.63 688.42,-184.13 688.42,-191.13"/>
 </g>
-<!-- rtists&#45;&gt;riot -->
-<!-- rtists&#45;&gt;toad -->
-<!-- rtists&#45;&gt;S7 -->
-<g id="edge25" class="edge">
+<!-- rtists&#45;&693.75,-203.5 703.75,-200.0 693.75,-196.5 693.75,-203.5<g id="edge22" class="edge">
 <title>rtists&#45;&gt;S7</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M445.34,-6.6C533.91,-6.6 739.1,-6.6 739.1,-6.6 739.1,-6.6 739.1,-106.06 739.1,-106.06"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="735.6,-106.06 739.1,-116.06 742.6,-106.06 735.6,-106.06"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M445.34,-9.23C533.91,-9.23 739.1,-9.23 739.1,-9.23 739.1,-9.23 739.1,-86.8 739.1,-86.8"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="735.6,-86.8 739.1,-96.8 742.6,-86.8 735.6,-86.8"/>
 </g>
 <!-- riot&#45;&gt;fiber -->
-<g id="edge19" class="edge">
+<g id="edge16" class="edge">
 <title>riot&#45;&gt;fiber</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.06,-408.03C443.8,-408.03 447.1,-408.03 447.1,-408.03 447.1,-408.03 447.1,-240.88 447.1,-240.88 447.1,-240.88 688.12,-240.88 688.12,-240.88"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.12,-244.38 698.12,-240.88 688.12,-237.38 688.12,-244.38"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.06,-409.23C443.8,-409.23 447.1,-409.23 447.1,-409.23 447.1,-409.23 447.1,-225.17 447.1,-225.17 447.1,-225.17 688.12,-225.17 688.12,-225.17"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.12,-228.67 698.12,-225.17 688.12,-221.67 688.12,-228.67"/>
 </g>
 <!-- riot&#45;&gt;rtists -->
 <!-- rvtk -->
 <g id="node8" class="node">
 <title>rvtk</title>
-<path fill="#ffffff" stroke="black" stroke-width="0" d="M762.85,-438.17C762.85,-438.17 715.15,-438.17 715.15,-438.17 709.15,-438.17 703.15,-432.17 703.15,-426.17 703.15,-426.17 703.15,-404 703.15,-404 703.15,-398 709.15,-392 715.15,-392 715.15,-392 762.85,-392 762.85,-392 768.85,-392 774.85,-398 774.85,-404 774.85,-404 774.85,-426.17 774.85,-426.17 774.85,-432.17 768.85,-438.17 762.85,-438.17"/>
+<path fill="#ffffff" stroke="#64748b" stroke-width="1.6" d="M762.85,-438.17C762.85,-438.17 715.15,-438.17 715.15,-438.17 709.15,-438.17 703.15,-432.17 703.15,-426.17 703.15,-426.17 703.15,-404 703.15,-404 703.15,-398 709.15,-392 715.15,-392 715.15,-392 762.85,-392 762.85,-392 768.85,-392 774.85,-398 774.85,-404 774.85,-404 774.85,-426.17 774.85,-426.17 774.85,-432.17 768.85,-438.17 762.85,-438.17"/>
 <text xml:space="preserve" text-anchor="middle" x="739" y="-409.06" font-family="Helvetica Neue" font-size="17.00" fill="#334155">rvtk</text>
 </g>
 <!-- riot&#45;&gt;rvtk -->
-<g id="edge22" class="edge">
+<g id="edge19" class="edge">
 <title>riot&#45;&gt;rvtk</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.25,-432.14C439.25,-432.14 690.91,-432.14 690.91,-432.14"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="690.91,-435.64 700.91,-432.14 690.91,-428.64 690.91,-435.64"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.25,-430.94C439.25,-430.94 690.14,-430.94 690.14,-430.94"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="690.14,-434.44 700.14,-430.94 690.14,-427.44 690.14,-434.44"/>
 </g>
 <!-- reticulate -->
 <g id="node10" class="node">
@@ -152,38 +145,36 @@
 <text xml:space="preserve" text-anchor="middle" x="739" y="-318.06" font-family="Helvetica Neue" font-size="17.00" fill="#334155">reticulate</text>
 </g>
 <!-- riot&#45;&gt;reticulate -->
-<g id="edge27" class="edge">
+<g id="edge24" class="edge">
 <title>riot&#45;&gt;reticulate</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.27,-426.11C515.32,-426.11 693.1,-426.11 693.1,-426.11 693.1,-426.11 693.1,-360.17 693.1,-360.17"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="696.6,-360.17 693.1,-350.17 689.6,-360.17 696.6,-360.17"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.27,-423.7C515.32,-423.7 693.1,-423.7 693.1,-423.7 693.1,-423.7 693.1,-360.37 693.1,-360.37"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="696.6,-360.37 693.1,-350.37 689.6,-360.37 696.6,-360.37"/>
 </g>
 <!-- toad&#45;&gt;fiber -->
-<g id="edge20" class="edge">
+<g id="edge17" class="edge">
 <title>toad&#45;&gt;fiber</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M428.1,-246.31C428.1,-240.45 428.1,-235.76 428.1,-235.76 428.1,-235.76 688.14,-235.76 688.14,-235.76"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.14,-239.26 698.14,-235.76 688.14,-232.26 688.14,-239.26"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M426.1,-246.18C426.1,-234.27 426.1,-222.17 426.1,-222.17 426.1,-222.17 688.21,-222.17 688.21,-222.17"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.21,-225.67 698.21,-222.17 688.21,-218.67 688.21,-225.67"/>
 </g>
-<!-- toad&#45;&gt;rtists -->
 <!-- toad&#45;&gt;bot -->
 <!-- bot&#45;&gt;fiber -->
-<g id="edge21" class="edge">
+<g id="edge18" class="edge">
 <title>bot&#45;&gt;fiber</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.25,-206.5C439.25,-206.5 688.33,-206.5 688.33,-206.5"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.33,-210 698.33,-206.5 688.33,-203 688.33,-210"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.25,-198.9C439.25,-198.9 688.33,-198.9 688.33,-198.9"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="688.33,-202.4 698.33,-198.9 688.33,-195.4 688.33,-202.4"/>
 </g>
 <!-- bot&#45;&gt;master -->
-<!-- bot&#45;&gt;toad -->
 <!-- bot&#45;&gt;S7 -->
-<g id="edge26" class="edge">
+<g id="edge23" class="edge">
 <title>bot&#45;&gt;S7</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M422.1,-164.19C422.1,-154.8 422.1,-146.09 422.1,-146.09 422.1,-146.09 693.86,-146.09 693.86,-146.09"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="693.86,-149.59 703.86,-146.09 693.86,-142.59 693.86,-149.59"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M417.1,-164.17C417.1,-151.05 417.1,-137.17 417.1,-137.17 417.1,-137.17 693.94,-137.17 693.94,-137.17"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="693.94,-140.67 703.94,-137.17 693.94,-133.67 693.94,-140.67"/>
 </g>
 <!-- bot&#45;&gt;reticulate -->
-<g id="edge28" class="edge">
+<g id="edge25" class="edge">
 <title>bot&#45;&gt;reticulate</title>
-<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.36,-208.34C514.66,-208.34 689.1,-208.34 689.1,-208.34 689.1,-208.34 689.1,-287.96 689.1,-287.96"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="685.6,-287.96 689.1,-297.96 692.6,-287.96 685.6,-287.96"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.6" d="M439.36,-204.54C514.66,-204.54 689.1,-204.54 689.1,-204.54 689.1,-204.54 689.1,-288.04 689.1,-288.04"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" stroke-width="1.6" points="685.6,-288.04 689.1,-298.04 692.6,-288.04 685.6,-288.04"/>
 </g>
 <!-- rvtk&#45;&gt;reticulate -->
 <!-- S7&#45;&gt;rvtk -->
