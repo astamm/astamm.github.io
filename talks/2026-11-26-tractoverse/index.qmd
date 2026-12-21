@@ -132,7 +132,7 @@ No R package provides comprehensively:
 A **modular** collection of R packages for tractography analysis — inspired by the tidyverse.
 ::::
 
-:::: {style="width:70%; margin:0 auto; font-size:0.68em;"}
+:::: {style="width:85%; margin:0 auto; font-size:0.68em;"}
 
 | Package | CRAN | Version | Role |
 |:--------|:----:|:-------:|:-----|
@@ -741,10 +741,10 @@ fiber::bind_bundle_sets(b_left, b_right) |> rtists::plot3d(color = "parcel")
 :::: {style="font-size:0.7em;"}
 **One modular family** for tractography analysis in R, inspired by the tidyverse.
 
-- `fiber` is the **backbone**: S7 data structures shared by every package
+- `fiber` is the **backbone**: every package plugs into its S7 data structures
 - `master` simulates, `riot` reads/writes, `rtists` visualizes, `toad` ships reference data
 - `bot` adds optimal transport (in development)
-- `rvtk` provides the VTK infrastructure underneath `riot`
+- `riot` and `bot` plug into **reticulate** (Python interop); `rvtk` gives `riot` its VTK infrastructure
 
 🔗 [github.com/tractoverse](https://github.com/tractoverse)
 ::::
@@ -752,7 +752,7 @@ fiber::bind_bundle_sets(b_left, b_right) |> rtists::plot3d(color = "parcel")
 :::: {style="background:#fff;border:1px solid #ccc;border-radius:10px;padding:1rem;display:block;text-align:center;"}
 
 <div class="mermaid-ecosystem">
-<img src="ecosystem.svg" style="width:100%;max-width:100%;height:auto;display:block;margin:0 auto;" alt="The tractoverse ecosystem: tractoverse links fiber, master, rtists, riot, toad, bot; master/rtists/toad/riot link fiber; riot links rvtk">
+<img src="ecosystem.svg" style="width:100%;max-width:100%;height:auto;display:block;margin:0 auto;" alt="The tractoverse ecosystem: tractoverse links fiber, master, rtists, riot, toad, bot; all packages plug into fiber's S7 data structures; riot and bot plug into reticulate; riot links rvtk">
 </div>
 
 ::::
